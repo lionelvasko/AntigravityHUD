@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -728,6 +729,44 @@ public partial class FlyoutWindow : Window
                 });
             }
 
+            if (_settings.ShowTokenPricesOnModelCards && m.InputPricePer1M.HasValue && m.OutputPricePer1M.HasValue)
+            {
+                var priceStrip = new Border
+                {
+                    Margin = new Thickness(0, 5, 0, 0),
+                    Padding = new Thickness(7, 4, 7, 4),
+                    CornerRadius = new CornerRadius(5),
+                    Background = (Brush)Resources["InputBgBrush"],
+                    BorderBrush = (Brush)Resources["DividerBrush"],
+                    BorderThickness = new Thickness(1)
+                };
+                var pg = new Grid();
+                pg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                pg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var cacheTxt = m.CacheReadPricePer1M.HasValue
+                    ? $" · Cache {FormatUsd(m.CacheReadPricePer1M.Value)}"
+                    : "";
+                pg.Children.Add(new TextBlock
+                {
+                    Text = $"In {FormatUsd(m.InputPricePer1M.Value)} · Out {FormatUsd(m.OutputPricePer1M.Value)}{cacheTxt} / 1M",
+                    FontSize = 9.5,
+                    Foreground = (Brush)Resources["FgSecondaryBrush"],
+                    VerticalAlignment = VerticalAlignment.Center,
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                });
+
+                if (m.RelativeQuotaMultiplier.HasValue)
+                {
+                    var multBadge = BuildBurnBadge(m.RelativeQuotaMultiplier.Value);
+                    Grid.SetColumn(multBadge, 1);
+                    pg.Children.Add(multBadge);
+                }
+
+                priceStrip.Child = pg;
+                sp.Children.Add(priceStrip);
+            }
+
             // Effort chips + action buttons
             var bottom = new Grid { Margin = new Thickness(0, 6, 0, 0) };
             bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -875,6 +914,326 @@ public partial class FlyoutWindow : Window
     }
 
     private void RenderPricingTab()
+    {
+        // Compact 2-pill sub-switcher: Modell árak (1M) | Előfizetések
+        var subBar = new Border
+        {
+            Padding = new Thickness(3),
+            Margin = new Thickness(0, 0, 0, 8),
+            CornerRadius = new CornerRadius(7),
+            Background = (Brush)Resources["CardBgBrush"],
+            BorderBrush = (Brush)Resources["CardBorderBrush"],
+            BorderThickness = new Thickness(1)
+        };
+        var subGrid = new UniformGrid { Columns = 2 };
+        subGrid.Children.Add(BuildSubTabButton("Modell árak (1M)", "Models"));
+        subGrid.Children.Add(BuildSubTabButton("Előfizetések", "Plans"));
+        subBar.Child = subGrid;
+        MainContentPanel.Children.Add(subBar);
+
+        if (_settings.PricingSubTab == "Plans")
+            RenderPricingPlansSubTab();
+        else
+            RenderPricingBenchmarkSubTab();
+    }
+
+    private Button BuildSubTabButton(string label, string key)
+    {
+        bool active = string.Equals(_settings.PricingSubTab, key, StringComparison.OrdinalIgnoreCase);
+        var btn = new Button
+        {
+            Content = label,
+            Style = (Style)Resources["SegTabStyle"],
+            Height = 25,
+            FontSize = 11,
+            Background = active ? (Brush)Resources["PillActiveBgBrush"] : Brushes.Transparent,
+            Foreground = active ? (Brush)Resources["PillActiveFgBrush"] : (Brush)Resources["FgSecondaryBrush"]
+        };
+        btn.Click += (_, _) =>
+        {
+            _settings.PricingSubTab = key;
+            _storage.SaveSettings(_settings);
+            RenderPricingTab();
+        };
+        return btn;
+    }
+
+    private void RenderPricingBenchmarkSubTab()
+    {
+        // Sort bar
+        var sortRow = new Grid { Margin = new Thickness(2, 0, 2, 7) };
+        sortRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        sortRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var srcLabel = _state.PricingFetchedAtUtc.HasValue
+            ? $"Élő API árak ({_state.PricingFetchedAtUtc.Value.ToLocalTime():HH:mm})"
+            : "Referencia API árak";
+        sortRow.Children.Add(new TextBlock
+        {
+            Text = srcLabel,
+            FontSize = 10.5,
+            Foreground = (Brush)Resources["FgMutedBrush"],
+            VerticalAlignment = VerticalAlignment.Center
+        });
+
+        var sortBtns = new StackPanel { Orientation = Orientation.Horizontal };
+        sortBtns.Children.Add(BuildSortPill("Blended", "Blended"));
+        sortBtns.Children.Add(BuildSortPill("Out", "Output"));
+        sortBtns.Children.Add(BuildSortPill("In", "Input"));
+        Grid.SetColumn(sortBtns, 1);
+        sortRow.Children.Add(sortBtns);
+        MainContentPanel.Children.Add(sortRow);
+
+        var items = _state.Catalog
+            .Where(m => m.InputPricePer1M.HasValue && m.OutputPricePer1M.HasValue && m.BlendedPricePer1M.HasValue)
+            .Where(m => !_settings.HideUnavailableModels || m.IsUnlockedOnAccount)
+            .ToList();
+
+        Func<ModelCatalogItem, double> metricSelector = _settings.PricingSortBy switch
+        {
+            "Output" => m => m.OutputPricePer1M!.Value,
+            "Input" => m => m.InputPricePer1M!.Value,
+            _ => m => m.BlendedPricePer1M!.Value
+        };
+        string metricUnit = _settings.PricingSortBy switch
+        {
+            "Output" => "Out",
+            "Input" => "In",
+            _ => "3:1"
+        };
+
+        items = [.. items.OrderBy(metricSelector).ThenBy(m => m.Name)];
+        double maxMetric = items.Count > 0 ? items.Max(metricSelector) : 1.0;
+        if (maxMetric <= 0) maxMetric = 1.0;
+
+        foreach (var m in items)
+        {
+            double val = metricSelector(m);
+            double ratio = Math.Clamp(val / maxMetric, 0.04, 1.0);
+
+            var card = CreateCard(new Thickness(10, 7, 10, 7));
+            var sp = new StackPanel();
+
+            // Row 1: Dot + Model name + Multiplier badge + headline price
+            var top = new Grid();
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var nameRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            nameRow.Children.Add(new Ellipse
+            {
+                Width = 6.5, Height = 6.5,
+                Fill = m.IsUnlockedOnAccount ? (Brush)Resources["SuccessBrush"] : (Brush)Resources["FgMutedBrush"],
+                Margin = new Thickness(0, 0, 5, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            nameRow.Children.Add(new TextBlock
+            {
+                Text = m.Name.Replace(" (thinking)", "", StringComparison.OrdinalIgnoreCase),
+                FontSize = 11.5,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = (Brush)Resources["FgPrimaryBrush"],
+                TextTrimming = TextTrimming.CharacterEllipsis
+            });
+            if (m.RelativeQuotaMultiplier.HasValue)
+                nameRow.Children.Add(BuildBurnBadge(m.RelativeQuotaMultiplier.Value, marginLeft: 5));
+            top.Children.Add(nameRow);
+
+            var priceTxt = new TextBlock
+            {
+                Text = $"{FormatUsd(val)} / 1M ({metricUnit})",
+                FontSize = 11,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = (Brush)Resources["FgPrimaryBrush"],
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            Grid.SetColumn(priceTxt, 1);
+            top.Children.Add(priceTxt);
+            sp.Children.Add(top);
+
+            // Row 2: Horizontal benchmark cost bar
+            sp.Children.Add(BuildCostBar(ratio, m.RelativeQuotaMultiplier ?? 1.0, 5, new Thickness(0, 4, 0, 5)));
+
+            // Row 3: 3-column crisp breakdown
+            var breakdown = new UniformGrid { Columns = 3 };
+            breakdown.Children.Add(BuildMiniMetric("Input", FormatUsd(m.InputPricePer1M!.Value)));
+            breakdown.Children.Add(BuildMiniMetric("Out + Think", FormatUsd(m.OutputPricePer1M!.Value)));
+            breakdown.Children.Add(BuildMiniMetric("Cache", m.CacheReadPricePer1M.HasValue ? FormatUsd(m.CacheReadPricePer1M.Value) : "–"));
+            sp.Children.Add(breakdown);
+
+            // Row 4: Throughput + Typical task cost estimate
+            if (!_settings.CompactMode && (!string.IsNullOrWhiteSpace(m.ThroughputLabel) || !string.IsNullOrWhiteSpace(m.TypicalTaskEstimateHu)))
+            {
+                var footParts = new List<string>();
+                if (!string.IsNullOrWhiteSpace(m.ThroughputLabel)) footParts.Add("⚡ " + m.ThroughputLabel);
+                if (!string.IsNullOrWhiteSpace(m.TypicalTaskEstimateHu)) footParts.Add(m.TypicalTaskEstimateHu);
+                sp.Children.Add(new TextBlock
+                {
+                    Text = string.Join("  ·  ", footParts),
+                    FontSize = 9.5,
+                    Foreground = (Brush)Resources["FgMutedBrush"],
+                    Margin = new Thickness(0, 4, 0, 0),
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                });
+            }
+
+            card.Child = sp;
+            MainContentPanel.Children.Add(card);
+        }
+
+        // Thinking Effort -> Token & Cost impact card
+        var thinkCard = CreateCard(new Thickness(10, 8, 10, 8));
+        var tsp = new StackPanel();
+        tsp.Children.Add(new TextBlock
+        {
+            Text = "🧠 Thinking Effort → token és költség hatás",
+            FontSize = 11.5,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = (Brush)Resources["FgPrimaryBrush"],
+            Margin = new Thickness(0, 0, 0, 3)
+        });
+        tsp.Children.Add(new TextBlock
+        {
+            Text = "A gondolkodási tokenek az Output áron (5× drágább!) fogynak a kvótából:\n" +
+                   "• Low: ~0.5–1× thinking token (legolcsóbb)\n" +
+                   "• Medium: ~1.5–2× (kiegyensúlyozott napi alap)\n" +
+                   "• High: ~3–4× (tervezéshez / debug)\n" +
+                   "• XHigh: ~5–7× (extrém fogyasztás)",
+            FontSize = 10,
+            Foreground = (Brush)Resources["FgSecondaryBrush"],
+            TextWrapping = TextWrapping.Wrap,
+            LineHeight = 14.5
+        });
+        thinkCard.Child = tsp;
+        MainContentPanel.Children.Add(thinkCard);
+
+        // Quick external benchmark links
+        var btnRow = new UniformGrid { Columns = 2, Margin = new Thickness(0, 2, 0, 4) };
+        var aaBtn = new Button
+        {
+            Content = "Artificial Analysis ↗",
+            Style = (Style)Resources["PillActionBtnStyle"],
+            Padding = new Thickness(8, 5, 8, 5),
+            Margin = new Thickness(0, 0, 4, 0)
+        };
+        aaBtn.Click += (_, _) => OpenUrl("https://artificialanalysis.ai/models");
+        btnRow.Children.Add(aaBtn);
+
+        var apiBtn = new Button
+        {
+            Content = "Gemini API árak ↗",
+            Style = (Style)Resources["PillActionBtnStyle"],
+            Padding = new Thickness(8, 5, 8, 5),
+            Margin = new Thickness(4, 0, 0, 0)
+        };
+        apiBtn.Click += (_, _) => OpenUrl("https://antigravity.google/docs/gemini-api");
+        btnRow.Children.Add(apiBtn);
+        MainContentPanel.Children.Add(btnRow);
+
+        MainContentPanel.Children.Add(new TextBlock
+        {
+            Text = "Forrás: OpenRouter API élő listaárai. Az Antigravity előfizetésben a közös kvóta arányosan fogy (a 3×–5× drágább modell gyorsabban meríti).",
+            FontSize = 9.5,
+            Foreground = (Brush)Resources["FgMutedBrush"],
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(2, 2, 2, 6)
+        });
+    }
+
+    private Button BuildSortPill(string label, string sortKey)
+    {
+        bool active = string.Equals(_settings.PricingSortBy, sortKey, StringComparison.OrdinalIgnoreCase);
+        var btn = new Button
+        {
+            Content = label,
+            Padding = new Thickness(6, 2, 6, 2),
+            Margin = new Thickness(3, 0, 0, 0),
+            FontSize = 9.5,
+            FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal,
+            Cursor = Cursors.Hand,
+            BorderThickness = new Thickness(1),
+            Background = active ? (Brush)Resources["AccentSoftBrush"] : Brushes.Transparent,
+            BorderBrush = active ? (Brush)Resources["BannerBorderBrush"] : (Brush)Resources["CardBorderBrush"],
+            Foreground = active ? (Brush)Resources["AccentBrush"] : (Brush)Resources["FgSecondaryBrush"]
+        };
+        btn.Click += (_, _) =>
+        {
+            _settings.PricingSortBy = sortKey;
+            _storage.SaveSettings(_settings);
+            RenderPricingTab();
+        };
+        return btn;
+    }
+
+    private StackPanel BuildMiniMetric(string label, string value)
+    {
+        var sp = new StackPanel();
+        sp.Children.Add(new TextBlock
+        {
+            Text = label,
+            FontSize = 9.5,
+            Foreground = (Brush)Resources["FgMutedBrush"]
+        });
+        sp.Children.Add(new TextBlock
+        {
+            Text = value,
+            FontSize = 10.5,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = (Brush)Resources["FgPrimaryBrush"]
+        });
+        return sp;
+    }
+
+    private Border BuildBurnBadge(double multiplier, double marginLeft = 6)
+    {
+        string fgKey = multiplier <= 1.15 ? "SuccessBrush"
+            : multiplier <= 2.1 ? "WarnBrush"
+            : "DangerBrush";
+        return BuildTagBadge(
+            string.Format(CultureInfo.InvariantCulture, "{0:0.0}×", multiplier),
+            "SubtleTrackBrush",
+            fgKey,
+            marginLeft: marginLeft);
+    }
+
+    private FrameworkElement BuildCostBar(double normalizedRatio, double multiplier, double height, Thickness margin)
+    {
+        double clamped = Math.Clamp(normalizedRatio, 0.04, 1.0);
+        string colorKey = multiplier <= 1.15 ? "SuccessBrush"
+            : multiplier <= 1.5 ? "AccentBrush"
+            : multiplier <= 2.1 ? "WarnBrush"
+            : "DangerBrush";
+
+        var track = new Grid { Height = height, Margin = margin };
+        track.Children.Add(new Border
+        {
+            Background = (Brush)Resources["SubtleTrackBrush"],
+            CornerRadius = new CornerRadius(height / 2.0)
+        });
+
+        var fillGrid = new Grid();
+        fillGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(clamped, GridUnitType.Star) });
+        fillGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(1.0 - clamped, 0.0001), GridUnitType.Star) });
+
+        var fill = new Border
+        {
+            Background = (Brush)Resources[colorKey],
+            CornerRadius = new CornerRadius(height / 2.0)
+        };
+        Grid.SetColumn(fill, 0);
+        fillGrid.Children.Add(fill);
+        track.Children.Add(fillGrid);
+        return track;
+    }
+
+    private static string FormatUsd(double pricePer1M)
+    {
+        if (pricePer1M < 0.1)
+            return string.Format(CultureInfo.InvariantCulture, "${0:0.000}", pricePer1M);
+        return string.Format(CultureInfo.InvariantCulture, "${0:0.00}", pricePer1M);
+    }
+
+    private void RenderPricingPlansSubTab()
     {
         var infoTxt = new TextBlock
         {
@@ -1119,6 +1478,7 @@ public partial class FlyoutWindow : Window
         ChkHideLocked.IsChecked = _settings.HideUnavailableModels;
         ChkEffortTab.IsChecked = _settings.ShowEffortTab;
         ChkPricingTab.IsChecked = _settings.ShowPricingTab;
+        ChkModelTokenPrices.IsChecked = _settings.ShowTokenPricesOnModelCards;
         ChkCompact.IsChecked = _settings.CompactMode;
         ChkRam.IsChecked = _settings.ShowRamInFooter;
         ChkHotkey.IsChecked = _settings.EnableGlobalHotkey;
@@ -1260,6 +1620,7 @@ public partial class FlyoutWindow : Window
         _settings.HideUnavailableModels = ChkHideLocked.IsChecked == true;
         _settings.ShowEffortTab = ChkEffortTab.IsChecked == true;
         _settings.ShowPricingTab = ChkPricingTab.IsChecked == true;
+        _settings.ShowTokenPricesOnModelCards = ChkModelTokenPrices.IsChecked == true;
         _settings.CompactMode = ChkCompact.IsChecked == true;
         _settings.ShowRamInFooter = ChkRam.IsChecked == true;
         _settings.EnableGlobalHotkey = ChkHotkey.IsChecked == true;

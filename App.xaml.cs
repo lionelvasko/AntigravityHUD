@@ -265,6 +265,18 @@ public partial class App : Application
                 availableModelsCount = usage.AvailableModels.Count,
                 catalogCount = state.Catalog.Count,
                 unlockedCatalogCount = state.Catalog.Count(c => c.IsUnlockedOnAccount),
+                pricingFetchedAtUtc = state.PricingFetchedAtUtc,
+                unlockedPricing = state.Catalog.Where(c => c.IsUnlockedOnAccount).Select(c => new
+                {
+                    c.Name,
+                    c.InputPricePer1M,
+                    c.OutputPricePer1M,
+                    c.CacheReadPricePer1M,
+                    c.BlendedPricePer1M,
+                    c.RelativeQuotaMultiplier,
+                    c.ThroughputLabel,
+                    c.IsLivePriced
+                }),
                 plansCount = state.Plans.Count,
                 releases = state.Releases,
                 cachePath = storage.CachePath,

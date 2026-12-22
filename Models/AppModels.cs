@@ -9,6 +9,9 @@ public sealed class UserSettings
     public bool ShowModelsTab { get; set; } = true;
     public bool ShowEffortTab { get; set; } = true;
     public bool ShowPricingTab { get; set; } = true;
+    public bool ShowTokenPricesOnModelCards { get; set; } = true;
+    public string PricingSubTab { get; set; } = "Models";    // "Models" | "Plans"
+    public string PricingSortBy { get; set; } = "Blended";   // "Blended" | "Output" | "Input"
     public bool HideUnavailableModels { get; set; } = true;
     public bool CompactMode { get; set; } = false;
     public string ThemePreference { get; set; } = "System"; // "System" | "Dark" | "Light"
@@ -74,6 +77,14 @@ public sealed class ModelCatalogItem
     public bool IsNewLaunch { get; set; }
     public string CliSampleId { get; set; } = "";
     public string LaunchDate { get; set; } = "";
+    public double? InputPricePer1M { get; set; }
+    public double? OutputPricePer1M { get; set; }
+    public double? CacheReadPricePer1M { get; set; }
+    public double? BlendedPricePer1M { get; set; }
+    public double? RelativeQuotaMultiplier { get; set; }
+    public string ThroughputLabel { get; set; } = "";
+    public string TypicalTaskEstimateHu { get; set; } = "";
+    public bool IsLivePriced { get; set; }
 }
 
 public sealed class EffortGuideItem
@@ -117,4 +128,5 @@ public sealed class CachedState
     public ReleaseInfo Releases { get; set; } = new();
     public Dictionary<string, string> DocsETags { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public DateTimeOffset? DocsFetchedAtUtc { get; set; }
+    public DateTimeOffset? PricingFetchedAtUtc { get; set; }
 }

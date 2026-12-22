@@ -411,6 +411,7 @@
                             <CheckBox x:Name="ChkHideLocked" Style="{StaticResource FluentCheckStyle}" Content="Csak a fiókon elérhető modellek" Click="SettingsControl_Changed" />
                             <CheckBox x:Name="ChkEffortTab" Style="{StaticResource FluentCheckStyle}" Content="Effort útmutató fül" Click="SettingsControl_Changed" />
                             <CheckBox x:Name="ChkPricingTab" Style="{StaticResource FluentCheckStyle}" Content="Árak / csomagok fül" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkModelTokenPrices" Style="{StaticResource FluentCheckStyle}" Content="Token árak a modellkártyákon" Click="SettingsControl_Changed" />
                             <CheckBox x:Name="ChkCompact" Style="{StaticResource FluentCheckStyle}" Content="Kompakt mód (kisebb ablak)" Click="SettingsControl_Changed" />
                             <CheckBox x:Name="ChkRam" Style="{StaticResource FluentCheckStyle}" Content="RAM fogyasztás a láblécben" Click="SettingsControl_Changed" />
                         </StackPanel>

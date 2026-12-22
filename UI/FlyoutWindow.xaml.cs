@@ -27,6 +27,7 @@ public partial class FlyoutWindow : Window
     private readonly DispatcherTimer _toastTimer;
     private readonly DispatcherTimer _trimTimer;
     private DateTimeOffset _lastHideTime = DateTimeOffset.MinValue;
+    private DateTimeOffset _lastShowTime = DateTimeOffset.MinValue;
 
     public event Action? RefreshRequested;
     public event Action? SettingsChanged;
@@ -109,7 +110,7 @@ public partial class FlyoutWindow : Window
         }
 
         // Prevent immediate reopen when user clicks tray icon to dismiss deactivated window
-        if ((DateTimeOffset.UtcNow - _lastHideTime).TotalMilliseconds < 180)
+        if ((DateTimeOffset.UtcNow - _lastHideTime).TotalMilliseconds < 300)
             return;
 
         ShowFlyout();
@@ -123,9 +124,12 @@ public partial class FlyoutWindow : Window
         PositionBottomRight();
         RenderAll();
 
+        _lastShowTime = DateTimeOffset.UtcNow;
         Opacity = 0;
         SlideTransform.Y = 14;
         Show();
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != IntPtr.Zero) Win32Native.SetForegroundWindow(hwnd);
         Activate();
 
         var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140))
@@ -1169,7 +1173,16 @@ public partial class FlyoutWindow : Window
     private void Window_Deactivated(object sender, EventArgs e)
     {
         if (!_isPinned && !_isSettingsOpen)
+        {
+            if ((DateTimeOffset.UtcNow - _lastShowTime).TotalMilliseconds < 300)
+            {
+                var hwnd = new WindowInteropHelper(this).Handle;
+                if (hwnd != IntPtr.Zero) Win32Native.SetForegroundWindow(hwnd);
+                Activate();
+                return;
+            }
             HideFlyout();
+        }
     }
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)

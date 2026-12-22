@@ -144,12 +144,12 @@ public sealed class TrayHostService : IDisposable
         if (msg == Win32Native.WM_TRAYICON)
         {
             int evt = (int)(lParam.ToInt64() & 0xFFFF);
-            if (evt == Win32Native.WM_LBUTTONUP || evt == Win32Native.NIN_SELECT || evt == Win32Native.NIN_KEYSELECT)
+            if (evt == Win32Native.NIN_SELECT || evt == Win32Native.NIN_KEYSELECT)
             {
                 ToggleRequested?.Invoke();
                 handled = true;
             }
-            else if (evt == Win32Native.WM_RBUTTONUP || evt == Win32Native.WM_CONTEXTMENU)
+            else if (evt == Win32Native.WM_CONTEXTMENU)
             {
                 ShowContextMenu();
                 handled = true;

@@ -1,6 +1,9 @@
 bin/
 obj/
 dist/
+dist-widget/
+WidgetProvider/bin/
+WidgetProvider/obj/
 .vs/
 *.user
 *.suo

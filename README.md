@@ -31,6 +31,21 @@ További parancssori kapcsolók:
 - `--minimized` — csendes indítás közvetlenül a tálcára (ezt használja az automatikus Windows indítás)
 - `--self-test` — headless ellenőrző mód (eredmény: `%LOCALAPPDATA%\AntigravityHUD\selftest.json`)
 
+## Windows 11 Widgets tábla (`Win + W`)
+
+A projekt tartalmaz egy natív **Windows 11 Widget Provider** (`WidgetProvider/`) modult is (Adaptive Cards 1.5, **kis / közepes / nagy** méret, sötét/világos téma, közös `cache.json` az asztali tálcaappal):
+
+```powershell
+# Regisztráció (Developer Mode szükséges)
+powershell -ExecutionPolicy Bypass -File .\Register-Win11Widget.ps1
+```
+
+Ezután nyomd meg a **`Win + W`** billentyűt, kattints a **`+`** gombra, és tűzd ki az **Antigravity HUD** widgetet. Eltávolításhoz:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Unregister-Win11Widget.ps1
+```
+
 ## Használat
 
 - **Bal kattintás a tálcaikonra** vagy **`Win + Alt + A`**: panel megnyitása / elrejtése

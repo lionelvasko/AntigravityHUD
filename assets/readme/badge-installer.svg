@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="218" height="44" viewBox="0 0 218 44" role="img" aria-label="Windows 11 Telepítő Setup.exe">
+  <rect x="0.75" y="0.75" width="216.5" height="42.5" rx="10" fill="#0c0e12" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.5"/>
+  <g transform="translate(14,12)" fill="none" stroke="#34d399" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 2v11m0 0-4-4m4 4 4-4"/>
+    <path d="M3 16v1.5A1.5 1.5 0 0 0 4.5 19h11a1.5 1.5 0 0 0 1.5-1.5V16"/>
+  </g>
+  <text x="44" y="17" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.4">LETÖLTÉS · WINDOWS 11</text>
+  <text x="44" y="32" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700">AntigravityHUD-Setup.exe</text>
+</svg>

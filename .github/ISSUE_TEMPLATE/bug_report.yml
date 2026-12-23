@@ -1,0 +1,37 @@
+name: "🐛 Hibajelentés"
+description: Jelents hibát vagy váratlan viselkedést az Antigravity HUD valamelyik moduljában.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Érintett komponens
+      options:
+        - Tray flyout (WPF)
+        - Desktop dashboard (WinUI 3)
+        - Windows 11 Widget (Win + W)
+        - Telepítő / Módosító / Uninstall
+        - Automatikus frissítés
+        - Shared / CLI parser
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Verzió és Windows build
+      placeholder: pl. v1.1.0 · Windows 11 25H2
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: A hiba leírása és reprodukálása
+      placeholder: 1. Indítsd el... 2. Kattints... 3. Várt vs. tényleges eredmény
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Opcionális self-test / napló kimenet
+      description: A `%LOCALAPPDATA%\AntigravityHUD\*selftest*.json` releváns része (személyes adatok nélkül).
+      render: json

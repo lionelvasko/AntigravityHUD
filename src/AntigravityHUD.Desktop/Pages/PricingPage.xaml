@@ -1,0 +1,37 @@
+<Page
+    x:Class="AntigravityHUD.Desktop.Pages.PricingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AntigravityHUD.Desktop.Controls"
+    Background="Transparent">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="18" Padding="28,12,28,28" MaxWidth="1120" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="2">
+                <TextBlock Text="Árak &amp; Csomagok"
+                           FontFamily="Segoe UI Variable Display, Segoe UI"
+                           FontSize="26"
+                           FontWeight="SemiBold"
+                           Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                <TextBlock Text="Élő OpenRouter 1M token árak összehasonlítása és Google AI előfizetési csomagok"
+                           FontSize="12.5"
+                           Foreground="{ThemeResource HudFgMutedBrush}" />
+            </StackPanel>
+
+            <!-- Interactive Cost Bar Chart -->
+            <controls:ModelCostBarChartControl x:Name="CostChart" />
+
+            <!-- Subscription Plans -->
+            <StackPanel Spacing="10">
+                <TextBlock Text="SZEMÉLYES GOOGLE AI CSOMAGOK" Style="{StaticResource HudSectionEyebrowStyle}" />
+                <Grid x:Name="PlansGrid" ColumnSpacing="12" RowSpacing="12" />
+            </StackPanel>
+
+            <!-- External links -->
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Content="Artificial Analysis benchmark ↗" CornerRadius="8" Click="AaBtn_Click" />
+                <Button Content="Hivatalos Google AI csomagok ↗" CornerRadius="8" Click="PlansBtn_Click" />
+                <Button Content="AI Kreditek ↗" CornerRadius="8" Click="CreditsBtn_Click" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

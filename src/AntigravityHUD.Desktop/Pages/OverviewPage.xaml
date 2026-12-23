@@ -1,0 +1,116 @@
+<Page
+    x:Class="AntigravityHUD.Desktop.Pages.OverviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AntigravityHUD.Desktop.Controls"
+    Background="Transparent">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="18" Padding="28,12,28,28" MaxWidth="1120" HorizontalAlignment="Stretch">
+            <!-- Header -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Áttekintés"
+                               FontFamily="Segoe UI Variable Display, Segoe UI"
+                               FontSize="26"
+                               FontWeight="SemiBold"
+                               Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                    <TextBlock x:Name="UpdatedMetaText"
+                               Text="Adatok betöltése..."
+                               FontSize="12.5"
+                               Foreground="{ThemeResource HudFgMutedBrush}" />
+                </StackPanel>
+                <Border x:Name="ReleaseBadge"
+                        Grid.Column="1"
+                        Background="{ThemeResource HudAccentSoftBrush}"
+                        CornerRadius="8"
+                        Padding="12,6"
+                        VerticalAlignment="Center"
+                        Visibility="Collapsed"
+                        PointerPressed="ReleaseBadge_PointerPressed">
+                    <TextBlock x:Name="ReleaseBadgeText"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{ThemeResource HudAccentBrush}" />
+                </Border>
+            </Grid>
+
+            <!-- Warning banner if CLI error -->
+            <InfoBar x:Name="ErrorBar"
+                     IsOpen="False"
+                     Severity="Warning"
+                     IsClosable="False"
+                     Title="CLI figyelmeztetés" />
+
+            <!-- Top Row: Hero Radial Gauges -->
+            <Grid x:Name="GaugesGrid" ColumnSpacing="14" />
+
+            <!-- Middle Row: Trend Chart (2fr) + Right Stack (1fr) -->
+            <Grid ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="*" MinWidth="250" />
+                </Grid.ColumnDefinitions>
+
+                <controls:QuotaTrendChartControl x:Name="TrendChart" Grid.Column="0" />
+
+                <StackPanel Grid.Column="1" Spacing="14">
+                    <!-- AI Credits Card -->
+                    <Border Style="{StaticResource HudCardBorderStyle}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="GOOGLE ONE AI KREDITEK" Style="{StaticResource HudSectionEyebrowStyle}" />
+                            <TextBlock x:Name="CreditsValueText"
+                                       Text="–"
+                                       FontFamily="Segoe UI Variable Display, Segoe UI"
+                                       FontSize="28"
+                                       FontWeight="SemiBold"
+                                       Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                            <TextBlock Text="Automatikus túllépési egyenleg személyes fiókon"
+                                       FontSize="11.5"
+                                       Foreground="{ThemeResource HudFgMutedBrush}"
+                                       TextWrapping="Wrap" />
+                            <Button x:Name="CreditsBtn"
+                                    Content="Kreditek kezelése ↗"
+                                    CornerRadius="8"
+                                    Margin="0,4,0,0"
+                                    Click="CreditsBtn_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Recommended Orchestrator Card -->
+                    <Border Background="{ThemeResource HudAccentSoftBrush}"
+                            CornerRadius="12"
+                            Padding="18">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="AJÁNLOTT NAPI MÓD"
+                                       FontSize="10.5"
+                                       FontWeight="SemiBold"
+                                       CharacterSpacing="60"
+                                       Foreground="{ThemeResource HudAccentBrush}" />
+                            <TextBlock Text="Orchestrator (Neon)"
+                                       FontFamily="Segoe UI Variable Display, Segoe UI"
+                                       FontSize="17"
+                                       FontWeight="SemiBold"
+                                       Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                            <TextBlock x:Name="OrchestratorMetaText"
+                                       Text="Neon High tervezés + Helium végrehajtás."
+                                       FontSize="11.5"
+                                       Foreground="{ThemeResource HudFgSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                            <Button Content="CLI parancs másolása"
+                                    CornerRadius="8"
+                                    Margin="0,4,0,0"
+                                    Click="CopyOrchestratorBtn_Click" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- Bottom Row: Compact Model Cost Comparison -->
+            <controls:ModelCostBarChartControl x:Name="CostChart" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

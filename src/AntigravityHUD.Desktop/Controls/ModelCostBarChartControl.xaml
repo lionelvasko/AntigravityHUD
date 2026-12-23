@@ -1,0 +1,45 @@
+<UserControl
+    x:Class="AntigravityHUD.Desktop.Controls.ModelCostBarChartControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource HudCardBorderStyle}">
+        <StackPanel Spacing="14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Spacing="2">
+                    <TextBlock x:Name="TitleText"
+                               Text="Token költség összehasonlítás ($ / 1M)"
+                               FontFamily="Segoe UI Variable Display, Segoe UI"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                    <TextBlock x:Name="SubtitleText"
+                               Text="Élő OpenRouter API listaárak · relatív kvóta-szorzóval"
+                               FontSize="11.5"
+                               Foreground="{ThemeResource HudFgMutedBrush}" />
+                </StackPanel>
+
+                <StackPanel x:Name="SortPanel" Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Border Background="{ThemeResource HudSubtleSurfaceBrush}" CornerRadius="8" Padding="3">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <Button x:Name="SortBlendedBtn" Content="Blended 3:1" FontSize="11" Padding="9,4" CornerRadius="6" BorderThickness="0" Click="SortBtn_Click" Tag="Blended" />
+                            <Button x:Name="SortOutputBtn" Content="Output" FontSize="11" Padding="9,4" CornerRadius="6" BorderThickness="0" Click="SortBtn_Click" Tag="Output" />
+                            <Button x:Name="SortInputBtn" Content="Input" FontSize="11" Padding="9,4" CornerRadius="6" BorderThickness="0" Click="SortBtn_Click" Tag="Input" />
+                        </StackPanel>
+                    </Border>
+                    <HyperlinkButton x:Name="ViewAllLink"
+                                     Content="Összes ár →"
+                                     FontSize="12"
+                                     Visibility="Collapsed"
+                                     Click="ViewAllLink_Click" />
+                </StackPanel>
+            </Grid>
+
+            <StackPanel x:Name="BarsPanel" Spacing="12" />
+        </StackPanel>
+    </Border>
+</UserControl>

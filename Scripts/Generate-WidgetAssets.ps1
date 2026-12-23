@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$OutDir = "D:\AntigravityHUD\WidgetProvider\Assets"
+    [string]$OutDir = "$PSScriptRoot\..\src\AntigravityHUD.Widget\Assets"
 )
 
 Add-Type -AssemblyName System.Drawing

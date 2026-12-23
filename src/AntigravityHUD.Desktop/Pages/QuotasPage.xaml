@@ -1,0 +1,68 @@
+<Page
+    x:Class="AntigravityHUD.Desktop.Pages.QuotasPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AntigravityHUD.Desktop.Controls"
+    Background="Transparent">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="18" Padding="28,12,28,28" MaxWidth="1120" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="2">
+                <TextBlock Text="Kvóták &amp; Előzmények"
+                           FontFamily="Segoe UI Variable Display, Segoe UI"
+                           FontSize="26"
+                           FontWeight="SemiBold"
+                           Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                <TextBlock Text="Részletes időablakok, pontos reset időpontok és 24 órás / 7 napos fogyási görbe"
+                           FontSize="12.5"
+                           Foreground="{ThemeResource HudFgMutedBrush}" />
+            </StackPanel>
+
+            <!-- Full-width Trend Chart -->
+            <controls:QuotaTrendChartControl x:Name="TrendChart" />
+
+            <!-- Detailed Group Cards -->
+            <StackPanel x:Name="GroupsPanel" Spacing="14" />
+
+            <!-- AI Credits + Tip row -->
+            <Grid ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource HudCardBorderStyle}">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="Google One AI Kreditek"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                            <TextBlock x:Name="CreditsDetailText"
+                                       Text="–"
+                                       FontSize="12.5"
+                                       Foreground="{ThemeResource HudFgSecondaryBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Kezelés ↗" CornerRadius="8" VerticalAlignment="Center" Click="CreditsBtn_Click" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource HudCardBorderStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Kvótakímélő stratégia"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                        <TextBlock Text="Tervezz Neon/Carbon High-on, majd hajtsd végre a szerkesztéseket Helium-mal vagy Orchestrator módban. A Claude keret teljesen különálló."
+                                   FontSize="12"
+                                   Foreground="{ThemeResource HudFgSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,54 +1,41 @@
 # Antigravity HUD
 
-Ultra-alacsony memóriahasználatú, natív **Windows 11** system-tray flyout kisalkalmazás a **Google Antigravity** személyes fiók kvótáinak, modelljeinek, thinking effort ajánlásainak és csomagárainak gyors, egykattintásos követéséhez.
+Natív **Windows 11** ökoszisztéma a **Google Antigravity** személyes fiók kvótáinak, trendjeinek, modelljeinek, thinking effort ajánlásainak és élő API árainak követéséhez — közös **.NET 11** architektúrán (`Shared` + `Tray` + `Desktop WinUI 3` + `Widget`).
 
-## Főbb funkciók
+## Projektstruktúra (`AntigravityHUD.sln`)
 
-- **Egykattintásos Fluent Win11 panel** — DWM Acrylic háttér, lekerekített sarkok, automatikus Sötét / Világos téma, dinamikus kvótagyűrű tálcaikon (zöld ≥50%, sárga 20–49%, piros <20%).
-- **Mindig naprakész adatok** — élő `agy` CLI (`-p "/usage"`, `-p "/credits"`, `models`, `--version`) + hivatalos `antigravity.google` végpontok (`releases.json`, `models.md`, `plans.md`) ETag cache-eléssel.
-- **Ultra-alacsony RAM és nulla külső függőség** — `net11.0-windows` WPF + tiszta Win32 P/Invoke (nincs NuGet csomag, nincs WinForms/WebView2), elrejtéskor automatikus `EmptyWorkingSet` memóriaürítéssel (~27 MB Working Set üresjáratban).
-- **Teljesen testreszabható (`⚙`)** — kapcsolható Gemini / Claude kvóták, AI kreditek, újdonságok sáv, Modellek / Effort / Árak fülek, *Csak elérhető modellek* szűrő, kompakt mód, téma és frissítési időköz.
-- **Gyorsbillentyű és automatikus indulás** — globális `Win + Alt + A` gyorsbillentyű és egykattintásos **Indítás a Windows-zal** kapcsoló (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, admin jog nélkül).
+- **`src/AntigravityHUD.Shared`** (`net11.0-windows`) — modellek, élő `agy` CLI & OpenRouter/Docs szinkron, 7 napos kvóta-előzmény (`history.json`), chart-adatépítők, formázók, keresztfolyamat `FileSystemWatcher` és Win32 segédek.
+- **`src/AntigravityHUD.Tray`** (`net11.0-windows`, WPF) — ultra-alacsony memóriájú tálca-flyout modernizált Fluent 2 dizájnnal (DWM Acrylic, adaptív körgyűrű gauge-ok, 5-pontos effort indikátor, egykattintásos átváltás a WinUI 3 ablakra).
+- **`src/AntigravityHUD.Desktop`** (`net11.0-windows10.0.22621.0`, **WinUI 3 + Windows App SDK 1.8**) — teljes ablakos dashboard **Mica Alt** átlátszósággal, kerekített sarkokkal és natív vektoros grafikonokkal (körgyűrűk, 24ó/7n kvótagörbe, API-ár oszlopdiagram, Effort mátrix).
+- **`src/AntigravityHUD.Widget`** (`net11.0-windows10.0.22621.0`) — natív Windows 11 Widgets tábla (`Win + W`, Adaptive Cards 1.5), a `Shared` rétegre építve.
+- **`tests/AntigravityHUD.Shared.Tests`** — xUnit tesztprojekt a parserekhez, árazási logikához, előzménytároláshoz és chart-adatokhoz.
 
 ## Előfeltételek
 
 - **Windows 11** (x64)
-- **.NET 11 Windows Desktop Runtime** (a forrásból fordításhoz .NET 11 SDK)
-- Telepített és bejelentkezett **`agy` CLI** (személyes Google fiók):
-  ```powershell
-  irm https://antigravity.google/cli/install.ps1 | iex
-  agy login
-  ```
+- **.NET 11 SDK**
+- Telepített és bejelentkezett **`agy` CLI** (`irm https://antigravity.google/cli/install.ps1 | iex` && `agy login`)
 
-## Fordítás és futtatás
+## Fordítás, tesztelés és futtatás
 
 ```powershell
-dotnet publish AntigravityHUD.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
+# Teljes solution build és unit tesztek
+dotnet build AntigravityHUD.sln -c Release
+dotnet test AntigravityHUD.sln -c Release --no-build
+
+# Tray app publish (könnyű, ~27 MB háttér-RAM)
+dotnet publish src\AntigravityHUD.Tray\AntigravityHUD.Tray.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
 .\dist\AntigravityHUD.exe
-```
 
-További parancssori kapcsolók:
-- `--minimized` — csendes indítás közvetlenül a tálcára (ezt használja az automatikus Windows indítás)
-- `--self-test` — headless ellenőrző mód (eredmény: `%LOCALAPPDATA%\AntigravityHUD\selftest.json`)
+# WinUI 3 Mica Desktop app publish (unpackaged)
+dotnet publish src\AntigravityHUD.Desktop\AntigravityHUD.Desktop.csproj -c Release -r win-x64 -o dist-desktop
+.\dist-desktop\AntigravityHUD.Desktop.exe
 
-## Windows 11 Widgets tábla (`Win + W`)
-
-A projekt tartalmaz egy natív **Windows 11 Widget Provider** (`WidgetProvider/`) modult is (Adaptive Cards 1.5, **kis / közepes / nagy** méret, sötét/világos téma, közös `cache.json` az asztali tálcaappal):
-
-```powershell
-# Regisztráció (Developer Mode szükséges)
+# Windows 11 Widget regisztráció
 powershell -ExecutionPolicy Bypass -File .\Register-Win11Widget.ps1
 ```
 
-Ezután nyomd meg a **`Win + W`** billentyűt, kattints a **`+`** gombra, és tűzd ki az **Antigravity HUD** widgetet. Eltávolításhoz:
+## Parancssori kapcsolók
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\Unregister-Win11Widget.ps1
-```
-
-## Használat
-
-- **Bal kattintás a tálcaikonra** vagy **`Win + Alt + A`**: panel megnyitása / elrejtése
-- **Jobb kattintás a tálcaikonra**: Megnyitás, Frissítés most, Indítás a Windows-zal, Hivatalos modellek, Kilépés
-- **Pin (`📌`)**: az ablak nyitva tartása; **`Esc`**: bezárás
-- **CLI másolás**: a *Modellek* és *Effort* füleken egy kattintással vágólapra másolható az `agy --model ...` parancs
+- `AntigravityHUD.exe --minimized` — csendes indítás a tálcára (Windows indításhoz)
+- `--self-test` — headless ellenőrzés mindhárom modulra (`selftest.json`, `desktop-selftest.json`, `widget-selftest.json` a `%LOCALAPPDATA%\AntigravityHUD\` mappában)

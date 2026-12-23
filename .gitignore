@@ -1,9 +1,12 @@
 bin/
 obj/
 dist/
+dist-desktop/
 dist-widget/
-WidgetProvider/bin/
-WidgetProvider/obj/
+src/**/bin/
+src/**/obj/
+tests/**/bin/
+tests/**/obj/
 .vs/
 *.user
 *.suo

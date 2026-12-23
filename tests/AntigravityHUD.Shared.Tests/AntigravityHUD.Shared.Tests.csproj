@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AntigravityHUD.Shared\AntigravityHUD.Shared.csproj" />
+    <ProjectReference Include="..\..\src\AntigravityHUD.Installer\AntigravityHUD.Installer.csproj" />
   </ItemGroup>
 
 </Project>

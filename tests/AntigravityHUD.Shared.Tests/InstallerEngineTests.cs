@@ -1,0 +1,115 @@
+using System.IO;
+using System.IO.Compression;
+using AntigravityHUD.Installer.Core;
+using AntigravityHUD.Shared.Models;
+using AntigravityHUD.Shared.Services;
+using Xunit;
+
+namespace AntigravityHUD.Shared.Tests;
+
+public sealed class InstallerEngineTests : IDisposable
+{
+    private readonly string _tempRoot;
+    private readonly string _installDir;
+    private readonly string _payloadZip;
+
+    public InstallerEngineTests()
+    {
+        _tempRoot = Path.Combine(Path.GetTempPath(), $"AntigravityHUD_EngineTest_{Guid.NewGuid():N}");
+        _installDir = Path.Combine(_tempRoot, "AntigravityHUD");
+        _payloadZip = Path.Combine(_tempRoot, "payload.zip");
+        Directory.CreateDirectory(_tempRoot);
+        CreateSyntheticPayload(_payloadZip);
+    }
+
+    [Fact]
+    public async Task FullLifecycle_InstallModifyUpdateUninstall_WorksCleanly()
+    {
+        // 1. Fresh install: Tray + Desktop
+        var install = await InstallerEngine.ExecuteInstallOrModifyAsync(new InstallOptions(
+            InstallDirectory: _installDir,
+            Features: HudFeature.Tray | HudFeature.Desktop,
+            PayloadZipPathOverride: _payloadZip,
+            SandboxMode: true,
+            AppVersion: "1.1.0"));
+
+        Assert.True(install.Success, install.Message);
+        Assert.True(File.Exists(Path.Combine(_installDir, "tray", "AntigravityHUD.exe")));
+        Assert.True(File.Exists(Path.Combine(_installDir, "desktop", "AntigravityHUD.Desktop.exe")));
+        Assert.False(Directory.Exists(Path.Combine(_installDir, "widget")));
+
+        // 2. Modify: remove Desktop, add Widget, keep Tray
+        var modify = await InstallerEngine.ExecuteInstallOrModifyAsync(new InstallOptions(
+            InstallDirectory: _installDir,
+            Features: HudFeature.Tray | HudFeature.Widget,
+            PayloadZipPathOverride: _payloadZip,
+            SandboxMode: true,
+            AppVersion: "1.1.0"));
+
+        Assert.True(modify.Success, modify.Message);
+        Assert.True(File.Exists(Path.Combine(_installDir, "tray", "AntigravityHUD.exe")));
+        Assert.False(Directory.Exists(Path.Combine(_installDir, "desktop")));
+        Assert.True(File.Exists(Path.Combine(_installDir, "widget", "AntigravityHUD.WidgetProvider.exe")));
+
+        // 3. Silent update preserving existing features from manifest
+        var existing = InstallManifestService.LoadManifest(_installDir);
+        Assert.NotNull(existing);
+        var update = await InstallerEngine.ExecuteInstallOrModifyAsync(new InstallOptions(
+            InstallDirectory: _installDir,
+            Features: existing!.GetFeatures(),
+            PayloadZipPathOverride: _payloadZip,
+            SandboxMode: true,
+            AppVersion: "1.2.0"));
+
+        Assert.True(update.Success, update.Message);
+        var afterUpdate = InstallManifestService.LoadManifest(_installDir);
+        Assert.Equal("1.2.0", afterUpdate!.Version);
+        Assert.Equal(HudFeature.Tray | HudFeature.Widget, afterUpdate.GetFeatures());
+
+        // 4. Uninstall
+        var uninst = await InstallerEngine.ExecuteUninstallAsync(new UninstallOptions(
+            InstallDirectory: _installDir,
+            DeleteUserData: false,
+            SandboxMode: true,
+            ScheduleSelfDelete: false));
+
+        Assert.True(uninst.Success, uninst.Message);
+        Assert.False(Directory.Exists(Path.Combine(_installDir, "tray")));
+        Assert.False(Directory.Exists(Path.Combine(_installDir, "widget")));
+        Assert.False(File.Exists(Path.Combine(_installDir, InstallManifestService.ManifestFileName)));
+    }
+
+    [Fact]
+    public async Task Install_RejectsEmptyFeatureSelection()
+    {
+        var res = await InstallerEngine.ExecuteInstallOrModifyAsync(new InstallOptions(
+            InstallDirectory: _installDir,
+            Features: HudFeature.None,
+            PayloadZipPathOverride: _payloadZip,
+            SandboxMode: true));
+
+        Assert.False(res.Success);
+    }
+
+    private static void CreateSyntheticPayload(string zipPath)
+    {
+        using var fs = File.Create(zipPath);
+        using var zip = new ZipArchive(fs, ZipArchiveMode.Create);
+        AddEntry(zip, "tray/AntigravityHUD.exe", "tray-bin");
+        AddEntry(zip, "desktop/AntigravityHUD.Desktop.exe", "desktop-bin");
+        AddEntry(zip, "widget/AntigravityHUD.WidgetProvider.exe", "widget-bin");
+        AddEntry(zip, "widget/AppxManifest.xml", "<Package />");
+    }
+
+    private static void AddEntry(ZipArchive zip, string path, string content)
+    {
+        var entry = zip.CreateEntry(path);
+        using var writer = new StreamWriter(entry.Open());
+        writer.Write(content);
+    }
+
+    public void Dispose()
+    {
+        try { if (Directory.Exists(_tempRoot)) Directory.Delete(_tempRoot, recursive: true); } catch { }
+    }
+}

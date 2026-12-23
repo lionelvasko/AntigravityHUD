@@ -21,6 +21,8 @@ public partial class App : Application
 
     private SettingsAndStartupService _storage = null!;
     private HudStateCoordinator _coordinator = null!;
+    private AppUpdateService _updater = null!;
+    private AppUpdateInfo? _pendingUpdate;
     private UserSettings _settings = null!;
     private CachedState _state = null!;
     private TrayHostService? _tray;
@@ -61,6 +63,7 @@ public partial class App : Application
 
         _storage = new SettingsAndStartupService();
         _coordinator = new HudStateCoordinator(_storage);
+        _updater = new AppUpdateService();
         _settings = _storage.LoadSettings();
         _state = _storage.LoadCache();
 
@@ -97,6 +100,8 @@ public partial class App : Application
 
         _flyout = new FlyoutWindow(_settings, _state, _storage);
         _flyout.RefreshRequested += () => _ = RefreshAllAsync(forceDocs: true);
+        _flyout.CheckUpdateRequested += () => _ = CheckForUpdatesAsync(manual: true);
+        _flyout.ApplyUpdateRequested += () => _ = ApplyPendingUpdateAsync();
         _flyout.OpenDesktopRequested += () =>
         {
             _flyout?.HideFlyout();
@@ -146,8 +151,51 @@ public partial class App : Application
 
         await RefreshAllAsync(forceDocs: false);
 
+        if (_settings.AutoCheckUpdatesOnStartup)
+            _ = CheckForUpdatesAsync(manual: false);
+
         if (!_flyout.IsVisible)
             Win32Native.TrimMemory();
+    }
+
+    private async Task CheckForUpdatesAsync(bool manual)
+    {
+        if (_appCts is null) return;
+        var update = await _updater.CheckForUpdateAsync(_settings, ct: _appCts.Token);
+        if (update is null)
+        {
+            if (manual)
+                Dispatcher.Invoke(() => _flyout?.ShowToastPublic($"Naprakész (v{AppUpdateService.GetCurrentAppVersion()})"));
+            return;
+        }
+
+        _pendingUpdate = update;
+        if (_settings.AutoInstallUpdates && !manual)
+        {
+            await ApplyPendingUpdateAsync();
+            return;
+        }
+
+        Dispatcher.Invoke(() => _flyout?.SetAvailableUpdate(update));
+    }
+
+    private async Task ApplyPendingUpdateAsync()
+    {
+        if (_pendingUpdate is null || _appCts is null) return;
+        var update = _pendingUpdate;
+        Dispatcher.Invoke(() => _flyout?.ShowToastPublic($"Frissítés letöltése (v{update.LatestVersion})..."));
+
+        var setupPath = await _updater.DownloadUpdateInstallerAsync(update, ct: _appCts.Token);
+        if (string.IsNullOrWhiteSpace(setupPath))
+        {
+            Dispatcher.Invoke(() => _flyout?.ShowToastPublic("Nem sikerült letölteni a frissítést."));
+            return;
+        }
+
+        if (AppUpdateService.LaunchSilentUpdate(setupPath, relaunchTray: true, relaunchDesktop: false))
+        {
+            Dispatcher.Invoke(() => Shutdown(0));
+        }
     }
 
     private void StartActivationListener(CancellationToken ct)

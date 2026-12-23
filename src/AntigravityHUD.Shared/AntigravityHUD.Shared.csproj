@@ -8,7 +8,26 @@
     <AssemblyName>AntigravityHUD.Shared</AssemblyName>
     <Version>1.1.0</Version>
     <Product>Antigravity HUD</Product>
+
+    <!-- NuGet / GitHub Packages metadata -->
+    <IsPackable>true</IsPackable>
+    <PackageId>AntigravityHUD.Shared</PackageId>
+    <Authors>Lionel Vasko</Authors>
+    <Company>Lionel Vasko</Company>
+    <Description>Core models, live agy CLI &amp; OpenRouter pricing sync, quota history analytics, chart builders, install manifest, and auto-updater services for Antigravity HUD.</Description>
+    <PackageTags>antigravity;winui3;windows11;quotas;dotnet11;hud</PackageTags>
+    <RepositoryUrl>https://github.com/lionelvasko/AntigravityHUD</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/lionelvasko/AntigravityHUD</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">

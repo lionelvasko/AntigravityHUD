@@ -1,0 +1,127 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version without leading v (e.g. 1.1.0)'
+        required: true
+        type: string
+      prerelease:
+        description: 'Mark release as pre-release'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-and-release:
+    name: build-and-release
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Resolve release version
+        id: meta
+        run: |
+          $raw = "${{ github.event.inputs.version }}"
+          if ([string]::IsNullOrWhiteSpace($raw)) {
+            $raw = "${{ github.ref_name }}"
+          }
+          $ver = $raw.Trim().TrimStart('v', 'V')
+          $tag = "v$ver"
+          $isPre = ("${{ github.event.inputs.prerelease }}" -eq "true") -or ($ver -match '-')
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "prerelease=$($isPre.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Releasing $tag (version=$ver, prerelease=$isPre)"
+
+      - name: Restore, build, and test
+        run: |
+          dotnet restore AntigravityHUD.sln -r win-x64
+          dotnet build AntigravityHUD.sln -c Release --no-restore -p:Version=${{ steps.meta.outputs.version }}
+          dotnet test tests/AntigravityHUD.Shared.Tests/AntigravityHUD.Shared.Tests.csproj -c Release --no-build --no-restore
+
+      - name: Build Setup EXE
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\Scripts\Build-Installer.ps1 -Version "${{ steps.meta.outputs.version }}" -Configuration Release -OutDir dist-installer -SkipRestore
+
+      - name: Verify Setup EXE self-test
+        run: |
+          $setup = (Resolve-Path ".\dist-installer\AntigravityHUD-Setup.exe").Path
+          $p = Start-Process -FilePath $setup -ArgumentList "--self-test" -Wait -PassThru
+          Get-Content (Join-Path $env:LOCALAPPDATA "AntigravityHUD\installer-selftest.json")
+          if ($p.ExitCode -ne 0) {
+            throw "Release installer self-test failed with exit code $($p.ExitCode)"
+          }
+
+      - name: Build portable ZIP archives
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          New-Item -ItemType Directory -Force -Path dist-release | Out-Null
+
+          $stage = Join-Path $env:TEMP ("ag-portable-" + [Guid]::NewGuid().ToString("N"))
+          $trayOut = Join-Path $stage "tray"
+          $deskOut = Join-Path $stage "desktop"
+          $widgOut = Join-Path $stage "widget"
+          New-Item -ItemType Directory -Force -Path $trayOut, $deskOut, $widgOut | Out-Null
+
+          dotnet publish src/AntigravityHUD.Tray/AntigravityHUD.Tray.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:Version=${{ steps.meta.outputs.version }} --no-restore -o $trayOut
+          dotnet publish src/AntigravityHUD.Desktop/AntigravityHUD.Desktop.csproj -c Release -r win-x64 -p:Version=${{ steps.meta.outputs.version }} --no-restore -o $deskOut
+          dotnet publish src/AntigravityHUD.Widget/AntigravityHUD.WidgetProvider.csproj -c Release -r win-x64 -p:Version=${{ steps.meta.outputs.version }} --no-restore -o $widgOut
+          Copy-Item src/AntigravityHUD.Widget/AppxManifest.xml -Destination $widgOut -Force
+          Copy-Item src/AntigravityHUD.Widget/Assets -Destination (Join-Path $widgOut "Assets") -Recurse -Force
+
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($trayOut, (Join-Path $PWD "dist-release\AntigravityHUD-Tray-win-x64.zip"), [System.IO.Compression.CompressionLevel]::Optimal, $false)
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($deskOut, (Join-Path $PWD "dist-release\AntigravityHUD-Desktop-win-x64.zip"), [System.IO.Compression.CompressionLevel]::Optimal, $false)
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($widgOut, (Join-Path $PWD "dist-release\AntigravityHUD-Widget-win-x64.zip"), [System.IO.Compression.CompressionLevel]::Optimal, $false)
+          Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: Pack & publish NuGet package to GitHub Packages
+        run: |
+          dotnet pack src/AntigravityHUD.Shared/AntigravityHUD.Shared.csproj `
+            -c Release --no-restore `
+            -p:PackageVersion=${{ steps.meta.outputs.version }} `
+            -o dist-packages
+          dotnet nuget push "dist-packages\*.nupkg" `
+            --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" `
+            --api-key "${{ secrets.GITHUB_TOKEN }}" `
+            --skip-duplicate
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Antigravity HUD ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          files: |
+            dist-installer/AntigravityHUD-Setup.exe
+            dist-installer/AntigravityHUD-Setup.exe.sha256
+            dist-release/AntigravityHUD-Tray-win-x64.zip
+            dist-release/AntigravityHUD-Desktop-win-x64.zip
+            dist-release/AntigravityHUD-Widget-win-x64.zip
+            dist-packages/AntigravityHUD.Shared.*.nupkg

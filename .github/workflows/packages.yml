@@ -1,0 +1,80 @@
+name: Publish NuGet Package
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/AntigravityHUD.Shared/**'
+      - '.github/workflows/packages.yml'
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      package_version:
+        description: 'Explicit NuGet package version (e.g. 1.1.0)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-nuget:
+    name: publish-nuget
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Compute package version
+        id: ver
+        run: |
+          $manual = "${{ github.event.inputs.package_version }}"
+          if (-not [string]::IsNullOrWhiteSpace($manual)) {
+            $pkgVer = $manual.Trim().TrimStart('v', 'V')
+          }
+          elseif ("${{ github.ref }}" -like "refs/tags/v*") {
+            $pkgVer = "${{ github.ref_name }}".TrimStart('v', 'V')
+          }
+          else {
+            [xml]$proj = Get-Content "src/AntigravityHUD.Shared/AntigravityHUD.Shared.csproj"
+            $base = $proj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+            if ([string]::IsNullOrWhiteSpace($base)) { $base = "1.1.0" }
+            $pkgVer = "$base-ci.${{ github.run_number }}"
+          }
+          Write-Host "Publishing AntigravityHUD.Shared version: $pkgVer"
+          "version=$pkgVer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Restore & test Shared
+        run: |
+          dotnet restore AntigravityHUD.sln -r win-x64
+          dotnet test tests/AntigravityHUD.Shared.Tests/AntigravityHUD.Shared.Tests.csproj -c Release --no-restore
+
+      - name: Pack AntigravityHUD.Shared
+        run: |
+          dotnet pack src/AntigravityHUD.Shared/AntigravityHUD.Shared.csproj `
+            -c Release --no-restore `
+            -p:PackageVersion=${{ steps.ver.outputs.version }} `
+            -o dist-packages
+
+      - name: Push to GitHub Packages
+        run: |
+          dotnet nuget push "dist-packages\*.nupkg" `
+            --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" `
+            --api-key "${{ secrets.GITHUB_TOKEN }}" `
+            --skip-duplicate

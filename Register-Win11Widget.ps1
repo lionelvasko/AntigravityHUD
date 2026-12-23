@@ -1,9 +1,9 @@
 $ErrorActionPreference = "Stop"
 
 $Root = $PSScriptRoot
-$Proj = Join-Path $Root "WidgetProvider\AntigravityHUD.WidgetProvider.csproj"
-$AssetsSrc = Join-Path $Root "WidgetProvider\Assets"
-$ManifestSrc = Join-Path $Root "WidgetProvider\AppxManifest.xml"
+$Proj = Join-Path $Root "src\AntigravityHUD.Widget\AntigravityHUD.WidgetProvider.csproj"
+$AssetsSrc = Join-Path $Root "src\AntigravityHUD.Widget\Assets"
+$ManifestSrc = Join-Path $Root "src\AntigravityHUD.Widget\AppxManifest.xml"
 $OutDir = Join-Path $Root "dist-widget"
 
 if (-not (Test-Path (Join-Path $AssetsSrc "WidgetPreview.png"))) {

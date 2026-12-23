@@ -14,10 +14,15 @@ public sealed class DesktopAppState : IDisposable
     public SettingsAndStartupService Storage { get; }
     public HudStateCoordinator Coordinator { get; }
     public AgyCliService Cli { get; }
+    public AppUpdateService Updater { get; }
 
     public UserSettings Settings { get; private set; }
     public CachedState Cache { get; private set; }
     public QuotaHistoryStore History { get; private set; }
+    public AppUpdateInfo? AvailableUpdate { get; private set; }
+    public bool IsCheckingUpdate { get; private set; }
+    public bool IsDownloadingUpdate { get; private set; }
+    public string UpdateStatusText { get; private set; } = "";
     public bool IsRefreshing => _refreshInProgress;
 
     public event Action? StateUpdated;
@@ -29,6 +34,7 @@ public sealed class DesktopAppState : IDisposable
     {
         Storage = new SettingsAndStartupService();
         Cli = new AgyCliService();
+        Updater = new AppUpdateService();
         Coordinator = new HudStateCoordinator(Storage, Cli);
         Settings = Storage.LoadSettings();
         Cache = Storage.LoadCache();
@@ -80,6 +86,70 @@ public sealed class DesktopAppState : IDisposable
         Storage.SaveSettings(Settings);
         ThemeChanged?.Invoke();
         StateUpdated?.Invoke();
+    }
+
+    public async Task<bool> CheckForUpdatesAsync(bool manual)
+    {
+        if (IsCheckingUpdate) return false;
+        IsCheckingUpdate = true;
+        if (manual) UpdateStatusText = "Frissítések ellenőrzése...";
+        StateUpdated?.Invoke();
+
+        try
+        {
+            var update = await Updater.CheckForUpdateAsync(Settings, ct: _cts.Token);
+            AvailableUpdate = update;
+
+            if (update is not null)
+            {
+                UpdateStatusText = $"Új verzió elérhető: v{update.LatestVersion}";
+                return true;
+            }
+
+            UpdateStatusText = manual
+                ? $"A legfrissebb verziót használod (v{AppUpdateService.GetCurrentAppVersion()})."
+                : "";
+            return false;
+        }
+        finally
+        {
+            IsCheckingUpdate = false;
+            StateUpdated?.Invoke();
+        }
+    }
+
+    public async Task<bool> DownloadAndApplyUpdateAsync(Action onBeforeExit)
+    {
+        if (AvailableUpdate is null || IsDownloadingUpdate) return false;
+        IsDownloadingUpdate = true;
+        UpdateStatusText = $"Frissítés letöltése (v{AvailableUpdate.LatestVersion})...";
+        ToastRequested?.Invoke(UpdateStatusText);
+        StateUpdated?.Invoke();
+
+        try
+        {
+            var setupPath = await Updater.DownloadUpdateInstallerAsync(AvailableUpdate, ct: _cts.Token);
+            if (string.IsNullOrWhiteSpace(setupPath))
+            {
+                UpdateStatusText = "Nem sikerült letölteni vagy ellenőrizni a frissítést.";
+                ToastRequested?.Invoke(UpdateStatusText);
+                return false;
+            }
+
+            if (AppUpdateService.LaunchSilentUpdate(setupPath, relaunchTray: false, relaunchDesktop: true))
+            {
+                onBeforeExit();
+                return true;
+            }
+
+            UpdateStatusText = "Nem sikerült elindítani a frissítőt.";
+            return false;
+        }
+        finally
+        {
+            IsDownloadingUpdate = false;
+            StateUpdated?.Invoke();
+        }
     }
 
     public void RequestNavigate(string tag) => NavigateRequested?.Invoke(tag);

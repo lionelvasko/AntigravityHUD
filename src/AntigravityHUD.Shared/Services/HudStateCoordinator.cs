@@ -102,9 +102,16 @@ public sealed class HudStateCoordinator
     public static string? FindDesktopExecutable()
     {
         var baseDir = AppContext.BaseDirectory;
-        string[] candidates =
-        [
+        var installedDir = InstallManifestService.GetInstalledDirectory();
+        var candidates = new List<string>
+        {
             Path.Combine(baseDir, "AntigravityHUD.Desktop.exe"),
+            Path.GetFullPath(Path.Combine(baseDir, "..", "desktop", "AntigravityHUD.Desktop.exe"))
+        };
+        if (!string.IsNullOrWhiteSpace(installedDir))
+            candidates.Add(Path.Combine(installedDir, "desktop", "AntigravityHUD.Desktop.exe"));
+
+        candidates.AddRange([
             Path.GetFullPath(Path.Combine(baseDir, "..", "dist-desktop", "AntigravityHUD.Desktop.exe")),
             Path.GetFullPath(Path.Combine(baseDir, "..", "..", "dist-desktop", "AntigravityHUD.Desktop.exe")),
             Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "dist-desktop", "AntigravityHUD.Desktop.exe")),
@@ -115,7 +122,7 @@ public sealed class HudStateCoordinator
             Path.GetFullPath(Path.Combine(baseDir, "..", "src", "AntigravityHUD.Desktop", "bin", "Release", "net11.0-windows10.0.22621.0", "win-x64", "AntigravityHUD.Desktop.exe")),
             @"D:\AntigravityHUD\dist-desktop\AntigravityHUD.Desktop.exe",
             @"D:\AntigravityHUD\dist\AntigravityHUD.Desktop.exe"
-        ];
+        ]);
 
         return candidates.FirstOrDefault(File.Exists);
     }
@@ -123,9 +130,16 @@ public sealed class HudStateCoordinator
     public static string? FindTrayExecutable()
     {
         var baseDir = AppContext.BaseDirectory;
-        string[] candidates =
-        [
+        var installedDir = InstallManifestService.GetInstalledDirectory();
+        var candidates = new List<string>
+        {
             Path.Combine(baseDir, "AntigravityHUD.exe"),
+            Path.GetFullPath(Path.Combine(baseDir, "..", "tray", "AntigravityHUD.exe"))
+        };
+        if (!string.IsNullOrWhiteSpace(installedDir))
+            candidates.Add(Path.Combine(installedDir, "tray", "AntigravityHUD.exe"));
+
+        candidates.AddRange([
             Path.GetFullPath(Path.Combine(baseDir, "..", "dist", "AntigravityHUD.exe")),
             Path.GetFullPath(Path.Combine(baseDir, "..", "..", "dist", "AntigravityHUD.exe")),
             Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "dist", "AntigravityHUD.exe")),
@@ -134,7 +148,7 @@ public sealed class HudStateCoordinator
             Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "AntigravityHUD.Tray", "bin", "x64", "Release", "net11.0-windows", "win-x64", "AntigravityHUD.exe")),
             Path.GetFullPath(Path.Combine(baseDir, "..", "src", "AntigravityHUD.Tray", "bin", "Release", "net11.0-windows", "win-x64", "AntigravityHUD.exe")),
             @"D:\AntigravityHUD\dist\AntigravityHUD.exe"
-        ];
+        ]);
 
         return candidates.FirstOrDefault(File.Exists);
     }

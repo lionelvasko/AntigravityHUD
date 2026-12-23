@@ -67,8 +67,21 @@ public sealed partial class MainWindow : Window
         _refreshTimer.Start();
         Closed += MainWindow_Closed;
 
-        // Trigger async live refresh on open
+        // Trigger async live refresh & optional update check on open
         _ = _appState.RefreshAsync(forceDocs: false);
+        if (_appState.Settings.AutoCheckUpdatesOnStartup)
+        {
+            _ = CheckUpdatesOnStartupAsync();
+        }
+    }
+
+    private async Task CheckUpdatesOnStartupAsync()
+    {
+        bool found = await _appState.CheckForUpdatesAsync(manual: false);
+        if (found && _appState.Settings.AutoInstallUpdates)
+        {
+            await _appState.DownloadAndApplyUpdateAsync(() => DispatcherQueue.TryEnqueue(Close));
+        }
     }
 
     private void TryApplyBackdrop()
@@ -220,6 +233,25 @@ public sealed partial class MainWindow : Window
             _ => "HudAccentBrush"
         };
         TitleStatusDot.Fill = ThemeBrushHelper.Resolve(RootGrid, brushKey, Color.FromArgb(255, 96, 165, 250));
+
+        if (_appState.AvailableUpdate is not null)
+        {
+            UpdateInfoBar.Title = $"Új verzió elérhető: v{_appState.AvailableUpdate.LatestVersion}";
+            UpdateInfoBar.Message = _appState.IsDownloadingUpdate
+                ? "Frissítés letöltése és ellenőrzése folyamatban..."
+                : $"Jelenlegi verzió: v{_appState.AvailableUpdate.CurrentVersion}. A korábban kiválasztott komponensek megmaradnak.";
+            ApplyUpdateBtn.IsEnabled = !_appState.IsDownloadingUpdate;
+            UpdateInfoBar.IsOpen = true;
+        }
+        else
+        {
+            UpdateInfoBar.IsOpen = false;
+        }
+    }
+
+    private void ApplyUpdateBtn_Click(object sender, RoutedEventArgs e)
+    {
+        _ = _appState.DownloadAndApplyUpdateAsync(() => DispatcherQueue.TryEnqueue(Close));
     }
 
     private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

@@ -36,6 +36,15 @@ public sealed partial class SettingsPage : Page
         CreditsToggle.IsOn = s.ShowAiCredits;
         BannerToggle.IsOn = s.ShowReleaseBanner;
         OnlyUnlockedToggle.IsOn = s.HideUnavailableModels;
+        AutoCheckUpdatesToggle.IsOn = s.AutoCheckUpdatesOnStartup;
+        AutoInstallUpdatesToggle.IsOn = s.AutoInstallUpdates;
+
+        AppVersionText.Text = $"Telepített verzió: v{AppUpdateService.GetCurrentAppVersion()}";
+        UpdateStatusTextBlock.Text = _appState.UpdateStatusText;
+        CheckUpdateBtn.IsEnabled = !_appState.IsCheckingUpdate;
+        ModifyInstallBtn.Visibility = InstallManifestService.FindInstalledSetupExe() is not null
+            ? Visibility.Visible
+            : Visibility.Collapsed;
 
         DataDirText.Text = $"Közös adatmappa: {_appState.Storage.DataDirectory}";
         CliPathText.Text = $"agy CLI: {_appState.Cli.FindAgyExecutable() ?? "nem található"}";
@@ -66,6 +75,8 @@ public sealed partial class SettingsPage : Page
         _appState.Settings.ShowAiCredits = CreditsToggle.IsOn;
         _appState.Settings.ShowReleaseBanner = BannerToggle.IsOn;
         _appState.Settings.HideUnavailableModels = OnlyUnlockedToggle.IsOn;
+        _appState.Settings.AutoCheckUpdatesOnStartup = AutoCheckUpdatesToggle.IsOn;
+        _appState.Settings.AutoInstallUpdates = AutoInstallUpdatesToggle.IsOn;
 
         _appState.SaveSettings();
     }
@@ -84,6 +95,17 @@ public sealed partial class SettingsPage : Page
 
     private void FocusTrayBtn_Click(object sender, RoutedEventArgs e) =>
         HudStateCoordinator.LaunchOrFocusTray();
+
+    private void CheckUpdateBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (_appState is null) return;
+        _ = _appState.CheckForUpdatesAsync(manual: true);
+    }
+
+    private void ModifyInstallBtn_Click(object sender, RoutedEventArgs e)
+    {
+        AppUpdateService.LaunchModifyInstaller();
+    }
 
     private static void SelectComboByTag(ComboBox combo, string tag)
     {

@@ -35,6 +35,8 @@ public partial class FlyoutWindow : Window
 
     public event Action? RefreshRequested;
     public event Action? OpenDesktopRequested;
+    public event Action? CheckUpdateRequested;
+    public event Action? ApplyUpdateRequested;
     public event Action? SettingsChanged;
     public event Action? StartupToggled;
 
@@ -116,6 +118,13 @@ public partial class FlyoutWindow : Window
     }
 
     public void ShowToastPublic(string message) => ShowToast(message);
+
+    public void SetAvailableUpdate(AppUpdateInfo update)
+    {
+        AppUpdateChipText.Text = $"v{update.LatestVersion} ↓";
+        AppUpdateChip.ToolTip = $"Új verzió elérhető (v{update.LatestVersion}) — kattints a frissítéshez";
+        AppUpdateChip.Visibility = Visibility.Visible;
+    }
 
     public void ToggleFlyout()
     {
@@ -1151,6 +1160,11 @@ public partial class FlyoutWindow : Window
         ChkRam.IsChecked = _settings.ShowRamInFooter;
         ChkHotkey.IsChecked = _settings.EnableGlobalHotkey;
         ChkStartup.IsChecked = _storage.IsStartupEnabled();
+        ChkAutoUpdateCheck.IsChecked = _settings.AutoCheckUpdatesOnStartup;
+        ChkAutoInstall.IsChecked = _settings.AutoInstallUpdates;
+        ModifyInstallBtn.Visibility = InstallManifestService.FindInstalledSetupExe() is not null
+            ? Visibility.Visible
+            : Visibility.Collapsed;
 
         SelectComboByTag(CmbTheme, _settings.ThemePreference);
         SelectComboByTag(CmbRefresh, _settings.RefreshIntervalMinutes.ToString());
@@ -1290,6 +1304,8 @@ public partial class FlyoutWindow : Window
         _settings.CompactMode = ChkCompact.IsChecked == true;
         _settings.ShowRamInFooter = ChkRam.IsChecked == true;
         _settings.EnableGlobalHotkey = ChkHotkey.IsChecked == true;
+        _settings.AutoCheckUpdatesOnStartup = ChkAutoUpdateCheck.IsChecked == true;
+        _settings.AutoInstallUpdates = ChkAutoInstall.IsChecked == true;
 
         _storage.SaveSettings(_settings);
         ApplyCompactSizing();
@@ -1336,4 +1352,16 @@ public partial class FlyoutWindow : Window
 
     private void DocsLink_Click(object sender, MouseButtonEventArgs e) =>
         OpenUrl("https://antigravity.google/docs/models");
+
+    private void AppUpdateChip_Click(object sender, MouseButtonEventArgs e) =>
+        ApplyUpdateRequested?.Invoke();
+
+    private void CheckUpdateBtn_Click(object sender, RoutedEventArgs e) =>
+        CheckUpdateRequested?.Invoke();
+
+    private void ModifyInstallBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (!AppUpdateService.LaunchModifyInstaller())
+            ShowToast("A telepítő nem található.");
+    }
 }

@@ -77,6 +77,21 @@
                 </StackPanel>
             </Border>
 
+            <!-- Updates & Installer -->
+            <Border Style="{StaticResource HudCardBorderStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="FRISSÍTÉSEK ÉS TELEPÍTÉS" Style="{StaticResource HudSectionEyebrowStyle}" />
+                    <TextBlock x:Name="AppVersionText" FontSize="12.5" FontWeight="Medium" Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                    <ToggleSwitch x:Name="AutoCheckUpdatesToggle" Header="Frissítések ellenőrzése indításkor" Toggled="Toggle_Changed" />
+                    <ToggleSwitch x:Name="AutoInstallUpdatesToggle" Header="Automatikus frissítés telepítése (újraindítással)" Toggled="Toggle_Changed" />
+                    <TextBlock x:Name="UpdateStatusTextBlock" FontSize="11.5" Foreground="{ThemeResource HudFgMutedBrush}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2,0,0">
+                        <Button x:Name="CheckUpdateBtn" Content="Frissítések ellenőrzése most" CornerRadius="8" Click="CheckUpdateBtn_Click" />
+                        <Button x:Name="ModifyInstallBtn" Content="Komponensek módosítása" CornerRadius="8" Click="ModifyInstallBtn_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <!-- Diagnostics -->
             <Border Style="{StaticResource HudCardBorderStyle}">
                 <StackPanel Spacing="10">

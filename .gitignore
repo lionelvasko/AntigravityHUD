@@ -3,6 +3,8 @@ obj/
 dist/
 dist-desktop/
 dist-widget/
+dist-installer/
+src/AntigravityHUD.Installer/Payload/
 src/**/bin/
 src/**/obj/
 tests/**/bin/

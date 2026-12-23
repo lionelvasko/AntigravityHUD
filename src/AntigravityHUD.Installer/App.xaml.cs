@@ -150,6 +150,17 @@ public partial class App : Application
             bool setupCopied = File.Exists(Path.Combine(tempRoot, InstallManifestService.SetupExeName));
             bool uninstCopied = File.Exists(Path.Combine(tempRoot, InstallManifestService.UninstallExeName));
 
+            var testLnk = Path.Combine(tempRoot, "selftest.lnk");
+            var shortcutOk = ShellShortcutHelper.CreateShortcut(
+                testLnk,
+                Path.Combine(tempRoot, "tray", "AntigravityHUD.exe"),
+                arguments: null,
+                workingDirectory: null,
+                description: "Self-test",
+                iconPath: Path.Combine(tempRoot, "tray", "AntigravityHUD.exe"),
+                out var shortcutErr);
+            bool shortcutCreated = shortcutOk && File.Exists(testLnk) && new FileInfo(testLnk).Length > 0;
+
             // 2. Modify: Tray | Widget (removes Desktop, adds Widget)
             var modifyRes = await InstallerEngine.ExecuteInstallOrModifyAsync(new InstallOptions(
                 InstallDirectory: tempRoot,
@@ -184,14 +195,14 @@ public partial class App : Application
                                 !File.Exists(Path.Combine(tempRoot, InstallManifestService.ManifestFileName));
 
             bool ok = installRes.Success && trayInstalled1 && desktopInstalled1 && !widgetInstalled1 &&
-                      setupCopied && uninstCopied &&
+                      setupCopied && uninstCopied && shortcutCreated &&
                       modifyRes.Success && trayKept && desktopRemoved && widgetAdded &&
                       updateRes.Success && afterUpdate?.Version == "1.2.0" &&
                       uninstRes.Success && filesRemoved;
 
             return WriteSelfTestReport(ok, null, new
             {
-                install = new { installRes.Success, trayInstalled1, desktopInstalled1, widgetInstalled1, setupCopied, uninstCopied },
+                install = new { installRes.Success, trayInstalled1, desktopInstalled1, widgetInstalled1, setupCopied, uninstCopied, shortcutCreated, shortcutErr },
                 modify = new { modifyRes.Success, trayKept, desktopRemoved, widgetAdded },
                 update = new { updateRes.Success, version = afterUpdate?.Version, features = afterUpdate?.GetFeatures().ToString() },
                 uninstall = new { uninstRes.Success, filesRemoved }

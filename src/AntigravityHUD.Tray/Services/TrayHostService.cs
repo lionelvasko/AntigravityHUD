@@ -124,10 +124,31 @@ public sealed class TrayHostService : IDisposable
         nid.uCallbackMessage = Win32Native.WM_TRAYICON;
         nid.hIcon = _currentIcon;
         nid.szTip = _lastTooltip;
-        Win32Native.Shell_NotifyIconW(Win32Native.NIM_ADD, ref nid);
+        bool added = Win32Native.Shell_NotifyIconW(Win32Native.NIM_ADD, ref nid);
+        if (!added)
+        {
+            Thread.Sleep(250);
+            Win32Native.Shell_NotifyIconW(Win32Native.NIM_ADD, ref nid);
+        }
 
         nid.uTimeoutOrVersion = Win32Native.NOTIFYICON_VERSION_4;
         Win32Native.Shell_NotifyIconW(Win32Native.NIM_SETVERSION, ref nid);
+
+        PromoteTrayIconIfUnset();
+    }
+
+    private void PromoteTrayIconIfUnset()
+    {
+        var exePath = Environment.ProcessPath;
+        if (Win32Native.TryEnsureTrayIconPromoted(exePath))
+            return;
+
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(800);
+            if (!_disposed)
+                Win32Native.TryEnsureTrayIconPromoted(exePath);
+        });
     }
 
     private Win32Native.NOTIFYICONDATAW BuildNid(uint flags) => new()

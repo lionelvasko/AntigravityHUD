@@ -170,7 +170,7 @@ internal static class InstallerEngine
             if (!opts.SandboxMode)
             {
                 progress?.Report((93, "Parancsikonok és Windows-bejegyzés frissítése..."));
-                UpdateShortcuts(installDir, manifest);
+                UpdateShortcuts(installDir, manifest, warnings);
                 UpdateStartupEntry(installDir, manifest);
                 RegisterUninstallEntry(installDir, manifest);
             }
@@ -327,7 +327,7 @@ internal static class InstallerEngine
         }
     }
 
-    private static void UpdateShortcuts(string installDir, InstallManifest manifest)
+    private static void UpdateShortcuts(string installDir, InstallManifest manifest, List<string> warnings)
     {
         var startFolder = ShellShortcutHelper.GetStartMenuFolder();
         ShellShortcutHelper.TryDeleteDirectory(startFolder);
@@ -337,16 +337,27 @@ internal static class InstallerEngine
         var setupExe = Path.Combine(installDir, InstallManifestService.SetupExeName);
         var uninstExe = Path.Combine(installDir, InstallManifestService.UninstallExeName);
 
+        void CreateOrWarn(string lnkPath, string target, string? arguments, string description, string iconPath)
+        {
+            if (!ShellShortcutHelper.CreateShortcut(lnkPath, target, arguments, workingDirectory: null, description, iconPath, out var err))
+            {
+                var name = Path.GetFileName(lnkPath);
+                warnings.Add(string.IsNullOrWhiteSpace(err)
+                    ? $"Parancsikon létrehozása sikertelen: {name}"
+                    : $"Parancsikon létrehozása sikertelen ({name}): {err}");
+            }
+        }
+
         if (manifest.CreateStartMenuShortcuts)
         {
             Directory.CreateDirectory(startFolder);
             if (manifest.TrayInstalled && File.Exists(trayExe))
-                ShellShortcutHelper.CreateShortcut(Path.Combine(startFolder, "Antigravity HUD.lnk"), trayExe, description: "Antigravity HUD tálca gyorspanel", iconPath: trayExe);
+                CreateOrWarn(Path.Combine(startFolder, "Antigravity HUD.lnk"), trayExe, arguments: null, "Antigravity HUD tálca gyorspanel", trayExe);
             if (manifest.DesktopInstalled && File.Exists(deskExe))
-                ShellShortcutHelper.CreateShortcut(Path.Combine(startFolder, "Antigravity HUD Dashboard.lnk"), deskExe, description: "Antigravity HUD WinUI 3 Dashboard", iconPath: deskExe);
+                CreateOrWarn(Path.Combine(startFolder, "Antigravity HUD Dashboard.lnk"), deskExe, arguments: null, "Antigravity HUD WinUI 3 Dashboard", deskExe);
 
-            ShellShortcutHelper.CreateShortcut(Path.Combine(startFolder, "Telepítés módosítása.lnk"), setupExe, arguments: "--modify", description: "Komponensek hozzáadása vagy eltávolítása", iconPath: setupExe);
-            ShellShortcutHelper.CreateShortcut(Path.Combine(startFolder, "Eltávolítás.lnk"), uninstExe, description: "Antigravity HUD eltávolítása", iconPath: uninstExe);
+            CreateOrWarn(Path.Combine(startFolder, "Telepítés módosítása.lnk"), setupExe, "--modify", "Komponensek hozzáadása vagy eltávolítása", setupExe);
+            CreateOrWarn(Path.Combine(startFolder, "Eltávolítás.lnk"), uninstExe, arguments: null, "Antigravity HUD eltávolítása", uninstExe);
         }
 
         var desktop = ShellShortcutHelper.GetDesktopFolder();
@@ -358,9 +369,9 @@ internal static class InstallerEngine
         if (manifest.CreateDesktopShortcut)
         {
             if (manifest.TrayInstalled && File.Exists(trayExe))
-                ShellShortcutHelper.CreateShortcut(trayLnk, trayExe, description: "Antigravity HUD tálca gyorspanel", iconPath: trayExe);
+                CreateOrWarn(trayLnk, trayExe, arguments: null, "Antigravity HUD tálca gyorspanel", trayExe);
             if (manifest.DesktopInstalled && File.Exists(deskExe))
-                ShellShortcutHelper.CreateShortcut(deskLnk, deskExe, description: "Antigravity HUD WinUI 3 Dashboard", iconPath: deskExe);
+                CreateOrWarn(deskLnk, deskExe, arguments: null, "Antigravity HUD WinUI 3 Dashboard", deskExe);
         }
     }
 

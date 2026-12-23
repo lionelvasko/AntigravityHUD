@@ -1,7 +1,8 @@
 param(
     [string]$Version = "1.1.0",
     [string]$Configuration = "Release",
-    [string]$OutDir = "dist-installer"
+    [string]$OutDir = "dist-installer",
+    [switch]$SkipRestore
 )
 
 $ErrorActionPreference = "Stop"
@@ -21,22 +22,25 @@ try {
     $WidgetStage = Join-Path $StageDir "widget"
     New-Item -ItemType Directory -Force -Path $TrayStage, $DesktopStage, $WidgetStage, $PayloadDir, $FinalOut | Out-Null
 
+    $RestoreFlag = @()
+    if ($SkipRestore) { $RestoreFlag = @("--no-restore") }
+
     Write-Host "==> Publishing Tray (AntigravityHUD.exe)..."
     dotnet publish (Join-Path $Root "src\AntigravityHUD.Tray\AntigravityHUD.Tray.csproj") `
         -c $Configuration -r win-x64 --self-contained false -p:PublishSingleFile=true -p:Version=$Version `
-        --no-restore -m:1 -nodeReuse:false -o $TrayStage
+        @RestoreFlag -m:1 -nodeReuse:false -o $TrayStage
     if ($LASTEXITCODE -ne 0) { throw "Tray publish failed." }
 
     Write-Host "==> Publishing Desktop WinUI 3 (AntigravityHUD.Desktop.exe)..."
     dotnet publish (Join-Path $Root "src\AntigravityHUD.Desktop\AntigravityHUD.Desktop.csproj") `
         -c $Configuration -r win-x64 -p:Version=$Version `
-        --no-restore -m:1 -nodeReuse:false -o $DesktopStage
+        @RestoreFlag -m:1 -nodeReuse:false -o $DesktopStage
     if ($LASTEXITCODE -ne 0) { throw "Desktop publish failed." }
 
     Write-Host "==> Publishing Widget Provider..."
     dotnet publish (Join-Path $Root "src\AntigravityHUD.Widget\AntigravityHUD.WidgetProvider.csproj") `
         -c $Configuration -r win-x64 -p:Version=$Version `
-        --no-restore -m:1 -nodeReuse:false -o $WidgetStage
+        @RestoreFlag -m:1 -nodeReuse:false -o $WidgetStage
     if ($LASTEXITCODE -ne 0) { throw "Widget publish failed." }
 
     Copy-Item (Join-Path $Root "src\AntigravityHUD.Widget\AppxManifest.xml") -Destination (Join-Path $WidgetStage "AppxManifest.xml") -Force
@@ -53,7 +57,7 @@ try {
     Write-Host "==> Publishing AntigravityHUD-Setup.exe..."
     dotnet publish (Join-Path $Root "src\AntigravityHUD.Installer\AntigravityHUD.Installer.csproj") `
         -c $Configuration -r win-x64 --self-contained false -p:PublishSingleFile=true -p:Version=$Version `
-        --no-restore -m:1 -nodeReuse:false -o $FinalOut
+        @RestoreFlag -m:1 -nodeReuse:false -o $FinalOut
     if ($LASTEXITCODE -ne 0) { throw "Installer publish failed." }
 
     $SetupExe = Join-Path $FinalOut "AntigravityHUD-Setup.exe"

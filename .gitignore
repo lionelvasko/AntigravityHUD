@@ -4,6 +4,8 @@ dist/
 dist-desktop/
 dist-widget/
 dist-installer/
+dist-packages/
+dist-release/
 src/AntigravityHUD.Installer/Payload/
 src/**/bin/
 src/**/obj/

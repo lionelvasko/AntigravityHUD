@@ -28,6 +28,7 @@ public partial class FlyoutWindow : Window
     private bool _isDark = true;
     private bool _suppressControlEvents;
     private bool _isRefreshing;
+    private bool _allowClose;
     private readonly DispatcherTimer _toastTimer;
     private readonly DispatcherTimer _trimTimer;
     private DateTimeOffset _lastHideTime = DateTimeOffset.MinValue;
@@ -118,6 +119,19 @@ public partial class FlyoutWindow : Window
     }
 
     public void ShowToastPublic(string message) => ShowToast(message);
+
+    public void AllowClose() => _allowClose = true;
+
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (!_allowClose)
+        {
+            e.Cancel = true;
+            HideFlyout();
+            return;
+        }
+        base.OnClosing(e);
+    }
 
     public void SetAvailableUpdate(AppUpdateInfo update)
     {

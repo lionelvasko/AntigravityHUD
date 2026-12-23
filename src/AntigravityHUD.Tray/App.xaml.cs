@@ -35,6 +35,18 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        DispatcherUnhandledException += (_, args) =>
+        {
+            try
+            {
+                var dir = SettingsAndStartupService.ResolveSharedDataDirectory();
+                Directory.CreateDirectory(dir);
+                var logPath = Path.Combine(dir, "tray-crash.log");
+                File.AppendAllText(logPath, $"[{DateTimeOffset.Now:O}] {args.Exception}{Environment.NewLine}{Environment.NewLine}");
+            }
+            catch { }
+        };
+
         var args = e.Args;
         if (args.Any(a => a.Equals("--self-test", StringComparison.OrdinalIgnoreCase)))
         {
@@ -320,6 +332,7 @@ public partial class App : Application
         _tickTimer?.Stop();
         _watcher?.Dispose();
         _appCts?.Cancel();
+        _flyout?.AllowClose();
         _tray?.Dispose();
         _activateEvent?.Dispose();
         _mutex?.Dispose();

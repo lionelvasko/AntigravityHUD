@@ -2,6 +2,7 @@ using System.IO;
 using System.IO.Compression;
 using AntigravityHUD.Installer.Core;
 using AntigravityHUD.Shared.Models;
+using AntigravityHUD.Shared.Native;
 using AntigravityHUD.Shared.Services;
 using Xunit;
 
@@ -89,6 +90,36 @@ public sealed class InstallerEngineTests : IDisposable
             SandboxMode: true));
 
         Assert.False(res.Success);
+    }
+
+    [Fact]
+    public void ShellShortcutHelper_CreatesValidLnkFile()
+    {
+        var targetPath = Path.Combine(_tempRoot, "dummy-app.exe");
+        File.WriteAllText(targetPath, "placeholder");
+        var shortcutPath = Path.Combine(_tempRoot, "shortcuts", "Dummy App.lnk");
+
+        var ok = ShellShortcutHelper.CreateShortcut(
+            shortcutPath,
+            targetPath,
+            arguments: "--minimized",
+            workingDirectory: null,
+            description: "Antigravity HUD shortcut test",
+            iconPath: targetPath,
+            out var error);
+
+        Assert.True(ok, error);
+        Assert.True(File.Exists(shortcutPath));
+        Assert.True(new FileInfo(shortcutPath).Length > 0);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void TryEnsureTrayIconPromoted_ReturnsFalseForEmptyPath(string? exePath)
+    {
+        Assert.False(Win32Native.TryEnsureTrayIconPromoted(exePath));
     }
 
     private static void CreateSyntheticPayload(string zipPath)

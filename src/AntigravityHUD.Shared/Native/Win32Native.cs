@@ -1,3 +1,4 @@
+using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
@@ -245,6 +246,48 @@ public static class Win32Native
         }
         catch { }
         return true;
+    }
+
+    public static bool TryEnsureTrayIconPromoted(string? exePath)
+    {
+        if (string.IsNullOrWhiteSpace(exePath))
+            return false;
+
+        try
+        {
+            var normalized = Path.GetFullPath(exePath);
+            using var root = Registry.CurrentUser.OpenSubKey(@"Control Panel\NotifyIconSettings", writable: false);
+            if (root is null)
+                return false;
+
+            foreach (var subKeyName in root.GetSubKeyNames())
+            {
+                using var subKey = root.OpenSubKey(subKeyName, writable: false);
+                if (subKey?.GetValue("ExecutablePath") is not string pathVal || string.IsNullOrWhiteSpace(pathVal))
+                    continue;
+
+                string candidate;
+                try { candidate = Path.GetFullPath(pathVal); }
+                catch { continue; }
+
+                if (!string.Equals(candidate, normalized, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                if (subKey.GetValue("IsPromoted") is null)
+                {
+                    using var writable = root.OpenSubKey(subKeyName, writable: true);
+                    writable?.SetValue("IsPromoted", 1, RegistryValueKind.DWord);
+                }
+
+                return true;
+            }
+
+            return false;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     /// <summary>

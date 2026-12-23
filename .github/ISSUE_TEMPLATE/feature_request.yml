@@ -1,0 +1,31 @@
+name: "✨ Új funkció javaslat"
+description: Javasolj fejlesztést, új grafikont vagy UX javítást az Antigravity HUD-hoz.
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Érintett komponens
+      options:
+        - Tray flyout (WPF)
+        - Desktop dashboard (WinUI 3)
+        - Windows 11 Widget (Win + W)
+        - Telepítő / Frissítő
+        - CI/CD / Csomagolás
+        - Általános
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Milyen problémát oldana meg?
+      placeholder: Röviden írd le, mi hiányzik vagy mi nehézkes most.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Javasolt megoldás
+      placeholder: Hogyan képzeled el a működést vagy a kinézetet?
+    validations:
+      required: true

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="44" viewBox="0 0 204 44" role="img" aria-label="GitHub Packages NuGet">
+  <rect x="0.75" y="0.75" width="202.5" height="42.5" rx="10" fill="#0c0e12" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.5"/>
+  <g transform="translate(14,12)" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 1.5 18 6v8l-8 4.5L2 14V6l8-4.5Z"/>
+    <path d="m2 6 8 4.5L18 6M10 10.5v8"/>
+  </g>
+  <text x="44" y="17" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.4">GITHUB PACKAGES · NUGET</text>
+  <text x="44" y="32" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700">AntigravityHUD.Shared</text>
+</svg>

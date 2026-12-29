@@ -77,7 +77,9 @@ Valódi **`MicaBackdrop (BaseAlt)`** áttetszőség, dinamikus Sötét / Világo
 **Kvótakövetés & Grafikonok**
 - Élő `agy` CLI (`-p "/usage"`, `-p "/credits"`, `models`, `--version`) szinkron, Gemini és Claude / 3rd-party csoportokkal.
 - Automatikus **7 napos előzménynaplózás** (`history.json`, 10 perces duplikáció-szűréssel és 500 pontos limittel).
-- Dinamikus kvótagyűrű tálcaikon: smaragdzöld (`≥50%`), borostyán (`20–49%`), piros (`<20%`).
+- Dinamikus kvótagyűrű tálcaikon: smaragdzöld (`≥50%`), borostyán (`20–49%`), piros (`<20%`), választható metrikával (`Auto` / `Gemini` / `Claude` × `Min` / `5h` / `weekly`) és színkódolt középső ponttal (kék = Gemini, narancs = Claude, semleges = Auto).
+- **Többnyelvű felület (`Magyar` / `English` / `Deutsch`)** — élőben szinkronizált nyelvváltó (`settings.json`) a Tray flyout, a tálca menü, a WinUI 3 Desktop és a Windows 11 Widget között.
+- **Fluent Windows 11 Widget (`Win + W`)** — dupla fejléc nélküli, szellős `emphasis` kártyák, inline anti-aliased PNG progress bar-ok és tördelésmentes élő ártáblázat.
 - Adaptív Tray fejléc: a *Kvóták* fülön nagy körgyűrűk, a többi fülön egysoros kompakt sáv.
 
 **Modellek & Thinking Effort**

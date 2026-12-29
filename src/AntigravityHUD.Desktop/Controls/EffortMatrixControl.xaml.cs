@@ -1,5 +1,6 @@
 using AntigravityHUD.Desktop.Services;
 using AntigravityHUD.Shared.Models;
+using AntigravityHUD.Shared.Services;
 using Microsoft.UI;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -16,8 +17,16 @@ public sealed partial class EffortMatrixControl : UserControl
         InitializeComponent();
     }
 
-    public void SetItems(IReadOnlyList<EffortVisualItem> items)
+    public void SetItems(IReadOnlyList<EffortVisualItem> items, string lang = "hu")
     {
+        var l = LocalizationService.NormalizeLanguage(lang);
+        TitleText.Text = LocalizationService.T(l, "effort.matrix_title");
+        SubtitleText.Text = LocalizationService.T(l, "effort.matrix_subtitle");
+        ColLevelText.Text = LocalizationService.T(l, "effort.matrix_col_level");
+        ColSpeedText.Text = LocalizationService.T(l, "effort.matrix_col_speed");
+        ColDepthText.Text = LocalizationService.T(l, "effort.matrix_col_depth");
+        ColCostText.Text = LocalizationService.T(l, "effort.matrix_col_cost");
+
         RowsPanel.Children.Clear();
         var primary = ThemeBrushHelper.Resolve(this, "HudFgPrimaryBrush", Colors.White);
         var muted = ThemeBrushHelper.Resolve(this, "HudFgMutedBrush", Colors.Gray);

@@ -18,7 +18,8 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Spacing="2">
-                    <TextBlock Text="Kvóta alakulás"
+                    <TextBlock x:Name="TitleText"
+                               Text="Kvóta alakulás"
                                FontFamily="Segoe UI Variable Display, Segoe UI"
                                FontSize="15"
                                FontWeight="SemiBold"

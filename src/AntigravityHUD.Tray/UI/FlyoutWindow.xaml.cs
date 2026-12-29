@@ -41,6 +41,8 @@ public partial class FlyoutWindow : Window
     public event Action? SettingsChanged;
     public event Action? StartupToggled;
 
+    private string Lang => LocalizationService.NormalizeLanguage(_settings.Language);
+
     public FlyoutWindow(UserSettings settings, CachedState initialState, SettingsAndStartupService storage)
     {
         _settings = settings;
@@ -64,6 +66,7 @@ public partial class FlyoutWindow : Window
         };
 
         ApplyTheme();
+        ApplyLocalization();
         SyncSettingsControls();
         ApplyCompactSizing();
         RenderAll();
@@ -88,6 +91,7 @@ public partial class FlyoutWindow : Window
     public void ApplyExternalSettings(UserSettings latest)
     {
         _settings = latest;
+        ApplyLocalization();
         SyncSettingsControls();
         ApplyTheme();
         ApplyCompactSizing();
@@ -98,7 +102,7 @@ public partial class FlyoutWindow : Window
     {
         _isRefreshing = isRefreshing;
         RefreshBtn.Opacity = isRefreshing ? 0.45 : 1.0;
-        if (isRefreshing) UpdatedText.Text = "Frissítés...";
+        if (isRefreshing) UpdatedText.Text = LocalizationService.T(Lang, "updated.refreshing");
         else RenderHeaderMeta();
     }
 
@@ -136,7 +140,7 @@ public partial class FlyoutWindow : Window
     public void SetAvailableUpdate(AppUpdateInfo update)
     {
         AppUpdateChipText.Text = $"v{update.LatestVersion} ↓";
-        AppUpdateChip.ToolTip = $"Új verzió elérhető (v{update.LatestVersion}) — kattints a frissítéshez";
+        AppUpdateChip.ToolTip = LocalizationService.Tf(Lang, "update.chip_tooltip", update.LatestVersion);
         AppUpdateChip.Visibility = Visibility.Visible;
     }
 
@@ -284,18 +288,96 @@ public partial class FlyoutWindow : Window
             RenderActiveTabContent();
     }
 
+    private void ApplyLocalization()
+    {
+        bool prev = _suppressControlEvents;
+        _suppressControlEvents = true;
+        try
+        {
+            var l = Lang;
+            UpdatedText.Text = LocalizationService.T(l, "updated.loading");
+            ToastText.Text = LocalizationService.T(l, "toast.copied");
+
+            OpenDesktopBtn.ToolTip = LocalizationService.T(l, "tooltip.open_desktop");
+            RefreshBtn.ToolTip = LocalizationService.T(l, "tooltip.refresh");
+            PinBtn.ToolTip = LocalizationService.T(l, _isPinned ? "tooltip.unpin" : "tooltip.pin");
+            SettingsBtn.ToolTip = LocalizationService.T(l, "tooltip.settings");
+            CloseBtn.ToolTip = LocalizationService.T(l, "tooltip.hide");
+            AppUpdateChip.ToolTip = LocalizationService.T(l, "tray.update_install_tip");
+
+            TabQuotasBtn.Content = LocalizationService.T(l, "tab.quotas");
+            TabModelsBtn.Content = LocalizationService.T(l, "tab.models");
+            TabEffortBtn.Content = LocalizationService.T(l, "tab.effort");
+            TabPricingBtn.Content = LocalizationService.T(l, "tab.pricing");
+
+            SearchPlaceholder.Text = LocalizationService.T(l, "models.search_placeholder");
+
+            TxtSettingsTitle.Text = LocalizationService.T(l, "settings.title");
+            TxtSettingsVisibleHeader.Text = LocalizationService.T(l, "settings.section_visible");
+            ChkGemini.Content = LocalizationService.T(l, "settings.chk_gemini");
+            ChkThirdParty.Content = LocalizationService.T(l, "settings.chk_third_party");
+            ChkCredits.Content = LocalizationService.T(l, "settings.chk_credits");
+            ChkBanner.Content = LocalizationService.T(l, "settings.chk_banner");
+            ChkModelsTab.Content = LocalizationService.T(l, "settings.chk_models_tab");
+            ChkHideLocked.Content = LocalizationService.T(l, "settings.chk_hide_locked");
+            ChkEffortTab.Content = LocalizationService.T(l, "settings.chk_effort_tab");
+            ChkPricingTab.Content = LocalizationService.T(l, "settings.chk_pricing_tab");
+            ChkModelTokenPrices.Content = LocalizationService.T(l, "settings.chk_model_token_prices");
+            ChkCompact.Content = LocalizationService.T(l, "settings.chk_compact");
+            ChkRam.Content = LocalizationService.T(l, "settings.chk_ram");
+
+            TxtSettingsSystemHeader.Text = LocalizationService.T(l, "settings.section_system");
+            ChkStartup.Content = LocalizationService.T(l, "settings.chk_startup");
+            ChkHotkey.Content = LocalizationService.T(l, "settings.chk_hotkey");
+
+            TxtLanguageLabel.Text = LocalizationService.T(l, "settings.lbl_language");
+            TxtTraySourceLabel.Text = LocalizationService.T(l, "settings.lbl_tray_source");
+            CmbTraySourceAuto.Content = LocalizationService.T(l, "settings.tray_source_auto");
+            CmbTraySourceGemini.Content = LocalizationService.T(l, "settings.tray_source_gemini");
+            CmbTraySourceClaude.Content = LocalizationService.T(l, "settings.tray_source_claude");
+            TxtTrayWindowLabel.Text = LocalizationService.T(l, "settings.lbl_tray_window");
+            CmbTrayWindowMin.Content = LocalizationService.T(l, "settings.tray_window_min");
+            CmbTrayWindow5h.Content = LocalizationService.T(l, "settings.tray_window_5h");
+            CmbTrayWindowWeekly.Content = LocalizationService.T(l, "settings.tray_window_weekly");
+
+            TxtThemeLabel.Text = LocalizationService.T(l, "settings.lbl_theme");
+            CmbThemeSystem.Content = LocalizationService.T(l, "settings.theme_system");
+            CmbThemeDark.Content = LocalizationService.T(l, "settings.theme_dark");
+            CmbThemeLight.Content = LocalizationService.T(l, "settings.theme_light");
+            TxtRefreshLabel.Text = LocalizationService.T(l, "settings.lbl_refresh");
+            CmbRefresh2.Content = LocalizationService.T(l, "settings.refresh_2m");
+            CmbRefresh5.Content = LocalizationService.T(l, "settings.refresh_5m");
+            CmbRefresh15.Content = LocalizationService.T(l, "settings.refresh_15m");
+            CmbRefresh0.Content = LocalizationService.T(l, "settings.refresh_manual");
+
+            TxtSettingsUpdatesHeader.Text = LocalizationService.T(l, "settings.section_updates");
+            ChkAutoUpdateCheck.Content = LocalizationService.T(l, "settings.chk_auto_check_updates");
+            ChkAutoInstall.Content = LocalizationService.T(l, "settings.chk_auto_install_updates");
+            CheckUpdateBtn.Content = LocalizationService.T(l, "settings.btn_check_update");
+            ModifyInstallBtn.Content = LocalizationService.T(l, "settings.btn_modify_install");
+            BtnBackFromSettings.Content = LocalizationService.T(l, "settings.btn_back");
+
+            DocsLinkText.Text = LocalizationService.T(l, "btn.docs_short");
+        }
+        finally
+        {
+            _suppressControlEvents = prev;
+        }
+    }
+
     private void RenderHeaderMeta()
     {
         if (_isRefreshing)
         {
-            UpdatedText.Text = "Frissítés...";
+            UpdatedText.Text = LocalizationService.T(Lang, "updated.refreshing");
             return;
         }
 
         UpdatedText.Text = HudFormatters.FormatRelativeUpdated(
             _state.Usage.FetchedAtUtc,
             _state.Usage.Groups.Count > 0,
-            _state.Usage.ErrorMessage);
+            _state.Usage.ErrorMessage,
+            lang: Lang);
 
         var tier = HudFormatters.GetQuotaTier(HudFormatters.GetLowestVisiblePercent(_state, _settings));
         StatusDot.Fill = !string.IsNullOrWhiteSpace(_state.Usage.ErrorMessage)
@@ -320,7 +402,7 @@ public partial class FlyoutWindow : Window
         }
         else if (!string.IsNullOrWhiteSpace(_state.Releases.LatestModelVersion))
         {
-            chipLabel = $"Új: {_state.Releases.LatestModelVersion} ↗";
+            chipLabel = $"{LocalizationService.T(Lang, "banner.new_prefix")}{_state.Releases.LatestModelVersion} ↗";
         }
 
         if (string.IsNullOrWhiteSpace(chipLabel))
@@ -335,7 +417,6 @@ public partial class FlyoutWindow : Window
 
     private void RenderCollapsedQuotaStrip()
     {
-        // Only show single-line collapsed pill when NOT on Quotas tab and NOT in Settings
         bool show = !_isSettingsOpen && _settings.ActiveTab != "Quotas";
         if (!show)
         {
@@ -343,13 +424,14 @@ public partial class FlyoutWindow : Window
             return;
         }
 
+        var l = Lang;
         var parts = new List<string>();
         foreach (var group in HudFormatters.GetVisibleQuotaGroups(_state, _settings))
         {
             var name = HudFormatters.IsGeminiGroup(group) ? "Gemini" : "Claude";
             var pcts = group.Buckets
                 .OrderBy(x => x.Window == "5h" ? 0 : 1)
-                .Select(b => $"{(b.Window == "5h" ? "5ó" : "Heti")} {b.RemainingPercent}%");
+                .Select(b => $"{LocalizationService.T(l, b.Window == "5h" ? "tray.win_5h" : "tray.win_weekly")} {b.RemainingPercent}%");
             var joined = string.Join(" · ", pcts);
             if (!string.IsNullOrEmpty(joined))
                 parts.Add($"{name}  {joined}");
@@ -419,6 +501,7 @@ public partial class FlyoutWindow : Window
 
     private void RenderQuotasTab()
     {
+        var l = Lang;
         if (!string.IsNullOrWhiteSpace(_state.Usage.ErrorMessage))
         {
             var errCard = CreateCard(new Thickness(14, 10, 14, 10));
@@ -427,14 +510,14 @@ public partial class FlyoutWindow : Window
             var sp = new StackPanel();
             sp.Children.Add(new TextBlock
             {
-                Text = "⚠ CLI figyelmeztetés",
+                Text = "⚠ " + LocalizationService.T(l, "quota.cli_warning"),
                 FontSize = 12,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = (Brush)Resources["WarnBrush"]
             });
             sp.Children.Add(new TextBlock
             {
-                Text = _state.Usage.ErrorMessage,
+                Text = LocalizationService.LocalizeCliError(_state.Usage.ErrorMessage, l),
                 FontSize = 11,
                 Foreground = (Brush)Resources["FgSecondaryBrush"],
                 TextWrapping = TextWrapping.Wrap,
@@ -444,8 +527,7 @@ public partial class FlyoutWindow : Window
             MainContentPanel.Children.Add(errCard);
         }
 
-        // Hero Radial Donut Gauges (2x2 grid — zero duplicate progress bars!)
-        var gauges = ChartDataBuilder.BuildQuotaGauges(_state, _settings);
+        var gauges = ChartDataBuilder.BuildQuotaGauges(_state, _settings, lang: l);
         if (gauges.Count > 0)
         {
             var gaugeGrid = new UniformGrid { Columns = 2, Margin = new Thickness(-4, 0, -4, _settings.CompactMode ? 4 : 8) };
@@ -479,7 +561,9 @@ public partial class FlyoutWindow : Window
                 });
                 sp.Children.Add(new TextBlock
                 {
-                    Text = g.HasActiveReset ? $"Reset: {g.CountdownShort}" : "Teljes keret",
+                    Text = g.HasActiveReset
+                        ? LocalizationService.Tf(l, "quota.reset_prefix", g.CountdownShort)
+                        : LocalizationService.T(l, "quota.full_label"),
                     FontSize = 10,
                     Foreground = (Brush)Resources["FgMutedBrush"],
                     HorizontalAlignment = HorizontalAlignment.Center,
@@ -492,7 +576,6 @@ public partial class FlyoutWindow : Window
             MainContentPanel.Children.Add(gaugeGrid);
         }
 
-        // AI Credits Card
         if (_settings.ShowAiCredits)
         {
             var credCard = CreateCard(new Thickness(14, 11, 14, 11));
@@ -503,7 +586,7 @@ public partial class FlyoutWindow : Window
             var left = new StackPanel();
             left.Children.Add(new TextBlock
             {
-                Text = "AI Kreditek",
+                Text = LocalizationService.T(l, "tray.credits_short"),
                 FontSize = 12,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = (Brush)Resources["FgPrimaryBrush"]
@@ -511,8 +594,8 @@ public partial class FlyoutWindow : Window
             left.Children.Add(new TextBlock
             {
                 Text = _state.Usage.RemainingCredits.HasValue
-                    ? $"{_state.Usage.RemainingCredits.Value:0.##} kredit elérhető"
-                    : "Személyes fiók túllépési keret",
+                    ? LocalizationService.Tf(l, "tray.credits_available", _state.Usage.RemainingCredits.Value.ToString("0.##", CultureInfo.InvariantCulture))
+                    : LocalizationService.T(l, "tray.credits_overage"),
                 FontSize = 10.5,
                 Foreground = (Brush)Resources["FgMutedBrush"],
                 Margin = new Thickness(0, 2, 0, 0)
@@ -522,7 +605,7 @@ public partial class FlyoutWindow : Window
 
             var btn = new Button
             {
-                Content = "Kezelés ↗",
+                Content = LocalizationService.T(l, "quota.manage_btn"),
                 Style = (Style)Resources["PillActionBtnStyle"],
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -537,7 +620,6 @@ public partial class FlyoutWindow : Window
             MainContentPanel.Children.Add(credCard);
         }
 
-        // Sleek "Teljes Dashboard" promo link card
         if (!_settings.CompactMode)
         {
             var dashCard = CreateCard(new Thickness(14, 10, 14, 10));
@@ -553,14 +635,14 @@ public partial class FlyoutWindow : Window
             var sp = new StackPanel();
             sp.Children.Add(new TextBlock
             {
-                Text = "WinUI 3 Dashboard megnyitása",
+                Text = LocalizationService.T(l, "tray.dashboard_title"),
                 FontSize = 11.5,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = (Brush)Resources["AccentBrush"]
             });
             sp.Children.Add(new TextBlock
             {
-                Text = "Kvóta-előzmény görbék, ár-diagram és teljes modellkatalógus",
+                Text = LocalizationService.T(l, "tray.dashboard_sub"),
                 FontSize = 10,
                 Foreground = (Brush)Resources["FgSecondaryBrush"],
                 Margin = new Thickness(0, 1, 0, 0)
@@ -584,19 +666,23 @@ public partial class FlyoutWindow : Window
 
     private void RenderModelsTab()
     {
+        var l = Lang;
         var query = ModelSearchBox.Text?.Trim() ?? "";
-        var list = _state.Catalog.AsEnumerable();
+        var list = _state.Catalog
+            .Select(m => (Model: m, Guidance: LocalizationService.GetModelGuidance(m, l)));
 
         if (_settings.HideUnavailableModels)
-            list = list.Where(m => m.IsUnlockedOnAccount);
+            list = list.Where(x => x.Model.IsUnlockedOnAccount);
 
         if (!string.IsNullOrWhiteSpace(query))
         {
-            list = list.Where(m =>
-                m.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                m.SummaryHu.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                m.WhenToUseHu.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                m.Provider.Contains(query, StringComparison.OrdinalIgnoreCase));
+            list = list.Where(x =>
+                x.Model.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                x.Guidance.Summary.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                x.Guidance.WhenToUse.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                x.Model.SummaryHu.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                x.Model.WhenToUseHu.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                x.Model.Provider.Contains(query, StringComparison.OrdinalIgnoreCase));
         }
 
         var items = list.ToList();
@@ -605,7 +691,7 @@ public partial class FlyoutWindow : Window
             var empty = CreateCard();
             empty.Child = new TextBlock
             {
-                Text = "Nincs találat a szűrőkre. A beállításokban (⚙) megjelenítheted az összes modellt.",
+                Text = LocalizationService.T(l, "tray.no_match_models"),
                 FontSize = 11.5,
                 Foreground = (Brush)Resources["FgSecondaryBrush"],
                 TextWrapping = TextWrapping.Wrap
@@ -614,8 +700,10 @@ public partial class FlyoutWindow : Window
             return;
         }
 
-        foreach (var m in items)
+        foreach (var entry in items)
         {
+            var m = entry.Model;
+            var g = entry.Guidance;
             var card = CreateCard();
             var sp = new StackPanel();
 
@@ -639,18 +727,18 @@ public partial class FlyoutWindow : Window
                 Foreground = (Brush)Resources["FgPrimaryBrush"]
             });
             if (m.IsNewLaunch)
-                titleRow.Children.Add(BuildTagBadge("ÚJ", "AccentSoftBrush", "AccentBrush"));
+                titleRow.Children.Add(BuildTagBadge(LocalizationService.T(l, "models.badge_new"), "AccentSoftBrush", "AccentBrush"));
 
             top.Children.Add(titleRow);
 
-            var badgeTxt = !string.IsNullOrWhiteSpace(m.SpeedLabel) ? m.SpeedLabel : m.Provider;
+            var badgeTxt = !string.IsNullOrWhiteSpace(g.SpeedLabel) ? g.SpeedLabel : m.Provider;
             var speedBadge = BuildTagBadge(badgeTxt, "SubtleTrackBrush", "FgSecondaryBrush");
             Grid.SetColumn(speedBadge, 1);
             top.Children.Add(speedBadge);
             sp.Children.Add(top);
 
             var metaParts = new List<string>();
-            if (!string.IsNullOrWhiteSpace(m.RoleLabel)) metaParts.Add(m.RoleLabel);
+            if (!string.IsNullOrWhiteSpace(g.RoleLabel)) metaParts.Add(g.RoleLabel);
             if (!string.IsNullOrWhiteSpace(m.ContextWindow)) metaParts.Add(m.ContextWindow);
             if (metaParts.Count > 0)
             {
@@ -665,7 +753,7 @@ public partial class FlyoutWindow : Window
 
             sp.Children.Add(new TextBlock
             {
-                Text = m.WhenToUseHu,
+                Text = g.WhenToUse,
                 FontSize = 11,
                 Foreground = (Brush)Resources["FgSecondaryBrush"],
                 TextWrapping = TextWrapping.Wrap,
@@ -710,19 +798,19 @@ public partial class FlyoutWindow : Window
                 var copyBtn = new Button
                 {
                     Content = "CLI",
-                    ToolTip = $"Másolás: agy --model {m.CliSampleId}",
+                    ToolTip = LocalizationService.Tf(l, "models.cli_copy_tooltip", m.CliSampleId),
                     Style = (Style)Resources["PillActionBtnStyle"],
                     Margin = new Thickness(0, 0, 4, 0)
                 };
                 var cmd = $"agy --model {m.CliSampleId}";
-                copyBtn.Click += (_, _) => CopyToClipboard(cmd, $"Másolva: {cmd}");
+                copyBtn.Click += (_, _) => CopyToClipboard(cmd, $"{LocalizationService.T(l, "models.copied_prefix")}{cmd}");
                 actions.Children.Add(copyBtn);
             }
 
             var docsBtn = new Button
             {
                 Content = "↗",
-                ToolTip = "Hivatalos leírás",
+                ToolTip = LocalizationService.T(l, "tray.docs_short"),
                 Style = (Style)Resources["PillActionBtnStyle"]
             };
             var url = m.DocsUrl;
@@ -740,8 +828,8 @@ public partial class FlyoutWindow : Window
 
     private void RenderEffortTab()
     {
-        // Decluttered 2-row cards with 5-dot Quota Cost indicator
-        foreach (var item in ChartDataBuilder.BuildEffortVisualItems())
+        var l = Lang;
+        foreach (var item in ChartDataBuilder.BuildEffortVisualItems(l))
         {
             var g = item.Guide;
             var card = CreateCard(new Thickness(14, 11, 14, 11));
@@ -790,12 +878,12 @@ public partial class FlyoutWindow : Window
             var copyBtn = new Button
             {
                 Content = "CLI ⧉",
-                ToolTip = $"Másolás: {g.CliCommand}",
+                ToolTip = $"{LocalizationService.T(l, "models.copied_prefix")}{g.CliCommand}",
                 Style = (Style)Resources["PillActionBtnStyle"],
                 VerticalAlignment = VerticalAlignment.Center
             };
             var cmd = g.CliCommand;
-            copyBtn.Click += (_, _) => CopyToClipboard(cmd, $"Másolva: {cmd}");
+            copyBtn.Click += (_, _) => CopyToClipboard(cmd, $"{LocalizationService.T(l, "models.copied_prefix")}{cmd}");
             Grid.SetColumn(copyBtn, 1);
             bottom.Children.Add(copyBtn);
 
@@ -804,10 +892,9 @@ public partial class FlyoutWindow : Window
             MainContentPanel.Children.Add(card);
         }
 
-        // Compact legend hint
         MainContentPanel.Children.Add(new TextBlock
         {
-            Text = "● pontok = relatív kvótaigény (1 = legolcsóbb, 5 = maximális). Részletes mátrix a WinUI 3 ablakban.",
+            Text = LocalizationService.T(l, "tray.effort_dots_legend"),
             FontSize = 10,
             Foreground = (Brush)Resources["FgMutedBrush"],
             TextWrapping = TextWrapping.Wrap,
@@ -848,6 +935,7 @@ public partial class FlyoutWindow : Window
 
     private void RenderPricingTab()
     {
+        var l = Lang;
         var subBar = new Border
         {
             Padding = new Thickness(3),
@@ -856,8 +944,8 @@ public partial class FlyoutWindow : Window
             Background = (Brush)Resources["CardBgBrush"]
         };
         var subGrid = new UniformGrid { Columns = 2 };
-        subGrid.Children.Add(BuildSubTabButton("API árak (1M)", "Models"));
-        subGrid.Children.Add(BuildSubTabButton("Csomagok", "Plans"));
+        subGrid.Children.Add(BuildSubTabButton(LocalizationService.T(l, "tray.pricing_api_tab"), "Models"));
+        subGrid.Children.Add(BuildSubTabButton(LocalizationService.T(l, "tray.pricing_plans_tab"), "Plans"));
         subBar.Child = subGrid;
         MainContentPanel.Children.Add(subBar);
 
@@ -895,8 +983,8 @@ public partial class FlyoutWindow : Window
         sortRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var srcLabel = _state.PricingFetchedAtUtc.HasValue
-            ? $"Élő OpenRouter ({_state.PricingFetchedAtUtc.Value.ToLocalTime():HH:mm})"
-            : "Referencia API árak";
+            ? LocalizationService.Tf(Lang, "tray.live_openrouter", _state.PricingFetchedAtUtc.Value.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture))
+            : LocalizationService.T(Lang, "pricing.ref_api");
         sortRow.Children.Add(new TextBlock
         {
             Text = srcLabel,
@@ -907,13 +995,13 @@ public partial class FlyoutWindow : Window
 
         var sortBtns = new StackPanel { Orientation = Orientation.Horizontal };
         sortBtns.Children.Add(BuildSortPill("3:1", "Blended"));
-        sortBtns.Children.Add(BuildSortPill("Out", "Output"));
-        sortBtns.Children.Add(BuildSortPill("In", "Input"));
+        sortBtns.Children.Add(BuildSortPill(LocalizationService.T(Lang, "pricing.sort_out"), "Output"));
+        sortBtns.Children.Add(BuildSortPill(LocalizationService.T(Lang, "pricing.sort_in"), "Input"));
         Grid.SetColumn(sortBtns, 1);
         sortRow.Children.Add(sortBtns);
         MainContentPanel.Children.Add(sortRow);
 
-        var bars = ChartDataBuilder.BuildModelCostBars(_state, _settings, _settings.PricingSortBy);
+        var bars = ChartDataBuilder.BuildModelCostBars(_state, _settings, _settings.PricingSortBy, Lang);
         var chartCard = CreateCard(new Thickness(14, 12, 14, 10));
         var stack = new StackPanel();
 
@@ -1036,7 +1124,8 @@ public partial class FlyoutWindow : Window
 
     private void RenderPricingPlansSubTab()
     {
-        foreach (var p in _state.Plans)
+        var l = Lang;
+        foreach (var p in LocalizationService.BuildLocalizedPlans(_state.Plans, l))
         {
             var card = CreateCard(new Thickness(14, 10, 14, 10));
             if (p.IsHighlighted)
@@ -1059,7 +1148,7 @@ public partial class FlyoutWindow : Window
                 Foreground = (Brush)Resources["FgPrimaryBrush"]
             });
             if (p.IsHighlighted)
-                nameStack.Children.Add(BuildTagBadge("Ajánlott", "SubtleTrackBrush", "AccentBrush"));
+                nameStack.Children.Add(BuildTagBadge(LocalizationService.T(l, "pricing.badge_recommended"), "SubtleTrackBrush", "AccentBrush"));
             top.Children.Add(nameStack);
 
             var price = new TextBlock
@@ -1180,6 +1269,9 @@ public partial class FlyoutWindow : Window
             ? Visibility.Visible
             : Visibility.Collapsed;
 
+        SelectComboByTag(CmbLanguage, LocalizationService.NormalizeLanguage(_settings.Language));
+        SelectComboByTag(CmbTraySource, LocalizationService.NormalizeTraySource(_settings.TrayMetricSource));
+        SelectComboByTag(CmbTrayWindow, LocalizationService.NormalizeTrayWindow(_settings.TrayMetricWindow));
         SelectComboByTag(CmbTheme, _settings.ThemePreference);
         SelectComboByTag(CmbRefresh, _settings.RefreshIntervalMinutes.ToString());
         _suppressControlEvents = false;
@@ -1260,7 +1352,7 @@ public partial class FlyoutWindow : Window
         _isPinned = !_isPinned;
         PinBtn.Content = _isPinned ? "\uE840" : "\uE718";
         PinBtn.Foreground = _isPinned ? (Brush)Resources["AccentBrush"] : (Brush)Resources["FgSecondaryBrush"];
-        PinBtn.ToolTip = _isPinned ? "Kitűzés feloldása" : "Ablak kitűzése";
+        PinBtn.ToolTip = LocalizationService.T(Lang, _isPinned ? "tooltip.unpin" : "tooltip.pin");
     }
 
     private void SettingsBtn_Click(object sender, RoutedEventArgs e) => ToggleSettingsView(!_isSettingsOpen);
@@ -1331,12 +1423,24 @@ public partial class FlyoutWindow : Window
     {
         if (_suppressControlEvents) return;
 
+        bool langChanged = false;
+        if (CmbLanguage.SelectedItem is ComboBoxItem lItem && lItem.Tag is string lTag)
+        {
+            var nextLang = LocalizationService.NormalizeLanguage(lTag);
+            langChanged = !string.Equals(_settings.Language, nextLang, StringComparison.Ordinal);
+            _settings.Language = nextLang;
+        }
+        if (CmbTraySource.SelectedItem is ComboBoxItem sItem && sItem.Tag is string sTag)
+            _settings.TrayMetricSource = LocalizationService.NormalizeTraySource(sTag);
+        if (CmbTrayWindow.SelectedItem is ComboBoxItem wItem && wItem.Tag is string wTag)
+            _settings.TrayMetricWindow = LocalizationService.NormalizeTrayWindow(wTag);
         if (CmbTheme.SelectedItem is ComboBoxItem tItem && tItem.Tag is string tTag)
             _settings.ThemePreference = tTag;
         if (CmbRefresh.SelectedItem is ComboBoxItem rItem && int.TryParse(rItem.Tag?.ToString(), out int mins))
             _settings.RefreshIntervalMinutes = mins;
 
         _storage.SaveSettings(_settings);
+        if (langChanged) ApplyLocalization();
         ApplyTheme();
         RenderAll();
         SettingsChanged?.Invoke();
@@ -1348,11 +1452,11 @@ public partial class FlyoutWindow : Window
         bool want = ChkStartup.IsChecked == true;
         if (!_storage.SetStartupEnabled(want))
         {
-            ShowToast("Nem sikerült módosítani az indítást");
+            ShowToast(LocalizationService.T(Lang, "toast.startup_fail"));
             SyncStartupCheckbox();
             return;
         }
-        ShowToast(want ? "Indítás a Windows-zal: be" : "Indítás a Windows-zal: ki");
+        ShowToast(LocalizationService.T(Lang, want ? "toast.startup_on" : "toast.startup_off"));
         StartupToggled?.Invoke();
     }
 
@@ -1376,6 +1480,6 @@ public partial class FlyoutWindow : Window
     private void ModifyInstallBtn_Click(object sender, RoutedEventArgs e)
     {
         if (!AppUpdateService.LaunchModifyInstaller())
-            ShowToast("A telepítő nem található.");
+            ShowToast(LocalizationService.T(Lang, "tray.installer_missing"));
     }
 }

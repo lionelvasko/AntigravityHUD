@@ -1,5 +1,6 @@
 using AntigravityHUD.Desktop.Services;
 using AntigravityHUD.Shared.Analytics;
+using AntigravityHUD.Shared.Services;
 using Microsoft.UI;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -26,8 +27,14 @@ public sealed partial class EffortPage : Page
 
     public void RefreshUI()
     {
-        var items = ChartDataBuilder.BuildEffortVisualItems();
-        MatrixControl.SetItems(items);
+        var l = _appState?.Lang ?? LocalizationService.LangHu;
+        PageTitleText.Text = LocalizationService.T(l, "effort.page_title");
+        PageSubtitleText.Text = LocalizationService.T(l, "effort.page_subtitle");
+        CalloutTitleText.Text = LocalizationService.T(l, "effort.callout_title");
+        CalloutBodyText.Text = LocalizationService.T(l, "effort.callout_body");
+
+        var items = ChartDataBuilder.BuildEffortVisualItems(l);
+        MatrixControl.SetItems(items, l);
 
         GuideCardsPanel.Children.Clear();
         var cardBg = ThemeBrushHelper.Resolve(this, "HudCardBgBrush", Color.FromArgb(18, 255, 255, 255));
@@ -79,7 +86,7 @@ public sealed partial class EffortPage : Page
             });
             left.Children.Add(new TextBlock
             {
-                Text = $"Ajánlott: {g.RecommendedModel}  ·  {g.QuotaImpactHu}  —  {g.TipHu}",
+                Text = $"{LocalizationService.T(l, "effort.recommended_prefix")}{g.RecommendedModel}  ·  {g.QuotaImpactHu}  —  {g.TipHu}",
                 FontSize = 12,
                 Foreground = secondary,
                 TextWrapping = TextWrapping.Wrap
@@ -88,7 +95,7 @@ public sealed partial class EffortPage : Page
 
             var copyBtn = new Button
             {
-                Content = "CLI másolás",
+                Content = LocalizationService.T(l, "effort.copy_cli_btn"),
                 CornerRadius = new CornerRadius(8),
                 VerticalAlignment = VerticalAlignment.Center
             };

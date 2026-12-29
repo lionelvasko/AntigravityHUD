@@ -36,6 +36,8 @@ public static class Win32Native
     // Menu flags
     public const uint MF_STRING = 0x00000000;
     public const uint MF_CHECKED = 0x00000008;
+    public const uint MF_POPUP = 0x00000010;
+    public const uint MF_RADIOCHECK = 0x00000200;
     public const uint MF_SEPARATOR = 0x00000800;
     public const uint TPM_RIGHTBUTTON = 0x0002;
     public const uint TPM_RETURNCMD = 0x0100;
@@ -292,9 +294,10 @@ public static class Win32Native
 
     /// <summary>
     /// Creates a crisp 32x32 anti-aliased quota ring icon with zero System.Drawing dependencies.
+    /// Center dot color encodes the active metric source (Gemini=blue, Claude=orange, Auto=neutral).
     /// Caller must destroy the returned HICON via DestroyIcon when no longer needed.
     /// </summary>
-    public static IntPtr CreateQuotaIcon(int? lowestPercent, bool isDarkTaskbar)
+    public static IntPtr CreateQuotaIcon(int? lowestPercent, bool isDarkTaskbar, string sourceMode = "Auto")
     {
         const int size = 32;
         var pixels = new byte[size * size * 4]; // BGRA premultiplied
@@ -329,16 +332,32 @@ public static class Win32Native
         byte tb = isDarkTaskbar ? (byte)0xFF : (byte)0x1B;
         double trackBaseAlpha = isDarkTaskbar ? 0.24 : 0.20;
 
-        // Subtle inner core color
-        byte cr = isDarkTaskbar ? (byte)0xF4 : (byte)0x27;
-        byte cg = isDarkTaskbar ? (byte)0xF4 : (byte)0x27;
-        byte cb = isDarkTaskbar ? (byte)0xF5 : (byte)0x2A;
+        // Source-encoded center dot color
+        byte cr, cg, cb;
+        if (string.Equals(sourceMode, "Gemini", StringComparison.OrdinalIgnoreCase))
+        {
+            cr = isDarkTaskbar ? (byte)0x38 : (byte)0x25;
+            cg = isDarkTaskbar ? (byte)0xBD : (byte)0x63;
+            cb = isDarkTaskbar ? (byte)0xF8 : (byte)0xEB;
+        }
+        else if (string.Equals(sourceMode, "Claude", StringComparison.OrdinalIgnoreCase))
+        {
+            cr = isDarkTaskbar ? (byte)0xF9 : (byte)0xEA;
+            cg = isDarkTaskbar ? (byte)0x73 : (byte)0x58;
+            cb = isDarkTaskbar ? (byte)0x16 : (byte)0x0C;
+        }
+        else
+        {
+            cr = isDarkTaskbar ? (byte)0xF4 : (byte)0x27;
+            cg = isDarkTaskbar ? (byte)0xF4 : (byte)0x27;
+            cb = isDarkTaskbar ? (byte)0xF5 : (byte)0x2A;
+        }
 
         const double cx = (size - 1) / 2.0;
         const double cy = (size - 1) / 2.0;
         const double outerR = 13.8;
         const double innerR = 8.4;
-        const double dotR = 3.9;
+        const double dotR = 4.3;
         const double maxAngle = Math.PI * 2.0;
         double sweep = fraction * maxAngle;
 

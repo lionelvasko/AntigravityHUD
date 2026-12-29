@@ -215,11 +215,23 @@ public sealed partial class MainWindow : Window
 
     private void UpdateTitleChrome()
     {
+        var l = _appState.Lang;
         bool refreshing = _appState.IsRefreshing;
         RefreshRing.IsActive = refreshing;
         RefreshRing.Visibility = refreshing ? Visibility.Visible : Visibility.Collapsed;
         RefreshIcon.Visibility = refreshing ? Visibility.Collapsed : Visibility.Visible;
         RefreshBtn.IsEnabled = !refreshing;
+        RefreshBtnText.Text = LocalizationService.T(l, "btn.refresh");
+        ToolTipService.SetToolTip(RefreshBtn, LocalizationService.T(l, "tooltip.refresh_live"));
+        ToolTipService.SetToolTip(ThemeToggleBtn, LocalizationService.T(l, "tooltip.theme_toggle"));
+
+        NavOverview.Content = LocalizationService.T(l, "tab.overview");
+        NavQuotas.Content = LocalizationService.T(l, "tab.quotas");
+        NavModels.Content = LocalizationService.T(l, "tab.models");
+        NavEffort.Content = LocalizationService.T(l, "tab.effort");
+        NavPricing.Content = LocalizationService.T(l, "tab.pricing");
+        if (NavView.SettingsItem is NavigationViewItem settingsItem)
+            settingsItem.Content = LocalizationService.T(l, "settings.title");
 
         var ver = _appState.Cache.Usage.InstalledCliVersion;
         TitleCliBadge.Text = string.IsNullOrWhiteSpace(ver) ? "CLI –" : $"CLI v{ver}";
@@ -236,10 +248,11 @@ public sealed partial class MainWindow : Window
 
         if (_appState.AvailableUpdate is not null)
         {
-            UpdateInfoBar.Title = $"Új verzió elérhető: v{_appState.AvailableUpdate.LatestVersion}";
+            UpdateInfoBar.Title = LocalizationService.Tf(l, "update.available_title", _appState.AvailableUpdate.LatestVersion);
             UpdateInfoBar.Message = _appState.IsDownloadingUpdate
-                ? "Frissítés letöltése és ellenőrzése folyamatban..."
-                : $"Jelenlegi verzió: v{_appState.AvailableUpdate.CurrentVersion}. A korábban kiválasztott komponensek megmaradnak.";
+                ? LocalizationService.T(l, "update.downloading")
+                : LocalizationService.Tf(l, "update.available_msg", _appState.AvailableUpdate.CurrentVersion);
+            ApplyUpdateBtn.Content = LocalizationService.T(l, "update.btn_now");
             ApplyUpdateBtn.IsEnabled = !_appState.IsDownloadingUpdate;
             UpdateInfoBar.IsOpen = true;
         }

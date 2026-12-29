@@ -5,12 +5,14 @@
     <Border Style="{StaticResource HudCardBorderStyle}">
         <StackPanel Spacing="14">
             <StackPanel Spacing="2">
-                <TextBlock Text="Vizualizált Effort Mátrix"
+                <TextBlock x:Name="TitleText"
+                           Text="Vizualizált Effort Mátrix"
                            FontFamily="Segoe UI Variable Display, Segoe UI"
                            FontSize="15"
                            FontWeight="SemiBold"
                            Foreground="{ThemeResource HudFgPrimaryBrush}" />
-                <TextBlock Text="Sebesség, gondolkodási mélység és relatív kvótaigény összehasonlítása (1–5 skála)"
+                <TextBlock x:Name="SubtitleText"
+                           Text="Sebesség, gondolkodási mélység és relatív kvótaigény összehasonlítása (1–5 skála)"
                            FontSize="11.5"
                            Foreground="{ThemeResource HudFgMutedBrush}" />
             </StackPanel>
@@ -23,10 +25,10 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="SZINT / MODELL" Style="{StaticResource HudSectionEyebrowStyle}" />
-                <TextBlock Grid.Column="1" Text="SEBESSÉG" Style="{StaticResource HudSectionEyebrowStyle}" />
-                <TextBlock Grid.Column="2" Text="MÉLYSÉG" Style="{StaticResource HudSectionEyebrowStyle}" />
-                <TextBlock Grid.Column="3" Text="KVÓTAIGÉNY" Style="{StaticResource HudSectionEyebrowStyle}" />
+                <TextBlock x:Name="ColLevelText" Text="SZINT / MODELL" Style="{StaticResource HudSectionEyebrowStyle}" />
+                <TextBlock x:Name="ColSpeedText" Grid.Column="1" Text="SEBESSÉG" Style="{StaticResource HudSectionEyebrowStyle}" />
+                <TextBlock x:Name="ColDepthText" Grid.Column="2" Text="MÉLYSÉG" Style="{StaticResource HudSectionEyebrowStyle}" />
+                <TextBlock x:Name="ColCostText" Grid.Column="3" Text="KVÓTAIGÉNY" Style="{StaticResource HudSectionEyebrowStyle}" />
             </Grid>
 
             <StackPanel x:Name="RowsPanel" Spacing="12" />

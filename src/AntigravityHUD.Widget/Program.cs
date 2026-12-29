@@ -1,11 +1,14 @@
 using System.IO;
 using System.Text.Json;
 using AntigravityHUD.Shared.Services;
+using Microsoft.Windows.Widgets.Providers;
 
 namespace AntigravityHUD.WidgetProvider;
 
 public static class Program
 {
+    private static readonly byte[] PngMagic = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
     [MTAThread]
     public static int Main(string[] args)
     {
@@ -33,37 +36,75 @@ public static class Program
     {
         try
         {
-            var storage = new SettingsAndStartupService();
-            var state = storage.LoadCache();
+            var state = AntigravityWidgetProvider.LoadSharedCache();
             if (state.Usage.Groups.Count == 0 || state.Catalog.Count == 0)
             {
-                var coordinator = new HudStateCoordinator(storage);
-                coordinator.RefreshAllAsync(state, forceDocs: true).GetAwaiter().GetResult();
+                var cli = new AgyCliService();
+                var docs = new DocsSyncService();
+                state.Usage = cli.FetchUsageSnapshotAsync().GetAwaiter().GetResult();
+                docs.SyncLiveDocsAsync(state, force: true).GetAwaiter().GetResult();
             }
 
-            var templateJson = DashboardAdaptiveCard.BuildTemplateJson();
-            var dataJson = DashboardAdaptiveCard.BuildDataJson(state);
+            bool allLangsOk = true;
+            var langChecks = new List<object>();
 
-            using var tDoc = JsonDocument.Parse(templateJson);
-            using var dDoc = JsonDocument.Parse(dataJson);
+            JsonElement? lastDataPreview = null;
+            int lastTemplateLength = 0;
+            int lastDataLength = 0;
 
-            bool ok = tDoc.RootElement.TryGetProperty("type", out var typeEl) &&
-                      typeEl.GetString() == "AdaptiveCard" &&
-                      dDoc.RootElement.TryGetProperty("priceRows", out var rowsEl) &&
-                      rowsEl.GetArrayLength() > 0 &&
-                      dDoc.RootElement.TryGetProperty("gemini5hPct", out var g5El) &&
-                      g5El.GetString() != "–";
+            foreach (var lang in new[] { "hu", "en", "de" })
+            {
+                var templateJson = DashboardAdaptiveCard.BuildTemplateJson(lang);
+                var dataJson = DashboardAdaptiveCard.BuildDataJson(state, lang);
+                lastTemplateLength = templateJson.Length;
+                lastDataLength = dataJson.Length;
+
+                using var tDoc = JsonDocument.Parse(templateJson);
+                using var dDoc = JsonDocument.Parse(dataJson);
+
+                bool isCard = tDoc.RootElement.TryGetProperty("type", out var typeEl) &&
+                              typeEl.GetString() == "AdaptiveCard";
+                bool hasRows = dDoc.RootElement.TryGetProperty("priceRows", out var rowsEl) &&
+                               rowsEl.GetArrayLength() > 0;
+                bool hasGemini = dDoc.RootElement.TryGetProperty("gemini5hPct", out var g5El) &&
+                                 g5El.GetString() != "–";
+                bool noDuplicateHeader = !ContainsTextValue(tDoc.RootElement, "Antigravity HUD");
+
+                bool pngsOk = IsValidPngDataUri(dDoc.RootElement, "gemini5hBar") &&
+                              IsValidPngDataUri(dDoc.RootElement, "geminiWeeklyBar") &&
+                              IsValidPngDataUri(dDoc.RootElement, "claude5hBar") &&
+                              IsValidPngDataUri(dDoc.RootElement, "claudeWeeklyBar") &&
+                              IsValidPngDataUri(dDoc.RootElement, "statusDot");
+
+                bool langOk = isCard && hasRows && hasGemini && noDuplicateHeader && pngsOk;
+                allLangsOk &= langOk;
+
+                langChecks.Add(new { lang, ok = langOk, isCard, hasRows, hasGemini, noDuplicateHeader, pngsOk, templateLength = templateJson.Length, dataLength = dataJson.Length });
+                if (lang == "en") lastDataPreview = dDoc.RootElement.Clone();
+            }
+
+            bool extraPngsOk = IsValidRawDataUri(WidgetProgressBarRenderer.GetTransparentSpacerDataUri(6)) &&
+                               IsValidRawDataUri(WidgetProgressBarRenderer.GetDotDataUri("gemini")) &&
+                               IsValidRawDataUri(WidgetProgressBarRenderer.GetDotDataUri("claude"));
+
+            bool ok = allLangsOk && extraPngsOk;
+
+            var outDir = SettingsAndStartupService.ResolveSharedDataDirectory();
+            Directory.CreateDirectory(outDir);
 
             var report = new
             {
                 ok,
-                cachePath = storage.CachePath,
-                templateLength = templateJson.Length,
-                dataLength = dataJson.Length,
-                dataPreview = dDoc.RootElement
+                cachePath = AntigravityWidgetProvider.GetSharedCachePath(),
+                settingsPath = AntigravityWidgetProvider.GetSharedSettingsPath(),
+                extraPngsOk,
+                languages = langChecks,
+                templateLength = lastTemplateLength,
+                dataLength = lastDataLength,
+                dataPreview = lastDataPreview
             };
             File.WriteAllText(
-                Path.Combine(storage.DataDirectory, "widget-selftest.json"),
+                Path.Combine(outDir, "widget-selftest.json"),
                 JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
 
             return ok ? 0 : 1;
@@ -72,12 +113,55 @@ public static class Program
         {
             try
             {
-                var dir = SettingsAndStartupService.ResolveSharedDataDirectory();
-                Directory.CreateDirectory(dir);
-                File.WriteAllText(Path.Combine(dir, "widget-selftest-error.txt"), ex.ToString());
+                var outDir = SettingsAndStartupService.ResolveSharedDataDirectory();
+                Directory.CreateDirectory(outDir);
+                File.WriteAllText(Path.Combine(outDir, "widget-selftest-error.txt"), ex.ToString());
             }
             catch { }
             return 1;
+        }
+    }
+
+    private static bool ContainsTextValue(JsonElement el, string forbidden)
+    {
+        if (el.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var prop in el.EnumerateObject())
+            {
+                if (prop.Name == "text" && prop.Value.ValueKind == JsonValueKind.String &&
+                    string.Equals(prop.Value.GetString(), forbidden, StringComparison.OrdinalIgnoreCase))
+                    return true;
+                if (ContainsTextValue(prop.Value, forbidden)) return true;
+            }
+        }
+        else if (el.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in el.EnumerateArray())
+            {
+                if (ContainsTextValue(item, forbidden)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool IsValidPngDataUri(JsonElement obj, string propName) =>
+        obj.TryGetProperty(propName, out var el) &&
+        el.ValueKind == JsonValueKind.String &&
+        IsValidRawDataUri(el.GetString());
+
+    private static bool IsValidRawDataUri(string? uri)
+    {
+        const string prefix = "data:image/png;base64,";
+        if (string.IsNullOrEmpty(uri) || !uri.StartsWith(prefix, StringComparison.Ordinal))
+            return false;
+        try
+        {
+            var bytes = Convert.FromBase64String(uri[prefix.Length..]);
+            return bytes.Length >= 8 && bytes.AsSpan(0, 8).SequenceEqual(PngMagic);
+        }
+        catch
+        {
+            return false;
         }
     }
 }

@@ -7,12 +7,14 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="18" Padding="28,12,28,28" MaxWidth="1120" HorizontalAlignment="Stretch">
             <StackPanel Spacing="2">
-                <TextBlock Text="Effort Útmutató"
+                <TextBlock x:Name="PageTitleText"
+                           Text="Effort Útmutató"
                            FontFamily="Segoe UI Variable Display, Segoe UI"
                            FontSize="26"
                            FontWeight="SemiBold"
                            Foreground="{ThemeResource HudFgPrimaryBrush}" />
-                <TextBlock Text="Melyik feladatot milyen modellel és Thinking Effort szinttel érdemes indítani?"
+                <TextBlock x:Name="PageSubtitleText"
+                           Text="Melyik feladatot milyen modellel és Thinking Effort szinttel érdemes indítani?"
                            FontSize="12.5"
                            Foreground="{ThemeResource HudFgMutedBrush}" />
             </StackPanel>
@@ -28,11 +30,13 @@
                     CornerRadius="12"
                     Padding="18">
                 <StackPanel Spacing="5">
-                    <TextBlock Text="FONTOS: A Thinking tokenek az Output áron fogynak"
+                    <TextBlock x:Name="CalloutTitleText"
+                               Text="FONTOS: A Thinking tokenek az Output áron fogynak"
                                FontSize="13.5"
                                FontWeight="SemiBold"
                                Foreground="{ThemeResource HudAccentBrush}" />
-                    <TextBlock Text="Low: ~0.5–1× thinking token (legolcsóbb)  ·  Medium: ~1.5–2× (napi alap)  ·  High: ~3–4× (tervezés / debug)  ·  XHigh: ~5–7× (csak extrém hibákhoz)"
+                    <TextBlock x:Name="CalloutBodyText"
+                               Text="Low: ~0.5–1× thinking token (legolcsóbb)  ·  Medium: ~1.5–2× (napi alap)  ·  High: ~3–4× (tervezés / debug)  ·  XHigh: ~5–7× (csak extrém hibákhoz)"
                                FontSize="12"
                                Foreground="{ThemeResource HudFgSecondaryBrush}"
                                TextWrapping="Wrap" />

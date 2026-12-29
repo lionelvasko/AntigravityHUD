@@ -1,6 +1,7 @@
 using AntigravityHUD.Desktop.Services;
 using AntigravityHUD.Shared.Analytics;
 using AntigravityHUD.Shared.Models;
+using AntigravityHUD.Shared.Services;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -17,6 +18,7 @@ public sealed partial class QuotaTrendChartControl : UserControl
     private QuotaHistoryStore _history = new();
     private CachedState _state = new();
     private TimeSpan _window = TimeSpan.FromHours(24);
+    private string _lang = "hu";
     private IReadOnlyList<TrendSeries> _currentSeries = [];
     private Line? _hoverLine;
     private DateTimeOffset _minTime;
@@ -34,10 +36,15 @@ public sealed partial class QuotaTrendChartControl : UserControl
 
     public void SetChartHeight(double minHeight) => ChartCanvas.MinHeight = minHeight;
 
-    public void UpdateData(QuotaHistoryStore history, CachedState state)
+    public void UpdateData(QuotaHistoryStore history, CachedState state, string lang = "hu")
     {
         _history = history;
         _state = state;
+        _lang = LocalizationService.NormalizeLanguage(lang);
+        TitleText.Text = LocalizationService.T(_lang, "chart.trend_title");
+        Btn24h.Content = LocalizationService.T(_lang, "chart.trend_24h");
+        Btn7d.Content = LocalizationService.T(_lang, "chart.trend_7d");
+        EmptyText.Text = LocalizationService.T(_lang, "chart.trend_empty");
         Rebuild();
     }
 
@@ -73,11 +80,11 @@ public sealed partial class QuotaTrendChartControl : UserControl
 
     private void Rebuild()
     {
-        _currentSeries = ChartDataBuilder.BuildTrendSeries(_history, _state, _window);
+        _currentSeries = ChartDataBuilder.BuildTrendSeries(_history, _state, _window, lang: _lang);
         int maxPts = _currentSeries.Count > 0 ? _currentSeries.Max(s => s.Points.Count) : 0;
         SubtitleText.Text = maxPts <= 1
-            ? "Jelenlegi kiindulópont rögzítve — a további mérésekkel alakul a görbe"
-            : $"{maxPts} rögzített mérési pont · {(_window.TotalHours <= 24 ? "utolsó 24 óra" : "utolsó 7 nap")}";
+            ? LocalizationService.T(_lang, "chart.trend_single_point")
+            : LocalizationService.Tf(_lang, "chart.trend_points", maxPts, LocalizationService.T(_lang, _window.TotalHours <= 24 ? "chart.trend_last_24h" : "chart.trend_last_7d"));
 
         RenderLegend();
         DrawCanvas();
@@ -171,7 +178,7 @@ public sealed partial class QuotaTrendChartControl : UserControl
         {
             var centerLabel = new TextBlock
             {
-                Text = $"Most ({_maxTime.ToLocalTime():HH:mm})",
+                Text = LocalizationService.Tf(_lang, "chart.trend_now", _maxTime.ToLocalTime().ToString("HH:mm")),
                 FontSize = 10,
                 Foreground = labelBrush
             };

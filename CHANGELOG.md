@@ -2,6 +2,13 @@
 
 A projekt a [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) formátumot és a [Szemantikus Verziózást](https://semver.org/) követi.
 
+## [Unreleased]
+
+### Újdonságok
+- **Többnyelvű felület (`Magyar` / `English` / `Deutsch`)**: közös `LocalizationService` 100%-os kulcsparitással az összes modulban (`Shared`, `Tray`, `Desktop` WinUI 3, `Widget`), perzisztálva a `settings.json`-ban, élő keresztfolyamat-szinkronnal és tálca jobb-klikk almenüvel.
+- **Választható tálcaikon metrika**: `Auto (min)` / `Gemini` / `Claude` forrás és `Minimum` / `5 órás` / `Heti` időablak választás a Beállításokban és a tálca almenüben; színkódolt középső pont a 32×32 kvótagyűrű ikonon (kék = Gemini, narancs = Claude, semleges = Auto).
+- **Megújult Fluent Windows 11 Widget**: dupla `"Antigravity HUD"` fejléc eltávolítása, szellős `PaddedEmphasisCard` keret (6×8 px padding + 8 px kártyaközök), külső függőség nélküli anti-aliased inline PNG progress bar-ok és státuszpontok, tördelésmentes ártáblázat és élő `settings.json` / `cache.json` `FileSystemWatcher` szinkron.
+
 ## [1.1.0] - 2026-12-23
 
 ### Újdonságok

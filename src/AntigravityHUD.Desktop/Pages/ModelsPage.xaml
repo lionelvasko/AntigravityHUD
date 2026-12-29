@@ -6,12 +6,14 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="18" Padding="28,12,28,28" MaxWidth="1120" HorizontalAlignment="Stretch">
             <StackPanel Spacing="2">
-                <TextBlock Text="Modellek"
+                <TextBlock x:Name="PageTitleText"
+                           Text="Modellek"
                            FontFamily="Segoe UI Variable Display, Segoe UI"
                            FontSize="26"
                            FontWeight="SemiBold"
                            Foreground="{ThemeResource HudFgPrimaryBrush}" />
-                <TextBlock Text="Elérhető Gemini, Orchestrator és Claude modellek élő token árakkal és CLI parancsokkal"
+                <TextBlock x:Name="PageSubtitleText"
+                           Text="Elérhető Gemini, Orchestrator és Claude modellek élő token árakkal és CLI parancsokkal"
                            FontSize="12.5"
                            Foreground="{ThemeResource HudFgMutedBrush}" />
             </StackPanel>

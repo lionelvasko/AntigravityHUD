@@ -24,6 +24,7 @@ public sealed class DesktopAppState : IDisposable
     public bool IsDownloadingUpdate { get; private set; }
     public string UpdateStatusText { get; private set; } = "";
     public bool IsRefreshing => _refreshInProgress;
+    public string Lang => LocalizationService.NormalizeLanguage(Settings.Language);
 
     public event Action? StateUpdated;
     public event Action? ThemeChanged;
@@ -92,7 +93,7 @@ public sealed class DesktopAppState : IDisposable
     {
         if (IsCheckingUpdate) return false;
         IsCheckingUpdate = true;
-        if (manual) UpdateStatusText = "Frissítések ellenőrzése...";
+        if (manual) UpdateStatusText = LocalizationService.T(Lang, "banner.checking");
         StateUpdated?.Invoke();
 
         try
@@ -102,12 +103,12 @@ public sealed class DesktopAppState : IDisposable
 
             if (update is not null)
             {
-                UpdateStatusText = $"Új verzió elérhető: v{update.LatestVersion}";
+                UpdateStatusText = LocalizationService.Tf(Lang, "update.available_title", update.LatestVersion);
                 return true;
             }
 
             UpdateStatusText = manual
-                ? $"A legfrissebb verziót használod (v{AppUpdateService.GetCurrentAppVersion()})."
+                ? LocalizationService.Tf(Lang, "update.up_to_date", AppUpdateService.GetCurrentAppVersion())
                 : "";
             return false;
         }
@@ -122,7 +123,7 @@ public sealed class DesktopAppState : IDisposable
     {
         if (AvailableUpdate is null || IsDownloadingUpdate) return false;
         IsDownloadingUpdate = true;
-        UpdateStatusText = $"Frissítés letöltése (v{AvailableUpdate.LatestVersion})...";
+        UpdateStatusText = LocalizationService.Tf(Lang, "update.downloading_ver", AvailableUpdate.LatestVersion);
         ToastRequested?.Invoke(UpdateStatusText);
         StateUpdated?.Invoke();
 
@@ -131,7 +132,7 @@ public sealed class DesktopAppState : IDisposable
             var setupPath = await Updater.DownloadUpdateInstallerAsync(AvailableUpdate, ct: _cts.Token);
             if (string.IsNullOrWhiteSpace(setupPath))
             {
-                UpdateStatusText = "Nem sikerült letölteni vagy ellenőrizni a frissítést.";
+                UpdateStatusText = LocalizationService.T(Lang, "update.download_verify_failed");
                 ToastRequested?.Invoke(UpdateStatusText);
                 return false;
             }
@@ -142,7 +143,7 @@ public sealed class DesktopAppState : IDisposable
                 return true;
             }
 
-            UpdateStatusText = "Nem sikerült elindítani a frissítőt.";
+            UpdateStatusText = LocalizationService.T(Lang, "update.launch_failed");
             return false;
         }
         finally
@@ -161,11 +162,11 @@ public sealed class DesktopAppState : IDisposable
             var dp = new DataPackage();
             dp.SetText(text);
             Clipboard.SetContent(dp);
-            ToastRequested?.Invoke(toast ?? $"Másolva: {text}");
+            ToastRequested?.Invoke(toast ?? $"{LocalizationService.T(Lang, "models.copied_prefix")}{text}");
         }
         catch
         {
-            ToastRequested?.Invoke("Nem sikerült a vágólapra másolni.");
+            ToastRequested?.Invoke(LocalizationService.T(Lang, "toast.copy_failed"));
         }
     }
 

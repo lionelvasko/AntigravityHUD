@@ -13,7 +13,8 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Spacing="2">
-                    <TextBlock Text="Áttekintés"
+                    <TextBlock x:Name="PageTitleText"
+                               Text="Áttekintés"
                                FontFamily="Segoe UI Variable Display, Segoe UI"
                                FontSize="26"
                                FontWeight="SemiBold"
@@ -61,14 +62,15 @@
                     <!-- AI Credits Card -->
                     <Border Style="{StaticResource HudCardBorderStyle}">
                         <StackPanel Spacing="8">
-                            <TextBlock Text="GOOGLE ONE AI KREDITEK" Style="{StaticResource HudSectionEyebrowStyle}" />
+                            <TextBlock x:Name="CreditsEyebrow" Text="GOOGLE ONE AI KREDITEK" Style="{StaticResource HudSectionEyebrowStyle}" />
                             <TextBlock x:Name="CreditsValueText"
                                        Text="–"
                                        FontFamily="Segoe UI Variable Display, Segoe UI"
                                        FontSize="28"
                                        FontWeight="SemiBold"
                                        Foreground="{ThemeResource HudFgPrimaryBrush}" />
-                            <TextBlock Text="Automatikus túllépési egyenleg személyes fiókon"
+                            <TextBlock x:Name="CreditsDescText"
+                                       Text="Automatikus túllépési egyenleg személyes fiókon"
                                        FontSize="11.5"
                                        Foreground="{ThemeResource HudFgMutedBrush}"
                                        TextWrapping="Wrap" />
@@ -85,7 +87,8 @@
                             CornerRadius="12"
                             Padding="18">
                         <StackPanel Spacing="6">
-                            <TextBlock Text="AJÁNLOTT NAPI MÓD"
+                            <TextBlock x:Name="RecommendedEyebrow"
+                                       Text="AJÁNLOTT NAPI MÓD"
                                        FontSize="10.5"
                                        FontWeight="SemiBold"
                                        CharacterSpacing="60"
@@ -100,7 +103,8 @@
                                        FontSize="11.5"
                                        Foreground="{ThemeResource HudFgSecondaryBrush}"
                                        TextWrapping="Wrap" />
-                            <Button Content="CLI parancs másolása"
+                            <Button x:Name="CopyOrchestratorBtn"
+                                    Content="CLI parancs másolása"
                                     CornerRadius="8"
                                     Margin="0,4,0,0"
                                     Click="CopyOrchestratorBtn_Click" />

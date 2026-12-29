@@ -18,21 +18,59 @@ public sealed class AntigravityWidgetProvider : IWidgetProvider
     private static readonly HashSet<string> KnownWidgetIds = new(StringComparer.Ordinal);
     private static readonly SettingsAndStartupService Storage = new();
     private static readonly HudStateCoordinator Coordinator = new(Storage);
-    private static readonly string TemplateJson = DashboardAdaptiveCard.BuildTemplateJson();
 
     private static CachedState _cachedState = new();
     private static bool _recovered;
     private static bool _refreshInFlight;
     private static Timer? _periodicTimer;
+    private static IDisposable? _watcher;
 
     public AntigravityWidgetProvider()
     {
         RecoverRunningWidgets();
+        EnsureCrossProcessWatcher();
     }
 
     public static string GetSharedCachePath() => Storage.CachePath;
 
+    public static string GetSharedSettingsPath() => Storage.SettingsPath;
+
     public static CachedState LoadSharedCache() => Storage.LoadCache();
+
+    public static UserSettings LoadSharedSettings() => Storage.LoadSettings();
+
+    private static void EnsureCrossProcessWatcher()
+    {
+        lock (SyncLock)
+        {
+            if (_watcher is not null) return;
+            try
+            {
+                _watcher = HudStateCoordinator.StartCrossProcessWatcher(
+                    Storage.DataDirectory,
+                    onCacheOrHistoryChanged: PushLatestFromDisk,
+                    onSettingsChanged: PushLatestFromDisk);
+            }
+            catch { }
+        }
+    }
+
+    private static void PushLatestFromDisk()
+    {
+        CachedState snap;
+        string[] targets;
+        lock (SyncLock)
+        {
+            snap = Storage.LoadCache();
+            _cachedState = snap;
+            targets = ActiveWidgetIds.Count > 0
+                ? [.. ActiveWidgetIds]
+                : [.. KnownWidgetIds];
+        }
+
+        foreach (var id in targets)
+            PushUpdate(id, snap);
+    }
 
     private static void RecoverRunningWidgets()
     {
@@ -75,6 +113,7 @@ public sealed class AntigravityWidgetProvider : IWidgetProvider
             _cachedState = Storage.LoadCache();
         }
 
+        EnsureCrossProcessWatcher();
         PushUpdate(widgetContext.Id, _cachedState);
         EnsureTimerState();
         TriggerBackgroundRefreshIfNeeded(force: IsCacheStale(_cachedState));
@@ -100,6 +139,7 @@ public sealed class AntigravityWidgetProvider : IWidgetProvider
             _cachedState = Storage.LoadCache();
         }
 
+        EnsureCrossProcessWatcher();
         PushUpdate(widgetContext.Id, _cachedState);
         EnsureTimerState();
         TriggerBackgroundRefreshIfNeeded(force: IsCacheStale(_cachedState));
@@ -202,10 +242,12 @@ public sealed class AntigravityWidgetProvider : IWidgetProvider
     {
         try
         {
+            var settings = Storage.LoadSettings();
+            var lang = LocalizationService.NormalizeLanguage(settings.Language);
             var opts = new WidgetUpdateRequestOptions(widgetId)
             {
-                Template = TemplateJson,
-                Data = DashboardAdaptiveCard.BuildDataJson(state)
+                Template = DashboardAdaptiveCard.BuildTemplateJson(lang),
+                Data = DashboardAdaptiveCard.BuildDataJson(state, lang)
             };
             WidgetManager.GetDefault().UpdateWidget(opts);
         }

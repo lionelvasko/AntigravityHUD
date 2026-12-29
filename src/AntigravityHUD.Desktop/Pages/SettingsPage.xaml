@@ -6,12 +6,14 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="18" Padding="28,12,28,28" MaxWidth="820" HorizontalAlignment="Left">
             <StackPanel Spacing="2">
-                <TextBlock Text="Beállítások"
+                <TextBlock x:Name="PageTitleText"
+                           Text="Beállítások"
                            FontFamily="Segoe UI Variable Display, Segoe UI"
                            FontSize="26"
                            FontWeight="SemiBold"
                            Foreground="{ThemeResource HudFgPrimaryBrush}" />
-                <TextBlock Text="A beállítások élőben szinkronizálódnak a tálca-flyout és a widget között."
+                <TextBlock x:Name="PageSubtitleText"
+                           Text="A beállítások élőben szinkronizálódnak a tálca-flyout és a widget között."
                            FontSize="12.5"
                            Foreground="{ThemeResource HudFgMutedBrush}" />
             </StackPanel>
@@ -19,38 +21,86 @@
             <!-- Appearance & Refresh -->
             <Border Style="{StaticResource HudCardBorderStyle}">
                 <StackPanel Spacing="14">
-                    <TextBlock Text="MEGJELENÉS ÉS FRISSÍTÉS" Style="{StaticResource HudSectionEyebrowStyle}" />
+                    <TextBlock x:Name="AppearanceEyebrow" Text="MEGJELENÉS ÉS FRISSÍTÉS" Style="{StaticResource HudSectionEyebrowStyle}" />
 
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="170" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Spacing="1">
-                            <TextBlock Text="Téma" FontSize="13.5" FontWeight="Medium" Foreground="{ThemeResource HudFgPrimaryBrush}" />
-                            <TextBlock Text="Automatikusan követi a Windows 11 módot vagy fixálható" FontSize="11.5" Foreground="{ThemeResource HudFgMutedBrush}" />
+                            <TextBlock x:Name="LanguageLabel" Text="Nyelv" FontSize="13.5" FontWeight="Medium" Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                            <TextBlock x:Name="LanguageDesc" Text="Azonnali nyelvváltás az alkalmazásban, tálcán és widgeten" FontSize="11.5" Foreground="{ThemeResource HudFgMutedBrush}" />
                         </StackPanel>
-                        <ComboBox x:Name="ThemeCombo" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="Combo_SelectionChanged">
-                            <ComboBoxItem Content="Rendszer" Tag="System" />
-                            <ComboBoxItem Content="Sötét" Tag="Dark" />
-                            <ComboBoxItem Content="Világos" Tag="Light" />
+                        <ComboBox x:Name="LanguageCombo" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="Combo_SelectionChanged">
+                            <ComboBoxItem Content="Magyar" Tag="hu" />
+                            <ComboBoxItem Content="English" Tag="en" />
+                            <ComboBoxItem Content="Deutsch" Tag="de" />
                         </ComboBox>
                     </Grid>
 
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="170" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Spacing="1">
-                            <TextBlock Text="Automatikus frissítés" FontSize="13.5" FontWeight="Medium" Foreground="{ThemeResource HudFgPrimaryBrush}" />
-                            <TextBlock Text="Háttérben történő `agy` CLI kvótalekérdezés" FontSize="11.5" Foreground="{ThemeResource HudFgMutedBrush}" />
+                            <TextBlock x:Name="TraySourceLabel" Text="Tálcaikon metrika" FontSize="13.5" FontWeight="Medium" Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                            <TextBlock x:Name="TraySourceDesc" Text="Melyik szolgáltató kvótáját mutassa a tálca gyűrűikon" FontSize="11.5" Foreground="{ThemeResource HudFgMutedBrush}" />
+                        </StackPanel>
+                        <ComboBox x:Name="TraySourceCombo" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="Combo_SelectionChanged">
+                            <ComboBoxItem x:Name="TraySourceAutoItem" Content="Auto (min)" Tag="Auto" />
+                            <ComboBoxItem x:Name="TraySourceGeminiItem" Content="Gemini" Tag="Gemini" />
+                            <ComboBoxItem x:Name="TraySourceClaudeItem" Content="Claude" Tag="Claude" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="170" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="1">
+                            <TextBlock x:Name="TrayWindowLabel" Text="Tálcaikon időablak" FontSize="13.5" FontWeight="Medium" Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                            <TextBlock x:Name="TrayWindowDesc" Text="Minimum, 5 órás vagy heti keret megjelenítése" FontSize="11.5" Foreground="{ThemeResource HudFgMutedBrush}" />
+                        </StackPanel>
+                        <ComboBox x:Name="TrayWindowCombo" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="Combo_SelectionChanged">
+                            <ComboBoxItem x:Name="TrayWindowMinItem" Content="Minimum" Tag="Min" />
+                            <ComboBoxItem x:Name="TrayWindow5hItem" Content="5 órás" Tag="5h" />
+                            <ComboBoxItem x:Name="TrayWindowWeeklyItem" Content="Heti" Tag="weekly" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="170" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="1">
+                            <TextBlock x:Name="ThemeLabel" Text="Téma" FontSize="13.5" FontWeight="Medium" Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                            <TextBlock x:Name="ThemeDesc" Text="Automatikusan követi a Windows 11 módot vagy fixálható" FontSize="11.5" Foreground="{ThemeResource HudFgMutedBrush}" />
+                        </StackPanel>
+                        <ComboBox x:Name="ThemeCombo" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="Combo_SelectionChanged">
+                            <ComboBoxItem x:Name="ThemeSystemItem" Content="Rendszer" Tag="System" />
+                            <ComboBoxItem x:Name="ThemeDarkItem" Content="Sötét" Tag="Dark" />
+                            <ComboBoxItem x:Name="ThemeLightItem" Content="Világos" Tag="Light" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="170" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="1">
+                            <TextBlock x:Name="RefreshLabel" Text="Automatikus frissítés" FontSize="13.5" FontWeight="Medium" Foreground="{ThemeResource HudFgPrimaryBrush}" />
+                            <TextBlock x:Name="RefreshDesc" Text="Háttérben történő `agy` CLI kvótalekérdezés" FontSize="11.5" Foreground="{ThemeResource HudFgMutedBrush}" />
                         </StackPanel>
                         <ComboBox x:Name="RefreshCombo" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="Combo_SelectionChanged">
-                            <ComboBoxItem Content="2 perc" Tag="2" />
-                            <ComboBoxItem Content="5 perc" Tag="5" />
-                            <ComboBoxItem Content="15 perc" Tag="15" />
-                            <ComboBoxItem Content="Csak kézi" Tag="0" />
+                            <ComboBoxItem x:Name="Refresh2Item" Content="2 perc" Tag="2" />
+                            <ComboBoxItem x:Name="Refresh5Item" Content="5 perc" Tag="5" />
+                            <ComboBoxItem x:Name="Refresh15Item" Content="15 perc" Tag="15" />
+                            <ComboBoxItem x:Name="Refresh0Item" Content="Csak kézi" Tag="0" />
                         </ComboBox>
                     </Grid>
                 </StackPanel>
@@ -59,7 +109,7 @@
             <!-- System integration -->
             <Border Style="{StaticResource HudCardBorderStyle}">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="RENDSZERINTEGRÁCIÓ" Style="{StaticResource HudSectionEyebrowStyle}" />
+                    <TextBlock x:Name="IntegrationEyebrow" Text="RENDSZERINTEGRÁCIÓ" Style="{StaticResource HudSectionEyebrowStyle}" />
                     <ToggleSwitch x:Name="StartupToggle" Header="Indítás a Windows-zal (tálca mód, --minimized)" Toggled="StartupToggle_Toggled" />
                     <ToggleSwitch x:Name="HotkeyToggle" Header="Globális gyorsbillentyű (Win + Alt + A)" Toggled="Toggle_Changed" />
                 </StackPanel>
@@ -68,7 +118,7 @@
             <!-- Visible sections -->
             <Border Style="{StaticResource HudCardBorderStyle}">
                 <StackPanel Spacing="8">
-                    <TextBlock Text="LÁTHATÓ ELEMEK ÉS SZŰRŐK" Style="{StaticResource HudSectionEyebrowStyle}" />
+                    <TextBlock x:Name="VisibleEyebrow" Text="LÁTHATÓ ELEMEK ÉS SZŰRŐK" Style="{StaticResource HudSectionEyebrowStyle}" />
                     <ToggleSwitch x:Name="GeminiToggle" Header="Gemini kvóták megjelenítése" Toggled="Toggle_Changed" />
                     <ToggleSwitch x:Name="ThirdPartyToggle" Header="Claude / 3rd-party kvóták megjelenítése" Toggled="Toggle_Changed" />
                     <ToggleSwitch x:Name="CreditsToggle" Header="AI Kreditek kártya" Toggled="Toggle_Changed" />
@@ -80,7 +130,7 @@
             <!-- Updates & Installer -->
             <Border Style="{StaticResource HudCardBorderStyle}">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="FRISSÍTÉSEK ÉS TELEPÍTÉS" Style="{StaticResource HudSectionEyebrowStyle}" />
+                    <TextBlock x:Name="UpdatesEyebrow" Text="FRISSÍTÉSEK ÉS TELEPÍTÉS" Style="{StaticResource HudSectionEyebrowStyle}" />
                     <TextBlock x:Name="AppVersionText" FontSize="12.5" FontWeight="Medium" Foreground="{ThemeResource HudFgPrimaryBrush}" />
                     <ToggleSwitch x:Name="AutoCheckUpdatesToggle" Header="Frissítések ellenőrzése indításkor" Toggled="Toggle_Changed" />
                     <ToggleSwitch x:Name="AutoInstallUpdatesToggle" Header="Automatikus frissítés telepítése (újraindítással)" Toggled="Toggle_Changed" />
@@ -95,13 +145,13 @@
             <!-- Diagnostics -->
             <Border Style="{StaticResource HudCardBorderStyle}">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="DIAGNOSZTIKA ÉS ADATOK" Style="{StaticResource HudSectionEyebrowStyle}" />
+                    <TextBlock x:Name="DiagnosticsEyebrow" Text="DIAGNOSZTIKA ÉS ADATOK" Style="{StaticResource HudSectionEyebrowStyle}" />
                     <TextBlock x:Name="DataDirText" FontSize="12" Foreground="{ThemeResource HudFgSecondaryBrush}" TextWrapping="Wrap" />
                     <TextBlock x:Name="CliPathText" FontSize="12" Foreground="{ThemeResource HudFgSecondaryBrush}" TextWrapping="Wrap" />
                     <TextBlock x:Name="HistoryCountText" FontSize="12" Foreground="{ThemeResource HudFgMutedBrush}" />
                     <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
-                        <Button Content="Adatmappa megnyitása" CornerRadius="8" Click="OpenDataDirBtn_Click" />
-                        <Button Content="Tálca nézet fókuszba" CornerRadius="8" Click="FocusTrayBtn_Click" />
+                        <Button x:Name="OpenDataDirBtn" Content="Adatmappa megnyitása" CornerRadius="8" Click="OpenDataDirBtn_Click" />
+                        <Button x:Name="FocusTrayBtn" Content="Tálca nézet fókuszba" CornerRadius="8" Click="FocusTrayBtn_Click" />
                     </StackPanel>
                 </StackPanel>
             </Border>

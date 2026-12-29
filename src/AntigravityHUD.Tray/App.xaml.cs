@@ -86,14 +86,14 @@ public partial class App : Application
             _ = docs.SyncLiveDocsAsync(_state, force: false, _appCts.Token);
         }
 
-        _tray = new TrayHostService(() => _storage.IsStartupEnabled());
+        _tray = new TrayHostService(() => _storage.IsStartupEnabled(), () => _settings);
         _tray.SetGlobalHotkeyEnabled(_settings.EnableGlobalHotkey);
         _tray.ToggleRequested += () => Dispatcher.Invoke(() => _flyout?.ToggleFlyout());
         _tray.OpenDesktopRequested += () => Dispatcher.Invoke(() =>
         {
             _flyout?.HideFlyout();
             if (!HudStateCoordinator.LaunchOrFocusDesktop())
-                _flyout?.ShowToastPublic("Az asztali WinUI 3 nézet nem található.");
+                _flyout?.ShowToastPublic(LocalizationService.T(_settings.Language, "toast.desktop_missing"));
         });
         _tray.RefreshRequested += () => Dispatcher.Invoke(() => _ = RefreshAllAsync(forceDocs: true));
         _tray.ToggleStartupRequested += () => Dispatcher.Invoke(() =>
@@ -101,6 +101,27 @@ public partial class App : Application
             bool next = !_storage.IsStartupEnabled();
             _storage.SetStartupEnabled(next);
             _flyout?.SyncStartupCheckbox();
+        });
+        _tray.TrayMetricSourceSelected += src => Dispatcher.Invoke(() =>
+        {
+            _settings.TrayMetricSource = LocalizationService.NormalizeTraySource(src);
+            _storage.SaveSettings(_settings);
+            _flyout?.ApplyExternalSettings(_settings);
+            UpdateTrayFromState();
+        });
+        _tray.TrayMetricWindowSelected += win => Dispatcher.Invoke(() =>
+        {
+            _settings.TrayMetricWindow = LocalizationService.NormalizeTrayWindow(win);
+            _storage.SaveSettings(_settings);
+            _flyout?.ApplyExternalSettings(_settings);
+            UpdateTrayFromState();
+        });
+        _tray.LanguageSelected += lang => Dispatcher.Invoke(() =>
+        {
+            _settings.Language = LocalizationService.NormalizeLanguage(lang);
+            _storage.SaveSettings(_settings);
+            _flyout?.ApplyExternalSettings(_settings);
+            UpdateTrayFromState();
         });
         _tray.OpenDocsRequested += () =>
         {
@@ -120,7 +141,7 @@ public partial class App : Application
             if (!HudStateCoordinator.LaunchOrFocusDesktop())
             {
                 _flyout?.ShowFlyout();
-                _flyout?.ShowToastPublic("Az asztali WinUI 3 nézet nem található.");
+                _flyout?.ShowToastPublic(LocalizationService.T(_settings.Language, "toast.desktop_missing"));
             }
         };
         _flyout.SettingsChanged += () =>
@@ -141,6 +162,7 @@ public partial class App : Application
             onSettingsChanged: () => Dispatcher.Invoke(() =>
             {
                 var latest = _storage.LoadSettings();
+                _settings = latest;
                 _flyout?.ApplyExternalSettings(latest);
                 _tray?.SetGlobalHotkeyEnabled(latest.EnableGlobalHotkey);
                 UpdateTrayFromState();
@@ -177,7 +199,7 @@ public partial class App : Application
         if (update is null)
         {
             if (manual)
-                Dispatcher.Invoke(() => _flyout?.ShowToastPublic($"Naprakész (v{AppUpdateService.GetCurrentAppVersion()})"));
+                Dispatcher.Invoke(() => _flyout?.ShowToastPublic(LocalizationService.Tf(_settings.Language, "tray.up_to_date", AppUpdateService.GetCurrentAppVersion())));
             return;
         }
 
@@ -195,12 +217,12 @@ public partial class App : Application
     {
         if (_pendingUpdate is null || _appCts is null) return;
         var update = _pendingUpdate;
-        Dispatcher.Invoke(() => _flyout?.ShowToastPublic($"Frissítés letöltése (v{update.LatestVersion})..."));
+        Dispatcher.Invoke(() => _flyout?.ShowToastPublic(LocalizationService.Tf(_settings.Language, "update.downloading_ver", update.LatestVersion)));
 
         var setupPath = await _updater.DownloadUpdateInstallerAsync(update, ct: _appCts.Token);
         if (string.IsNullOrWhiteSpace(setupPath))
         {
-            Dispatcher.Invoke(() => _flyout?.ShowToastPublic("Nem sikerült letölteni a frissítést."));
+            Dispatcher.Invoke(() => _flyout?.ShowToastPublic(LocalizationService.T(_settings.Language, "update.download_failed")));
             return;
         }
 
@@ -269,8 +291,8 @@ public partial class App : Application
     private void UpdateTrayFromState()
     {
         if (_tray is null) return;
-        var (lowest, tooltip) = HudFormatters.BuildTraySummary(_state, _settings);
-        _tray.UpdateQuotaStatus(lowest, tooltip);
+        var res = TrayMetricResolver.Resolve(_state.Usage, _settings);
+        _tray.UpdateQuotaStatus(res.Percent, res.SourceMode, res.Tooltip);
     }
 
     private async Task RunSelfTestAsync()

@@ -9,8 +9,10 @@ public static class ChartDataBuilder
     public static List<QuotaGaugeItem> BuildQuotaGauges(
         CachedState state,
         UserSettings settings,
-        DateTimeOffset? nowUtc = null)
+        DateTimeOffset? nowUtc = null,
+        string lang = "hu")
     {
+        var l = LocalizationService.NormalizeLanguage(lang);
         var now = nowUtc ?? DateTimeOffset.UtcNow;
         var gauges = new List<QuotaGaugeItem>();
 
@@ -22,10 +24,12 @@ public static class ChartDataBuilder
 
             foreach (var b in group.Buckets.OrderBy(x => x.Window == "5h" ? 0 : 1))
             {
-                var windowLabel = b.Window == "5h" ? "5 órás" : "Heti";
+                var windowLabel = b.Window == "5h"
+                    ? LocalizationService.T(l, "quota.5h_short")
+                    : LocalizationService.T(l, "quota.weekly_short");
                 var resetText = b.HasActiveReset
-                    ? $"Reset: {b.ResetTimeUtc!.Value.ToLocalTime():MM.dd. HH:mm}"
-                    : "Teljes keret";
+                    ? LocalizationService.Tf(l, "quota.reset_prefix", b.ResetTimeUtc!.Value.ToLocalTime().ToString("MM.dd. HH:mm"))
+                    : LocalizationService.T(l, "quota.full_label");
 
                 gauges.Add(new QuotaGaugeItem(
                     GroupKey: groupKey,
@@ -34,8 +38,8 @@ public static class ChartDataBuilder
                     WindowLabel: windowLabel,
                     Percent: b.RemainingPercent,
                     Fraction: Math.Clamp(b.RemainingFraction, 0.0, 1.0),
-                    CountdownShort: HudFormatters.FormatCountdownShort(b, now),
-                    CountdownLong: HudFormatters.FormatCountdownLong(b, now),
+                    CountdownShort: HudFormatters.FormatCountdownShort(b, now, l),
+                    CountdownLong: HudFormatters.FormatCountdownLong(b, now, l),
                     ResetLocalText: resetText,
                     HasActiveReset: b.HasActiveReset,
                     Tier: HudFormatters.GetQuotaTier(b.RemainingPercent)));
@@ -49,8 +53,10 @@ public static class ChartDataBuilder
         QuotaHistoryStore history,
         CachedState currentState,
         TimeSpan window,
-        DateTimeOffset? nowUtc = null)
+        DateTimeOffset? nowUtc = null,
+        string lang = "hu")
     {
+        var l = LocalizationService.NormalizeLanguage(lang);
         var now = nowUtc ?? DateTimeOffset.UtcNow;
         var cutoff = now - window;
 
@@ -87,10 +93,10 @@ public static class ChartDataBuilder
         }
 
         var series = new List<TrendSeries>();
-        AddSeries(series, "gemini5h", "Gemini 5ó", true, filtered, p => p.Gemini5hPercent);
-        AddSeries(series, "geminiWeekly", "Gemini Heti", true, filtered, p => p.GeminiWeeklyPercent);
-        AddSeries(series, "claude5h", "Claude 5ó", false, filtered, p => p.Claude5hPercent);
-        AddSeries(series, "claudeWeekly", "Claude Heti", false, filtered, p => p.ClaudeWeeklyPercent);
+        AddSeries(series, "gemini5h", LocalizationService.T(l, "chart.series_gemini_5h"), true, filtered, p => p.Gemini5hPercent);
+        AddSeries(series, "geminiWeekly", LocalizationService.T(l, "chart.series_gemini_weekly"), true, filtered, p => p.GeminiWeeklyPercent);
+        AddSeries(series, "claude5h", LocalizationService.T(l, "chart.series_claude_5h"), false, filtered, p => p.Claude5hPercent);
+        AddSeries(series, "claudeWeekly", LocalizationService.T(l, "chart.series_claude_weekly"), false, filtered, p => p.ClaudeWeeklyPercent);
         return series;
     }
 
@@ -128,8 +134,10 @@ public static class ChartDataBuilder
     public static IReadOnlyList<ModelCostBarItem> BuildModelCostBars(
         CachedState state,
         UserSettings settings,
-        string sortBy = "Blended")
+        string sortBy = "Blended",
+        string lang = "hu")
     {
+        var l = LocalizationService.NormalizeLanguage(lang);
         var candidates = state.Catalog
             .Where(m => m.InputPricePer1M.HasValue && m.OutputPricePer1M.HasValue && m.BlendedPricePer1M.HasValue)
             .Where(m => !settings.HideUnavailableModels || m.IsUnlockedOnAccount)
@@ -168,15 +176,15 @@ public static class ChartDataBuilder
                 Multiplier: mult,
                 BurnTier: HudFormatters.GetBurnTier(mult),
                 ThroughputLabel: m.ThroughputLabel,
-                TypicalTaskEstimateHu: m.TypicalTaskEstimateHu,
+                TypicalTaskEstimateHu: LocalizationService.FormatTypicalTaskEstimate(m, l),
                 CliSampleId: m.CliSampleId,
                 DocsUrl: m.DocsUrl);
         }).ToList();
     }
 
-    public static IReadOnlyList<EffortVisualItem> BuildEffortVisualItems()
+    public static IReadOnlyList<EffortVisualItem> BuildEffortVisualItems(string lang = "hu")
     {
-        var guide = DocsSyncService.BuildEffortGuide();
+        var guide = LocalizationService.BuildEffortGuide(lang);
         var items = new List<EffortVisualItem>(guide.Count);
 
         foreach (var g in guide)

@@ -2,6 +2,7 @@ using System.Globalization;
 using AntigravityHUD.Desktop.Services;
 using AntigravityHUD.Shared.Formatting;
 using AntigravityHUD.Shared.Models;
+using AntigravityHUD.Shared.Services;
 using Microsoft.UI;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -33,24 +34,34 @@ public sealed partial class ModelsPage : Page
     public void RefreshUI()
     {
         if (_appState is null) return;
+        var l = _appState.Lang;
+        PageTitleText.Text = LocalizationService.T(l, "tab.models");
+        PageSubtitleText.Text = LocalizationService.T(l, "models.page_subtitle");
+        SearchBox.PlaceholderText = LocalizationService.T(l, "models.search_placeholder_desktop");
+        FilterAllBtn.Content = LocalizationService.T(l, "models.filter_all");
+        OnlyUnlockedToggle.Content = LocalizationService.T(l, "models.filter_only_unlocked");
+
         var query = SearchBox.Text?.Trim() ?? "";
-        var list = _appState.Cache.Catalog.AsEnumerable();
+        var list = _appState.Cache.Catalog
+            .Select(m => (Model: m, Guidance: LocalizationService.GetModelGuidance(m, l)));
 
         if (OnlyUnlockedToggle.IsChecked == true)
-            list = list.Where(m => m.IsUnlockedOnAccount);
+            list = list.Where(x => x.Model.IsUnlockedOnAccount);
 
         if (_providerFilter == "Google")
-            list = list.Where(m => m.Provider.Contains("Google", StringComparison.OrdinalIgnoreCase));
+            list = list.Where(x => x.Model.Provider.Contains("Google", StringComparison.OrdinalIgnoreCase));
         else if (_providerFilter == "Anthropic")
-            list = list.Where(m => m.Provider.Contains("Anthropic", StringComparison.OrdinalIgnoreCase));
+            list = list.Where(x => x.Model.Provider.Contains("Anthropic", StringComparison.OrdinalIgnoreCase));
 
         if (!string.IsNullOrWhiteSpace(query))
         {
-            list = list.Where(m =>
-                m.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                m.SummaryHu.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                m.WhenToUseHu.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                m.Provider.Contains(query, StringComparison.OrdinalIgnoreCase));
+            list = list.Where(x =>
+                x.Model.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                x.Guidance.Summary.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                x.Guidance.WhenToUse.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                x.Model.SummaryHu.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                x.Model.WhenToUseHu.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                x.Model.Provider.Contains(query, StringComparison.OrdinalIgnoreCase));
         }
 
         var items = list.ToList();
@@ -66,7 +77,7 @@ public sealed partial class ModelsPage : Page
             CardsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             var empty = new TextBlock
             {
-                Text = "Nincs találat a szűrőkre.",
+                Text = LocalizationService.T(l, "models.empty_filter_short"),
                 Foreground = muted,
                 FontSize = 13
             };
@@ -81,14 +92,14 @@ public sealed partial class ModelsPage : Page
 
         for (int i = 0; i < items.Count; i++)
         {
-            var card = BuildModelCard(items[i]);
+            var card = BuildModelCard(items[i].Model, items[i].Guidance, l);
             Grid.SetRow(card, i / 2);
             Grid.SetColumn(card, i % 2);
             CardsGrid.Children.Add(card);
         }
     }
 
-    private Border BuildModelCard(ModelCatalogItem m)
+    private Border BuildModelCard(ModelCatalogItem m, LocalizedModelGuidance g, string lang)
     {
         var cardBg = ThemeBrushHelper.Resolve(this, "HudCardBgBrush", Color.FromArgb(18, 255, 255, 255));
         var cardBorder = ThemeBrushHelper.Resolve(this, "HudCardBorderBrush", Color.FromArgb(20, 255, 255, 255));
@@ -129,7 +140,7 @@ public sealed partial class ModelsPage : Page
                 Background = accentSoft,
                 CornerRadius = new CornerRadius(5),
                 Padding = new Thickness(6, 1.5, 6, 1.5),
-                Child = new TextBlock { Text = "ÚJ", FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = accent }
+                Child = new TextBlock { Text = LocalizationService.T(lang, "models.badge_new"), FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = accent }
             });
         }
         head.Children.Add(titleStack);
@@ -141,7 +152,7 @@ public sealed partial class ModelsPage : Page
             Padding = new Thickness(8, 2, 8, 2),
             Child = new TextBlock
             {
-                Text = !string.IsNullOrWhiteSpace(m.SpeedLabel) ? m.SpeedLabel : m.Provider,
+                Text = !string.IsNullOrWhiteSpace(g.SpeedLabel) ? g.SpeedLabel : m.Provider,
                 FontSize = 10.5,
                 Foreground = secondary
             }
@@ -152,9 +163,9 @@ public sealed partial class ModelsPage : Page
 
         // Meta
         var meta = new List<string>();
-        if (!string.IsNullOrWhiteSpace(m.RoleLabel)) meta.Add(m.RoleLabel);
+        if (!string.IsNullOrWhiteSpace(g.RoleLabel)) meta.Add(g.RoleLabel);
         if (!string.IsNullOrWhiteSpace(m.ContextWindow)) meta.Add(m.ContextWindow);
-        if (!string.IsNullOrWhiteSpace(m.PlanAvailability)) meta.Add(m.PlanAvailability);
+        if (!string.IsNullOrWhiteSpace(g.PlanAvailability)) meta.Add(g.PlanAvailability);
         if (meta.Count > 0)
         {
             sp.Children.Add(new TextBlock
@@ -169,7 +180,7 @@ public sealed partial class ModelsPage : Page
         // Description
         sp.Children.Add(new TextBlock
         {
-            Text = m.WhenToUseHu,
+            Text = g.WhenToUse,
             FontSize = 12,
             Foreground = secondary,
             TextWrapping = TextWrapping.Wrap
@@ -247,7 +258,7 @@ public sealed partial class ModelsPage : Page
         {
             var copyBtn = new Button
             {
-                Content = "CLI másolás",
+                Content = LocalizationService.T(lang, "btn.copy_cli"),
                 FontSize = 11,
                 Padding = new Thickness(10, 4, 10, 4),
                 CornerRadius = new CornerRadius(7)

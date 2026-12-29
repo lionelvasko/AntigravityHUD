@@ -3,6 +3,7 @@ using AntigravityHUD.Desktop.Controls;
 using AntigravityHUD.Desktop.Services;
 using AntigravityHUD.Shared.Analytics;
 using AntigravityHUD.Shared.Formatting;
+using AntigravityHUD.Shared.Services;
 using Microsoft.UI;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -36,14 +37,23 @@ public sealed partial class OverviewPage : Page
         if (_appState is null) return;
         var state = _appState.Cache;
         var settings = _appState.Settings;
+        var l = _appState.Lang;
+
+        PageTitleText.Text = LocalizationService.T(l, "tab.overview");
+        ErrorBar.Title = LocalizationService.T(l, "quota.cli_warning");
+        CreditsEyebrow.Text = LocalizationService.T(l, "quota.credits_eyebrow");
+        CreditsDescText.Text = LocalizationService.T(l, "quota.credits_desc");
+        CreditsBtn.Content = LocalizationService.T(l, "quota.credits_manage_long");
+        RecommendedEyebrow.Text = LocalizationService.T(l, "overview.recommended_eyebrow");
+        CopyOrchestratorBtn.Content = LocalizationService.T(l, "btn.copy_cli_cmd");
 
         UpdatedMetaText.Text = _appState.IsRefreshing
-            ? "Adatok frissítése folyamatban..."
-            : HudFormatters.FormatRelativeUpdated(state.Usage.FetchedAtUtc, state.Usage.Groups.Count > 0, state.Usage.ErrorMessage);
+            ? LocalizationService.T(l, "updated.refreshing")
+            : HudFormatters.FormatRelativeUpdated(state.Usage.FetchedAtUtc, state.Usage.Groups.Count > 0, state.Usage.ErrorMessage, lang: l);
 
         if (!string.IsNullOrWhiteSpace(state.Usage.ErrorMessage))
         {
-            ErrorBar.Message = state.Usage.ErrorMessage;
+            ErrorBar.Message = LocalizationService.LocalizeCliError(state.Usage.ErrorMessage, l);
             ErrorBar.IsOpen = true;
         }
         else
@@ -55,7 +65,7 @@ public sealed partial class OverviewPage : Page
         if (settings.ShowReleaseBanner && !string.IsNullOrWhiteSpace(state.Releases.LatestModelVersion))
         {
             var dateSuffix = string.IsNullOrWhiteSpace(state.Releases.LatestModelDate) ? "" : $" ({state.Releases.LatestModelDate})";
-            ReleaseBadgeText.Text = $"Új: {state.Releases.LatestModelVersion}{dateSuffix} ↗";
+            ReleaseBadgeText.Text = $"{LocalizationService.T(l, "banner.new_prefix")}{state.Releases.LatestModelVersion}{dateSuffix} ↗";
             ReleaseBadge.Visibility = Visibility.Visible;
         }
         else
@@ -66,7 +76,7 @@ public sealed partial class OverviewPage : Page
         // Gauges
         GaugesGrid.Children.Clear();
         GaugesGrid.ColumnDefinitions.Clear();
-        var gauges = ChartDataBuilder.BuildQuotaGauges(state, settings);
+        var gauges = ChartDataBuilder.BuildQuotaGauges(state, settings, lang: l);
         var cardBg = ThemeBrushHelper.Resolve(this, "HudCardBgBrush", Color.FromArgb(18, 255, 255, 255));
         var cardBorder = ThemeBrushHelper.Resolve(this, "HudCardBorderBrush", Color.FromArgb(20, 255, 255, 255));
         var primary = ThemeBrushHelper.Resolve(this, "HudFgPrimaryBrush", Colors.White);
@@ -84,7 +94,7 @@ public sealed partial class OverviewPage : Page
                 Padding = new Thickness(20),
                 Child = new TextBlock
                 {
-                    Text = "Nincs elérhető kvótaadat. Ellenőrizd az `agy` CLI bejelentkezést és nyomj a Frissítés gombra.",
+                    Text = LocalizationService.T(l, "quota.no_data"),
                     Foreground = muted,
                     FontSize = 13
                 }
@@ -114,7 +124,9 @@ public sealed partial class OverviewPage : Page
                 });
                 stack.Children.Add(new TextBlock
                 {
-                    Text = g.HasActiveReset ? $"Reset: {g.CountdownShort}" : "Teljes keret",
+                    Text = g.HasActiveReset
+                        ? LocalizationService.Tf(l, "quota.reset_prefix", g.CountdownShort)
+                        : LocalizationService.T(l, "quota.full_label"),
                     FontSize = 11.5,
                     Foreground = muted,
                     HorizontalAlignment = HorizontalAlignment.Center
@@ -142,12 +154,12 @@ public sealed partial class OverviewPage : Page
         // Orchestrator summary
         var orch = state.Catalog.FirstOrDefault(m => m.Name.Contains("Orchestrator", StringComparison.OrdinalIgnoreCase));
         OrchestratorMetaText.Text = orch?.RelativeQuotaMultiplier is double om
-            ? string.Format(CultureInfo.InvariantCulture, "Neon High tervezés + Helium végrehajtás (~{0:0.0}× kvóta-szorzó).", om)
-            : "Neon High tervezés + Helium gyors végrehajtás.";
+            ? LocalizationService.Tf(l, "overview.orchestrator_meta", om.ToString("0.0", CultureInfo.InvariantCulture))
+            : LocalizationService.T(l, "overview.orchestrator_fallback");
 
         // Charts
-        TrendChart.UpdateData(_appState.History, state);
-        CostChart.UpdateData(state, settings);
+        TrendChart.UpdateData(_appState.History, state, l);
+        CostChart.UpdateData(state, settings, l);
     }
 
     private void CreditsBtn_Click(object sender, RoutedEventArgs e)

@@ -396,7 +396,8 @@
                           HorizontalScrollBarVisibility="Disabled"
                           Padding="0,0,6,0">
                 <StackPanel Margin="0,0,0,8">
-                    <TextBlock Text="Beállítások"
+                    <TextBlock x:Name="TxtSettingsTitle"
+                               Text="Beállítások"
                                FontFamily="Segoe UI Variable Display, Segoe UI"
                                FontSize="14"
                                FontWeight="SemiBold"
@@ -407,7 +408,7 @@
                             Background="{DynamicResource CardBgBrush}"
                             Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="LÁTHATÓ ELEMEK" FontSize="10" FontWeight="SemiBold"
+                            <TextBlock x:Name="TxtSettingsVisibleHeader" Text="LÁTHATÓ ELEMEK" FontSize="10" FontWeight="SemiBold"
                                        Foreground="{DynamicResource FgMutedBrush}" Margin="0,0,0,6" />
                             <CheckBox x:Name="ChkGemini" Style="{StaticResource FluentCheckStyle}" Content="Gemini kvóták" Click="SettingsControl_Changed" />
                             <CheckBox x:Name="ChkThirdParty" Style="{StaticResource FluentCheckStyle}" Content="Claude / 3rd-party kvóták" Click="SettingsControl_Changed" />
@@ -427,7 +428,7 @@
                             Background="{DynamicResource CardBgBrush}"
                             Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="RENDSZER ÉS MEGJELENÉS" FontSize="10" FontWeight="SemiBold"
+                            <TextBlock x:Name="TxtSettingsSystemHeader" Text="RENDSZER ÉS MEGJELENÉS" FontSize="10" FontWeight="SemiBold"
                                        Foreground="{DynamicResource FgMutedBrush}" Margin="0,0,0,6" />
                             <CheckBox x:Name="ChkStartup" Style="{StaticResource FluentCheckStyle}" Content="Indítás a Windows-zal" Click="StartupCheck_Changed" />
                             <CheckBox x:Name="ChkHotkey" Style="{StaticResource FluentCheckStyle}" Content="Gyorsbillentyű (Win + Alt + A)" Click="SettingsControl_Changed" />
@@ -435,31 +436,76 @@
                             <Grid Margin="0,10,0,2">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="132" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Téma" VerticalAlignment="Center"
+                                <TextBlock x:Name="TxtLanguageLabel" Grid.Column="0" Text="Nyelv" VerticalAlignment="Center"
                                            FontSize="12" Foreground="{DynamicResource FgPrimaryBrush}" />
-                                <ComboBox x:Name="CmbTheme" Grid.Column="1" FontSize="11.5"
+                                <ComboBox x:Name="CmbLanguage" Grid.Column="1" FontSize="11.5"
                                           SelectionChanged="SettingsCombo_Changed">
-                                    <ComboBoxItem Content="Rendszer" Tag="System" />
-                                    <ComboBoxItem Content="Sötét" Tag="Dark" />
-                                    <ComboBoxItem Content="Világos" Tag="Light" />
+                                    <ComboBoxItem Content="Magyar" Tag="hu" />
+                                    <ComboBoxItem Content="English" Tag="en" />
+                                    <ComboBoxItem Content="Deutsch" Tag="de" />
                                 </ComboBox>
                             </Grid>
 
                             <Grid Margin="0,8,0,2">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="132" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Automatikus frissítés" VerticalAlignment="Center"
+                                <TextBlock x:Name="TxtTraySourceLabel" Grid.Column="0" Text="Tálcaikon metrika" VerticalAlignment="Center"
+                                           FontSize="12" Foreground="{DynamicResource FgPrimaryBrush}" />
+                                <ComboBox x:Name="CmbTraySource" Grid.Column="1" FontSize="11.5"
+                                          SelectionChanged="SettingsCombo_Changed">
+                                    <ComboBoxItem x:Name="CmbTraySourceAuto" Content="Auto (min)" Tag="Auto" />
+                                    <ComboBoxItem x:Name="CmbTraySourceGemini" Content="Gemini" Tag="Gemini" />
+                                    <ComboBoxItem x:Name="CmbTraySourceClaude" Content="Claude" Tag="Claude" />
+                                </ComboBox>
+                            </Grid>
+
+                            <Grid Margin="0,8,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="132" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="TxtTrayWindowLabel" Grid.Column="0" Text="Tálcaikon időablak" VerticalAlignment="Center"
+                                           FontSize="12" Foreground="{DynamicResource FgPrimaryBrush}" />
+                                <ComboBox x:Name="CmbTrayWindow" Grid.Column="1" FontSize="11.5"
+                                          SelectionChanged="SettingsCombo_Changed">
+                                    <ComboBoxItem x:Name="CmbTrayWindowMin" Content="Minimum" Tag="Min" />
+                                    <ComboBoxItem x:Name="CmbTrayWindow5h" Content="5 órás" Tag="5h" />
+                                    <ComboBoxItem x:Name="CmbTrayWindowWeekly" Content="Heti" Tag="weekly" />
+                                </ComboBox>
+                            </Grid>
+
+                            <Grid Margin="0,8,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="132" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="TxtThemeLabel" Grid.Column="0" Text="Téma" VerticalAlignment="Center"
+                                           FontSize="12" Foreground="{DynamicResource FgPrimaryBrush}" />
+                                <ComboBox x:Name="CmbTheme" Grid.Column="1" FontSize="11.5"
+                                          SelectionChanged="SettingsCombo_Changed">
+                                    <ComboBoxItem x:Name="CmbThemeSystem" Content="Rendszer" Tag="System" />
+                                    <ComboBoxItem x:Name="CmbThemeDark" Content="Sötét" Tag="Dark" />
+                                    <ComboBoxItem x:Name="CmbThemeLight" Content="Világos" Tag="Light" />
+                                </ComboBox>
+                            </Grid>
+
+                            <Grid Margin="0,8,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="132" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="TxtRefreshLabel" Grid.Column="0" Text="Automatikus frissítés" VerticalAlignment="Center"
                                            FontSize="12" Foreground="{DynamicResource FgPrimaryBrush}" />
                                 <ComboBox x:Name="CmbRefresh" Grid.Column="1" FontSize="11.5"
                                           SelectionChanged="SettingsCombo_Changed">
-                                    <ComboBoxItem Content="2 perc" Tag="2" />
-                                    <ComboBoxItem Content="5 perc" Tag="5" />
-                                    <ComboBoxItem Content="15 perc" Tag="15" />
-                                    <ComboBoxItem Content="Csak kézi" Tag="0" />
+                                    <ComboBoxItem x:Name="CmbRefresh2" Content="2 perc" Tag="2" />
+                                    <ComboBoxItem x:Name="CmbRefresh5" Content="5 perc" Tag="5" />
+                                    <ComboBoxItem x:Name="CmbRefresh15" Content="15 perc" Tag="15" />
+                                    <ComboBoxItem x:Name="CmbRefresh0" Content="Csak kézi" Tag="0" />
                                 </ComboBox>
                             </Grid>
                         </StackPanel>
@@ -469,18 +515,19 @@
                             Background="{DynamicResource CardBgBrush}"
                             Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="FRISSÍTÉS ÉS TELEPÍTÉS" FontSize="10" FontWeight="SemiBold"
+                            <TextBlock x:Name="TxtSettingsUpdatesHeader" Text="FRISSÍTÉS ÉS TELEPÍTÉS" FontSize="10" FontWeight="SemiBold"
                                        Foreground="{DynamicResource FgMutedBrush}" Margin="0,0,0,6" />
                             <CheckBox x:Name="ChkAutoUpdateCheck" Style="{StaticResource FluentCheckStyle}" Content="Frissítések ellenőrzése indításkor" Click="SettingsControl_Changed" />
                             <CheckBox x:Name="ChkAutoInstall" Style="{StaticResource FluentCheckStyle}" Content="Automatikus frissítés telepítése" Click="SettingsControl_Changed" />
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
-                                <Button Content="Frissítés keresése" Style="{StaticResource PillActionBtnStyle}" Margin="0,0,6,0" Click="CheckUpdateBtn_Click" />
+                                <Button x:Name="CheckUpdateBtn" Content="Frissítés keresése" Style="{StaticResource PillActionBtnStyle}" Margin="0,0,6,0" Click="CheckUpdateBtn_Click" />
                                 <Button x:Name="ModifyInstallBtn" Content="Komponensek módosítása" Style="{StaticResource PillActionBtnStyle}" Click="ModifyInstallBtn_Click" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
-                    <Button Content="Kész — vissza"
+                    <Button x:Name="BtnBackFromSettings"
+                            Content="Kész — vissza"
                             Style="{StaticResource PillActionBtnStyle}"
                             Padding="14,7"
                             FontSize="12"
@@ -517,7 +564,8 @@
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center" />
 
-                <TextBlock Grid.Column="2"
+                <TextBlock x:Name="DocsLinkText"
+                           Grid.Column="2"
                            Text="Docs ↗"
                            FontSize="10.5"
                            FontWeight="Medium"

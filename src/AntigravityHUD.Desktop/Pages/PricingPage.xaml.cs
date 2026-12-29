@@ -1,4 +1,5 @@
 using AntigravityHUD.Desktop.Services;
+using AntigravityHUD.Shared.Services;
 using Microsoft.UI;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -28,7 +29,15 @@ public sealed partial class PricingPage : Page
     public void RefreshUI()
     {
         if (_appState is null) return;
-        CostChart.UpdateData(_appState.Cache, _appState.Settings);
+        var l = _appState.Lang;
+        PageTitleText.Text = LocalizationService.T(l, "pricing.page_title");
+        PageSubtitleText.Text = LocalizationService.T(l, "pricing.page_subtitle");
+        PlansEyebrow.Text = LocalizationService.T(l, "pricing.plans_eyebrow");
+        AaBtn.Content = LocalizationService.T(l, "pricing.btn_aa_benchmark");
+        PlansBtn.Content = LocalizationService.T(l, "pricing.btn_official_plans_long");
+        CreditsBtn.Content = LocalizationService.T(l, "pricing.btn_ai_credits");
+
+        CostChart.UpdateData(_appState.Cache, _appState.Settings, l);
 
         PlansGrid.Children.Clear();
         PlansGrid.RowDefinitions.Clear();
@@ -37,7 +46,7 @@ public sealed partial class PricingPage : Page
         PlansGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         PlansGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-        var plans = _appState.Cache.Plans;
+        var plans = LocalizationService.BuildLocalizedPlans(_appState.Cache.Plans, l);
         int rows = (plans.Count + 2) / 3;
         for (int r = 0; r < rows; r++)
             PlansGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -69,7 +78,7 @@ public sealed partial class PricingPage : Page
                     Background = ThemeBrushHelper.Resolve(this, "HudTrackBrush", Color.FromArgb(30, 255, 255, 255)),
                     CornerRadius = new CornerRadius(5),
                     Padding = new Thickness(7, 1.5, 7, 1.5),
-                    Child = new TextBlock { Text = "Ajánlott", FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = accent }
+                    Child = new TextBlock { Text = LocalizationService.T(l, "pricing.badge_recommended"), FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = accent }
                 });
             }
             sp.Children.Add(head);

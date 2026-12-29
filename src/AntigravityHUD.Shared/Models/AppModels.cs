@@ -19,6 +19,9 @@ public sealed class UserSettings
     public bool EnableGlobalHotkey { get; set; } = true;     // Win+Alt+A
     public bool ShowRamInFooter { get; set; } = true;
     public string ActiveTab { get; set; } = "Quotas";        // "Quotas" | "Models" | "Effort" | "Pricing"
+    public string Language { get; set; } = "hu";             // "hu" | "en" | "de"
+    public string TrayMetricSource { get; set; } = "Auto";   // "Auto" | "Gemini" | "Claude"
+    public string TrayMetricWindow { get; set; } = "Min";    // "Min" | "5h" | "weekly"
     public bool AutoCheckUpdatesOnStartup { get; set; } = true;
     public bool AutoInstallUpdates { get; set; } = false;
     public string UpdateFeedUrl { get; set; } = "https://api.github.com/repos/lionelvasko/AntigravityHUD/releases/latest";

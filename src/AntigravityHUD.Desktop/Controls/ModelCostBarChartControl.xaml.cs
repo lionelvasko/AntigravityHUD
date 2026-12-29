@@ -3,6 +3,7 @@ using AntigravityHUD.Desktop.Services;
 using AntigravityHUD.Shared.Analytics;
 using AntigravityHUD.Shared.Formatting;
 using AntigravityHUD.Shared.Models;
+using AntigravityHUD.Shared.Services;
 using Microsoft.UI;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -17,6 +18,7 @@ public sealed partial class ModelCostBarChartControl : UserControl
     private CachedState _state = new();
     private UserSettings _settings = new();
     private string _sortBy = "Blended";
+    private string _lang = "hu";
     private int _maxItems = 20;
     private bool _showDetails = true;
 
@@ -36,11 +38,17 @@ public sealed partial class ModelCostBarChartControl : UserControl
         ViewAllLink.Visibility = showViewAllLink ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    public void UpdateData(CachedState state, UserSettings settings)
+    public void UpdateData(CachedState state, UserSettings settings, string lang = "hu")
     {
         _state = state;
         _settings = settings;
+        _lang = LocalizationService.NormalizeLanguage(lang);
         _sortBy = string.IsNullOrWhiteSpace(settings.PricingSortBy) ? "Blended" : settings.PricingSortBy;
+        TitleText.Text = LocalizationService.T(_lang, "pricing.chart_title");
+        SortBlendedBtn.Content = LocalizationService.T(_lang, "pricing.sort_blended_31");
+        SortOutputBtn.Content = LocalizationService.T(_lang, "pricing.sort_output_full");
+        SortInputBtn.Content = LocalizationService.T(_lang, "pricing.sort_input_full");
+        ViewAllLink.Content = LocalizationService.T(_lang, "pricing.chart_view_all");
         UpdateSortButtons();
         RenderBars();
     }
@@ -78,15 +86,15 @@ public sealed partial class ModelCostBarChartControl : UserControl
     {
         BarsPanel.Children.Clear();
         SubtitleText.Text = _state.PricingFetchedAtUtc.HasValue
-            ? $"Élő OpenRouter API listaárak ({_state.PricingFetchedAtUtc.Value.ToLocalTime():HH:mm}) · relatív kvóta-szorzóval"
-            : "Referencia API árak · relatív kvóta-szorzóval";
+            ? LocalizationService.Tf(_lang, "pricing.chart_live_sub", _state.PricingFetchedAtUtc.Value.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture))
+            : LocalizationService.T(_lang, "pricing.chart_ref_sub");
 
-        var bars = ChartDataBuilder.BuildModelCostBars(_state, _settings, _sortBy).Take(_maxItems).ToList();
+        var bars = ChartDataBuilder.BuildModelCostBars(_state, _settings, _sortBy, _lang).Take(_maxItems).ToList();
         if (bars.Count == 0)
         {
             BarsPanel.Children.Add(new TextBlock
             {
-                Text = "Nincs megjeleníthető áradat a jelenlegi szűrőkkel.",
+                Text = LocalizationService.T(_lang, "pricing.chart_empty"),
                 FontSize = 12,
                 Foreground = ThemeBrushHelper.Resolve(this, "HudFgMutedBrush", Colors.Gray)
             });

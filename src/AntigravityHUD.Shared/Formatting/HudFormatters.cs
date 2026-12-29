@@ -1,5 +1,6 @@
 using System.Globalization;
 using AntigravityHUD.Shared.Models;
+using AntigravityHUD.Shared.Services;
 
 namespace AntigravityHUD.Shared.Formatting;
 
@@ -20,45 +21,31 @@ public static class HudFormatters
         return BurnTier.High;
     }
 
-    public static string FormatCountdownShort(QuotaBucket? bucket, DateTimeOffset? nowUtc = null)
-    {
-        if (bucket is null) return "–";
-        if (!bucket.HasActiveReset) return "teljes";
-        var rem = bucket.ResetTimeUtc!.Value - (nowUtc ?? DateTimeOffset.UtcNow);
-        if (rem.TotalSeconds <= 0) return "hamarosan";
-        if (rem.TotalDays >= 1) return $"{(int)rem.TotalDays}n {rem.Hours}ó";
-        if (rem.TotalHours >= 1) return $"{(int)rem.TotalHours}ó {rem.Minutes}p";
-        return $"{Math.Max(1, (int)rem.TotalMinutes)}p";
-    }
+    public static string FormatCountdownShort(QuotaBucket? bucket, DateTimeOffset? nowUtc = null, string lang = "hu") =>
+        LocalizationService.FormatCountdownShort(bucket, lang, nowUtc);
 
-    public static string FormatCountdownLong(QuotaBucket? bucket, DateTimeOffset? nowUtc = null)
-    {
-        if (bucket is null) return "–";
-        if (!bucket.HasActiveReset) return "Teljes";
-        var rem = bucket.ResetTimeUtc!.Value - (nowUtc ?? DateTimeOffset.UtcNow);
-        if (rem.TotalSeconds <= 0) return "Reset hamarosan";
-        if (rem.TotalDays >= 1) return $"{(int)rem.TotalDays}n {rem.Hours}ó múlva";
-        if (rem.TotalHours >= 1) return $"{(int)rem.TotalHours}ó {rem.Minutes}p múlva";
-        return $"{Math.Max(1, (int)rem.TotalMinutes)}p múlva";
-    }
+    public static string FormatCountdownLong(QuotaBucket? bucket, DateTimeOffset? nowUtc = null, string lang = "hu") =>
+        LocalizationService.FormatCountdownLong(bucket, lang, nowUtc);
 
     public static string FormatRelativeUpdated(
         DateTimeOffset fetchedAtUtc,
         bool hasData,
         string? errorMessage,
-        DateTimeOffset? nowUtc = null)
+        DateTimeOffset? nowUtc = null,
+        string lang = "hu")
     {
+        var l = LocalizationService.NormalizeLanguage(lang);
         if (!string.IsNullOrWhiteSpace(errorMessage))
-            return "Figyelem: CLI hiba";
+            return LocalizationService.T(l, "updated.cli_error");
         if (!hasData)
-            return "Várakozás az adatokra...";
+            return LocalizationService.T(l, "updated.waiting");
 
         var elapsed = (nowUtc ?? DateTimeOffset.UtcNow) - fetchedAtUtc;
         if (elapsed.TotalSeconds < 60)
-            return "Frissítve: épp most";
+            return LocalizationService.T(l, "updated.just_now");
         if (elapsed.TotalHours < 1)
-            return $"Frissítve: {(int)elapsed.TotalMinutes} perce";
-        return $"Frissítve: {fetchedAtUtc.ToLocalTime():HH:mm}";
+            return LocalizationService.Tf(l, "updated.mins_ago", Math.Max(1, (int)elapsed.TotalMinutes));
+        return LocalizationService.Tf(l, "updated.at_time", fetchedAtUtc.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture));
     }
 
     public static string FormatUsd(double pricePer1M)
@@ -130,38 +117,12 @@ public static class HudFormatters
         return lowest;
     }
 
+    public static TrayMetricResult BuildTraySummaryDetailed(CachedState state, UserSettings settings) =>
+        TrayMetricResolver.Resolve(state.Usage, settings);
+
     public static (int? LowestPercent, string Tooltip) BuildTraySummary(CachedState state, UserSettings settings)
     {
-        int? lowest = null;
-        var tipLines = new List<string> { "Antigravity HUD" };
-
-        foreach (var g in GetVisibleQuotaGroups(state, settings))
-        {
-            var shortName = IsGeminiGroup(g) ? "Gemini" : "Claude";
-            var b5h = g.Buckets.FirstOrDefault(b => b.Window == "5h");
-            var bW = g.Buckets.FirstOrDefault(b => b.Window == "weekly");
-
-            var parts = new List<string>();
-            if (b5h is not null)
-            {
-                parts.Add($"5ó: {b5h.RemainingPercent}%");
-                lowest = !lowest.HasValue ? b5h.RemainingPercent : Math.Min(lowest.Value, b5h.RemainingPercent);
-            }
-            if (bW is not null)
-            {
-                parts.Add($"Heti: {bW.RemainingPercent}%");
-                lowest = !lowest.HasValue ? bW.RemainingPercent : Math.Min(lowest.Value, bW.RemainingPercent);
-            }
-
-            if (parts.Count > 0)
-                tipLines.Add($"{shortName} {string.Join(" | ", parts)}");
-        }
-
-        if (state.Usage.Groups.Count == 0 && !string.IsNullOrWhiteSpace(state.Usage.ErrorMessage))
-        {
-            tipLines.Add("CLI hiba – kattints a részletekért");
-        }
-
-        return (lowest, string.Join("\n", tipLines));
+        var res = TrayMetricResolver.Resolve(state.Usage, settings);
+        return (res.Percent, res.Tooltip);
     }
 }

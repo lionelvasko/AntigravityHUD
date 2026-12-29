@@ -1,6 +1,7 @@
 using AntigravityHUD.Desktop.Controls;
 using AntigravityHUD.Desktop.Services;
 using AntigravityHUD.Shared.Formatting;
+using AntigravityHUD.Shared.Services;
 using Microsoft.UI;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -31,12 +32,20 @@ public sealed partial class QuotasPage : Page
         if (_appState is null) return;
         var state = _appState.Cache;
         var settings = _appState.Settings;
+        var l = _appState.Lang;
 
-        TrendChart.UpdateData(_appState.History, state);
+        PageTitleText.Text = LocalizationService.T(l, "quotas.page_title");
+        PageSubtitleText.Text = LocalizationService.T(l, "quotas.page_subtitle");
+        CreditsTitleText.Text = LocalizationService.T(l, "quota.credits_title");
+        CreditsManageBtn.Content = LocalizationService.T(l, "quota.manage_btn");
+        StrategyTitleText.Text = LocalizationService.T(l, "quota.strategy_title");
+        StrategyBodyText.Text = LocalizationService.T(l, "quota.strategy_body");
+
+        TrendChart.UpdateData(_appState.History, state, l);
 
         CreditsDetailText.Text = state.Usage.RemainingCredits.HasValue
-            ? $"Maradék egyenleg: {state.Usage.RemainingCredits.Value:0.##} kredit (túllépéshez)"
-            : "Nincs lekérdezett AI kredit egyenleg.";
+            ? LocalizationService.Tf(l, "quota.credits_remaining_long", state.Usage.RemainingCredits.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))
+            : LocalizationService.T(l, "quota.credits_none");
 
         GroupsPanel.Children.Clear();
         var visible = HudFormatters.GetVisibleQuotaGroups(state, settings);
@@ -64,7 +73,7 @@ public sealed partial class QuotasPage : Page
             {
                 header.Children.Add(new TextBlock
                 {
-                    Text = group.Description.Replace("Models within this group:", "Érintett modellek:").Trim(),
+                    Text = group.Description.Replace("Models within this group:", LocalizationService.T(l, "quota.affected_models_prefix")).Trim(),
                     FontSize = 12,
                     Foreground = muted,
                     TextWrapping = TextWrapping.Wrap
@@ -97,12 +106,12 @@ public sealed partial class QuotasPage : Page
                     GroupKey: HudFormatters.IsGeminiGroup(group) ? "gemini" : "claude",
                     GroupTitle: group.Name,
                     Window: b.Window,
-                    WindowLabel: b.Window == "5h" ? "5 órás" : "Heti",
+                    WindowLabel: LocalizationService.T(l, b.Window == "5h" ? "quota.5h_short" : "quota.weekly_short"),
                     Percent: b.RemainingPercent,
                     Fraction: Math.Clamp(b.RemainingFraction, 0, 1),
-                    CountdownShort: HudFormatters.FormatCountdownShort(b),
-                    CountdownLong: HudFormatters.FormatCountdownLong(b),
-                    ResetLocalText: b.HasActiveReset ? $"{b.ResetTimeUtc!.Value.ToLocalTime():yyyy.MM.dd. HH:mm}" : "Teljes",
+                    CountdownShort: HudFormatters.FormatCountdownShort(b, lang: l),
+                    CountdownLong: HudFormatters.FormatCountdownLong(b, lang: l),
+                    ResetLocalText: b.HasActiveReset ? $"{b.ResetTimeUtc!.Value.ToLocalTime():yyyy.MM.dd. HH:mm}" : LocalizationService.T(l, "quota.full_label"),
                     HasActiveReset: b.HasActiveReset,
                     Tier: tier));
                 row.Children.Add(gauge);
@@ -110,7 +119,7 @@ public sealed partial class QuotasPage : Page
                 var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 4 };
                 info.Children.Add(new TextBlock
                 {
-                    Text = b.Window == "5h" ? "5 órás gördülő keret" : "Heti összkeret",
+                    Text = LocalizationService.T(l, b.Window == "5h" ? "quota.5h_rolling" : "quota.weekly_total"),
                     FontSize = 13.5,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = primary
@@ -118,8 +127,8 @@ public sealed partial class QuotasPage : Page
                 info.Children.Add(new TextBlock
                 {
                     Text = b.HasActiveReset
-                        ? $"Reset: {b.ResetTimeUtc!.Value.ToLocalTime():MM.dd. HH:mm} ({HudFormatters.FormatCountdownLong(b)})"
-                        : "Nincs aktív reset időablak (100% elérhető)",
+                        ? LocalizationService.Tf(l, "quota.reset_at", b.ResetTimeUtc!.Value.ToLocalTime().ToString("MM.dd. HH:mm"), HudFormatters.FormatCountdownLong(b, lang: l))
+                        : LocalizationService.T(l, "quota.full_no_active_window"),
                     FontSize = 11.5,
                     Foreground = secondary
                 });

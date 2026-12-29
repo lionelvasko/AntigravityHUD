@@ -13,7 +13,7 @@ internal static class DashboardAdaptiveCard
         WriteIndented = false
     };
 
-    public static string BuildTemplateJson(string lang = "hu")
+    public static string BuildTemplateJson(string lang = "en")
     {
         var l = LocalizationService.NormalizeLanguage(lang);
         string lbl5h = LocalizationService.T(l, "quota.5h_short");
@@ -375,7 +375,7 @@ internal static class DashboardAdaptiveCard
         return JsonSerializer.Serialize(card, JsonOpts);
     }
 
-    public static string BuildDataJson(CachedState state, string lang = "hu")
+    public static string BuildDataJson(CachedState state, string lang = "en")
     {
         var l = LocalizationService.NormalizeLanguage(lang);
 

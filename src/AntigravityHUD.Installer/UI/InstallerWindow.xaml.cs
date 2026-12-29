@@ -82,11 +82,11 @@ public partial class InstallerWindow : Window
 
         if (_currentMode == InstallerLaunchMode.Uninstall)
         {
-            SubtitleText.Text = "Telepített modulok és bejegyzések eltávolítása";
-            UninstallInfoText.Text = $"Mappa: {TxtInstallDir.Text}\nA telepített komponensek, parancsikonok, Windows-indítási és Widget-regisztrációk törlésre kerülnek.";
+            SubtitleText.Text = "Remove installed modules and Windows entries";
+            UninstallInfoText.Text = $"Folder: {TxtInstallDir.Text}\nInstalled components, shortcuts, startup entry, and Widget registration will be removed.";
             UninstallView.Visibility = Visibility.Visible;
             LeftActionBtn.Visibility = Visibility.Collapsed;
-            PrimaryActionBtn.Content = "Eltávolítás";
+            PrimaryActionBtn.Content = "Uninstall";
             PrimaryActionBtn.Background = (Brush)Resources["DangerBrush"];
             PrimaryActionBtn.IsEnabled = true;
             return;
@@ -97,7 +97,7 @@ public partial class InstallerWindow : Window
 
         if (_currentMode == InstallerLaunchMode.Modify && _existingManifest is not null)
         {
-            SubtitleText.Text = "Telepített komponensek módosítása vagy frissítése";
+            SubtitleText.Text = "Modify or update installed components";
             ChkTray.IsChecked = _existingManifest.TrayInstalled;
             ChkDesktop.IsChecked = _existingManifest.DesktopInstalled;
             ChkWidget.IsChecked = _existingManifest.WidgetInstalled;
@@ -106,17 +106,17 @@ public partial class InstallerWindow : Window
             ChkStartup.IsChecked = _existingManifest.StartWithWindows;
             TxtInstallDir.IsEnabled = false;
             BrowseBtn.IsEnabled = false;
-            LeftActionBtn.Content = "Eltávolítás...";
+            LeftActionBtn.Content = "Uninstall...";
             LeftActionBtn.Visibility = Visibility.Visible;
-            PrimaryActionBtn.Content = "Módosítások alkalmazása";
+            PrimaryActionBtn.Content = "Apply Changes";
         }
         else
         {
-            SubtitleText.Text = "Válaszd ki a telepítendő komponenseket (1, 2 vagy mindhárom)";
+            SubtitleText.Text = "Select components to install (1, 2, or all three)";
             TxtInstallDir.IsEnabled = true;
             BrowseBtn.IsEnabled = true;
             LeftActionBtn.Visibility = Visibility.Collapsed;
-            PrimaryActionBtn.Content = "Telepítés";
+            PrimaryActionBtn.Content = "Install";
         }
 
         RefreshFeatureStatusBadges();
@@ -145,19 +145,19 @@ public partial class InstallerWindow : Window
 
         if (isInstalled && isSelected)
         {
-            txt.Text = "Telepítve";
+            txt.Text = "Installed";
             txt.Foreground = (Brush)Resources["SuccessBrush"];
             badge.Visibility = Visibility.Visible;
         }
         else if (!isInstalled && isSelected)
         {
-            txt.Text = "Új";
+            txt.Text = "Add";
             txt.Foreground = (Brush)Resources["AccentBrush"];
             badge.Visibility = Visibility.Visible;
         }
         else if (isInstalled && !isSelected)
         {
-            txt.Text = "Eltávolítás";
+            txt.Text = "Remove";
             txt.Foreground = (Brush)Resources["DangerBrush"];
             badge.Visibility = Visibility.Visible;
         }
@@ -182,7 +182,7 @@ public partial class InstallerWindow : Window
     {
         var dlg = new OpenFolderDialog
         {
-            Title = "Válassz telepítési mappát",
+            Title = "Choose install folder",
             InitialDirectory = Directory.Exists(TxtInstallDir.Text)
                 ? TxtInstallDir.Text
                 : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
@@ -233,7 +233,7 @@ public partial class InstallerWindow : Window
         InstallResult result;
         if (_currentMode == InstallerLaunchMode.Uninstall)
         {
-            ProgressTitleText.Text = "Eltávolítás folyamatban...";
+            ProgressTitleText.Text = "Uninstalling...";
             result = await InstallerEngine.ExecuteUninstallAsync(new UninstallOptions(
                 InstallDirectory: TxtInstallDir.Text,
                 DeleteUserData: ChkDeleteUserData.IsChecked == true,
@@ -242,8 +242,8 @@ public partial class InstallerWindow : Window
         else
         {
             ProgressTitleText.Text = _currentMode == InstallerLaunchMode.Modify
-                ? "Módosítások alkalmazása..."
-                : "Telepítés folyamatban...";
+                ? "Applying changes..."
+                : "Installing...";
 
             result = await InstallerEngine.ExecuteInstallOrModifyAsync(new InstallOptions(
                 InstallDirectory: TxtInstallDir.Text,
@@ -261,7 +261,7 @@ public partial class InstallerWindow : Window
         ProgressView.Visibility = Visibility.Collapsed;
         ResultView.Visibility = Visibility.Visible;
 
-        ResultTitleText.Text = result.Success ? "Minden kész!" : "Hiba történt";
+        ResultTitleText.Text = result.Success ? "All done!" : "Something went wrong";
         ResultTitleText.Foreground = result.Success ? (Brush)Resources["SuccessBrush"] : (Brush)Resources["DangerBrush"];
         ResultMessageText.Text = result.Message;
 
@@ -282,7 +282,7 @@ public partial class InstallerWindow : Window
         CancelBtn.Visibility = Visibility.Collapsed;
         LeftActionBtn.Visibility = Visibility.Collapsed;
         PrimaryActionBtn.Background = (Brush)Resources["AccentSolidBrush"];
-        PrimaryActionBtn.Content = "Befejezés";
+        PrimaryActionBtn.Content = "Finish";
         PrimaryActionBtn.IsEnabled = true;
     }
 

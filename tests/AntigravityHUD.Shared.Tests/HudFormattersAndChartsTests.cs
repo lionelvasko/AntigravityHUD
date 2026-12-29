@@ -28,11 +28,11 @@ public sealed class HudFormattersAndChartsTests
         var now = new DateTimeOffset(2026, 12, 23, 12, 0, 0, TimeSpan.Zero);
 
         Assert.Equal("–", HudFormatters.FormatCountdownShort(null, now));
-        Assert.Equal("teljes", HudFormatters.FormatCountdownShort(new QuotaBucket(), now));
-        Assert.Equal("hamarosan", HudFormatters.FormatCountdownShort(new QuotaBucket { ResetTimeUtc = now.AddSeconds(-5) }, now));
-        Assert.Equal("2n 3ó", HudFormatters.FormatCountdownShort(new QuotaBucket { ResetTimeUtc = now.AddDays(2).AddHours(3) }, now));
-        Assert.Equal("4ó 15p", HudFormatters.FormatCountdownShort(new QuotaBucket { ResetTimeUtc = now.AddHours(4).AddMinutes(15) }, now));
-        Assert.Equal("12p", HudFormatters.FormatCountdownShort(new QuotaBucket { ResetTimeUtc = now.AddMinutes(12) }, now));
+        Assert.Equal("full", HudFormatters.FormatCountdownShort(new QuotaBucket(), now));
+        Assert.Equal("soon", HudFormatters.FormatCountdownShort(new QuotaBucket { ResetTimeUtc = now.AddSeconds(-5) }, now));
+        Assert.Equal("2d 3h", HudFormatters.FormatCountdownShort(new QuotaBucket { ResetTimeUtc = now.AddDays(2).AddHours(3) }, now));
+        Assert.Equal("4h 15m", HudFormatters.FormatCountdownShort(new QuotaBucket { ResetTimeUtc = now.AddHours(4).AddMinutes(15) }, now));
+        Assert.Equal("12m", HudFormatters.FormatCountdownShort(new QuotaBucket { ResetTimeUtc = now.AddMinutes(12) }, now));
     }
 
     [Fact]

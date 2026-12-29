@@ -10,7 +10,7 @@ public static class ChartDataBuilder
         CachedState state,
         UserSettings settings,
         DateTimeOffset? nowUtc = null,
-        string lang = "hu")
+        string lang = "en")
     {
         var l = LocalizationService.NormalizeLanguage(lang);
         var now = nowUtc ?? DateTimeOffset.UtcNow;
@@ -54,7 +54,7 @@ public static class ChartDataBuilder
         CachedState currentState,
         TimeSpan window,
         DateTimeOffset? nowUtc = null,
-        string lang = "hu")
+        string lang = "en")
     {
         var l = LocalizationService.NormalizeLanguage(lang);
         var now = nowUtc ?? DateTimeOffset.UtcNow;
@@ -135,7 +135,7 @@ public static class ChartDataBuilder
         CachedState state,
         UserSettings settings,
         string sortBy = "Blended",
-        string lang = "hu")
+        string lang = "en")
     {
         var l = LocalizationService.NormalizeLanguage(lang);
         var candidates = state.Catalog
@@ -182,7 +182,7 @@ public static class ChartDataBuilder
         }).ToList();
     }
 
-    public static IReadOnlyList<EffortVisualItem> BuildEffortVisualItems(string lang = "hu")
+    public static IReadOnlyList<EffortVisualItem> BuildEffortVisualItems(string lang = "en")
     {
         var guide = LocalizationService.BuildEffortGuide(lang);
         var items = new List<EffortVisualItem>(guide.Count);

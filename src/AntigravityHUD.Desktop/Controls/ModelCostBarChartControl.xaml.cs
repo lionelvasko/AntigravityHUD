@@ -18,7 +18,7 @@ public sealed partial class ModelCostBarChartControl : UserControl
     private CachedState _state = new();
     private UserSettings _settings = new();
     private string _sortBy = "Blended";
-    private string _lang = "hu";
+    private string _lang = "en";
     private int _maxItems = 20;
     private bool _showDetails = true;
 
@@ -38,7 +38,7 @@ public sealed partial class ModelCostBarChartControl : UserControl
         ViewAllLink.Visibility = showViewAllLink ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    public void UpdateData(CachedState state, UserSettings settings, string lang = "hu")
+    public void UpdateData(CachedState state, UserSettings settings, string lang = "en")
     {
         _state = state;
         _settings = settings;

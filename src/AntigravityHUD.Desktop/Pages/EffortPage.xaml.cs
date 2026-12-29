@@ -27,7 +27,7 @@ public sealed partial class EffortPage : Page
 
     public void RefreshUI()
     {
-        var l = _appState?.Lang ?? LocalizationService.LangHu;
+        var l = _appState?.Lang ?? LocalizationService.LangEn;
         PageTitleText.Text = LocalizationService.T(l, "effort.page_title");
         PageSubtitleText.Text = LocalizationService.T(l, "effort.page_subtitle");
         CalloutTitleText.Text = LocalizationService.T(l, "effort.callout_title");

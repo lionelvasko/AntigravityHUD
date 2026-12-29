@@ -44,7 +44,7 @@
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <Button x:Name="RefreshBtn"
-                        ToolTipService.ToolTip="Élő adatok frissítése"
+                        ToolTipService.ToolTip="Refresh live data"
                         Background="Transparent"
                         BorderThickness="0"
                         CornerRadius="7"
@@ -53,12 +53,12 @@
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <ProgressRing x:Name="RefreshRing" Width="13" Height="13" IsActive="False" Visibility="Collapsed" />
                         <FontIcon x:Name="RefreshIcon" Glyph="&#xE72C;" FontSize="13" />
-                        <TextBlock x:Name="RefreshBtnText" Text="Frissítés" FontSize="12" />
+                        <TextBlock x:Name="RefreshBtnText" Text="Refresh" FontSize="12" />
                     </StackPanel>
                 </Button>
 
                 <Button x:Name="ThemeToggleBtn"
-                        ToolTipService.ToolTip="Téma váltás (Sötét / Világos)"
+                        ToolTipService.ToolTip="Toggle theme (Dark / Light)"
                         Background="Transparent"
                         BorderThickness="0"
                         CornerRadius="7"
@@ -79,17 +79,17 @@
                         IsSettingsVisible="True"
                         SelectionChanged="NavView_SelectionChanged">
             <NavigationView.MenuItems>
-                <NavigationViewItem x:Name="NavOverview" Content="Áttekintés" Tag="Overview">
+                <NavigationViewItem x:Name="NavOverview" Content="Overview" Tag="Overview">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE80F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavQuotas" Content="Kvóták" Tag="Quotas">
+                <NavigationViewItem x:Name="NavQuotas" Content="Quotas" Tag="Quotas">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE9D9;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavModels" Content="Modellek" Tag="Models">
+                <NavigationViewItem x:Name="NavModels" Content="Models" Tag="Models">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE950;" />
                     </NavigationViewItem.Icon>
@@ -99,7 +99,7 @@
                         <FontIcon Glyph="&#xE945;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavPricing" Content="Árak" Tag="Pricing">
+                <NavigationViewItem x:Name="NavPricing" Content="Pricing" Tag="Pricing">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8C7;" />
                     </NavigationViewItem.Icon>
@@ -118,10 +118,10 @@
                          IsOpen="False"
                          IsClosable="True"
                          Severity="Informational"
-                         Title="Új verzió elérhető">
+                         Title="New version available">
                     <InfoBar.ActionButton>
                         <Button x:Name="ApplyUpdateBtn"
-                                Content="Frissítés most"
+                                Content="Update now"
                                 CornerRadius="7"
                                 Click="ApplyUpdateBtn_Click" />
                     </InfoBar.ActionButton>

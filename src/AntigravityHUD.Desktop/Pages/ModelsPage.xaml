@@ -7,13 +7,13 @@
         <StackPanel Spacing="18" Padding="28,12,28,28" MaxWidth="1120" HorizontalAlignment="Stretch">
             <StackPanel Spacing="2">
                 <TextBlock x:Name="PageTitleText"
-                           Text="Modellek"
+                           Text="Models"
                            FontFamily="Segoe UI Variable Display, Segoe UI"
                            FontSize="26"
                            FontWeight="SemiBold"
                            Foreground="{ThemeResource HudFgPrimaryBrush}" />
                 <TextBlock x:Name="PageSubtitleText"
-                           Text="Elérhető Gemini, Orchestrator és Claude modellek élő token árakkal és CLI parancsokkal"
+                           Text="Available Gemini, Orchestrator, and Claude models with live token prices and CLI commands"
                            FontSize="12.5"
                            Foreground="{ThemeResource HudFgMutedBrush}" />
             </StackPanel>
@@ -26,15 +26,15 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBox x:Name="SearchBox"
-                         PlaceholderText="Keresés modellre, szerepre vagy szolgáltatóra..."
+                         PlaceholderText="Search by model, role, or provider..."
                          CornerRadius="8"
                          TextChanged="SearchBox_TextChanged" />
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <Button x:Name="FilterAllBtn" Content="Mind" CornerRadius="8" Padding="12,5" Click="FilterBtn_Click" Tag="All" />
+                    <Button x:Name="FilterAllBtn" Content="All" CornerRadius="8" Padding="12,5" Click="FilterBtn_Click" Tag="All" />
                     <Button x:Name="FilterGoogleBtn" Content="Google" CornerRadius="8" Padding="12,5" Click="FilterBtn_Click" Tag="Google" />
                     <Button x:Name="FilterAnthropicBtn" Content="Anthropic" CornerRadius="8" Padding="12,5" Click="FilterBtn_Click" Tag="Anthropic" />
-                    <ToggleButton x:Name="OnlyUnlockedToggle" Content="Csak elérhető" CornerRadius="8" Padding="12,5" Click="OnlyUnlockedToggle_Click" />
+                    <ToggleButton x:Name="OnlyUnlockedToggle" Content="Unlocked only" CornerRadius="8" Padding="12,5" Click="OnlyUnlockedToggle_Click" />
                 </StackPanel>
             </Grid>
 

@@ -1,7 +1,7 @@
 <Window x:Class="AntigravityHUD.Installer.UI.InstallerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Antigravity HUD Telepítő"
+        Title="Antigravity HUD Setup"
         Width="560"
         Height="640"
         WindowStyle="None"
@@ -187,11 +187,11 @@
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource FgPrimaryBrush}" />
                     <Border Margin="10,0,0,0" Padding="7,2" CornerRadius="6" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
-                        <TextBlock x:Name="VersionBadgeText" Text="v1.1.0" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock x:Name="VersionBadgeText" Text="v1.2.0" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
                     </Border>
                 </StackPanel>
                 <TextBlock x:Name="SubtitleText"
-                           Text="Válaszd ki a telepítendő komponenseket"
+                           Text="Select the components you want to install"
                            FontSize="12"
                            Foreground="{DynamicResource FgMutedBrush}"
                            Margin="18,3,0,0" />
@@ -205,7 +205,7 @@
             <!-- INSTALL / MODIFY VIEW -->
             <ScrollViewer x:Name="SelectView" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="KOMPONENSEK" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource FgMutedBrush}" Margin="2,0,0,8" />
+                    <TextBlock Text="COMPONENTS" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource FgMutedBrush}" Margin="2,0,0,8" />
 
                     <!-- Feature Card: Tray -->
                     <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,9">
@@ -216,12 +216,12 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,12,0">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="Tálcás gyorspanel (Tray)" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimaryBrush}" />
+                                    <TextBlock Text="System Tray Flyout (Tray)" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimaryBrush}" />
                                     <Border x:Name="TrayStatusBadge" Margin="8,0,0,0" Padding="6,1.5" CornerRadius="5" Background="{DynamicResource SubtleTrackBrush}" Visibility="Collapsed">
                                         <TextBlock x:Name="TrayStatusText" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="Ultra-könnyű (~26 MB RAM) Fluent 2 flyout, körgyűrű kvóták, Win+Alt+A gyorsbillentyű."
+                                <TextBlock Text="Ultra-light (~26 MB RAM) Fluent 2 flyout, radial quota gauges, Win+Alt+A global hotkey."
                                            FontSize="11.5" Foreground="{DynamicResource FgSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
                             </StackPanel>
                             <CheckBox x:Name="ChkTray" Grid.Column="1" Style="{StaticResource FluentToggleStyle}" IsChecked="True" VerticalAlignment="Center" Click="FeatureToggle_Click" />
@@ -237,12 +237,12 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,12,0">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="WinUI 3 ablakos dashboard" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimaryBrush}" />
+                                    <TextBlock Text="WinUI 3 Desktop Dashboard" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimaryBrush}" />
                                     <Border x:Name="DesktopStatusBadge" Margin="8,0,0,0" Padding="6,1.5" CornerRadius="5" Background="{DynamicResource SubtleTrackBrush}" Visibility="Collapsed">
                                         <TextBlock x:Name="DesktopStatusText" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="Mica Alt áttetszőség, 4 vektoros grafikon (trendek, ár-diagram, effort mátrix), 6 oldal."
+                                <TextBlock Text="Mica Alt backdrop, 4 vector charts (trends, pricing bar chart, effort matrix), 6 pages."
                                            FontSize="11.5" Foreground="{DynamicResource FgSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
                             </StackPanel>
                             <CheckBox x:Name="ChkDesktop" Grid.Column="1" Style="{StaticResource FluentToggleStyle}" IsChecked="True" VerticalAlignment="Center" Click="FeatureToggle_Click" />
@@ -263,7 +263,7 @@
                                         <TextBlock x:Name="WidgetStatusText" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="Natív Adaptive Cards 1.5 widget (kis/közepes/nagy). A regisztrációhoz Developer Mode szükséges."
+                                <TextBlock Text="Native Adaptive Cards 1.5 widget (small/medium/large). Registration requires Developer Mode."
                                            FontSize="11.5" Foreground="{DynamicResource FgSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
                             </StackPanel>
                             <CheckBox x:Name="ChkWidget" Grid.Column="1" Style="{StaticResource FluentToggleStyle}" IsChecked="False" VerticalAlignment="Center" Click="FeatureToggle_Click" />
@@ -271,7 +271,7 @@
                     </Border>
 
                     <!-- Install folder -->
-                    <TextBlock Text="TELEPÍTÉSI MAPPA" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource FgMutedBrush}" Margin="2,0,0,6" />
+                    <TextBlock Text="INSTALL FOLDER" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource FgMutedBrush}" Margin="2,0,0,6" />
                     <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,0,0,12">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -285,16 +285,16 @@
                                      CaretBrush="{DynamicResource AccentBrush}"
                                      FontSize="12"
                                      VerticalAlignment="Center" />
-                            <Button x:Name="BrowseBtn" Grid.Column="1" Content="Tallózás..." Style="{StaticResource SecondaryBtnStyle}" Padding="10,5" FontSize="11.5" Click="BrowseBtn_Click" />
+                            <Button x:Name="BrowseBtn" Grid.Column="1" Content="Browse..." Style="{StaticResource SecondaryBtnStyle}" Padding="10,5" FontSize="11.5" Click="BrowseBtn_Click" />
                         </Grid>
                     </Border>
 
                     <!-- Options -->
                     <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14,10">
                         <StackPanel>
-                            <CheckBox x:Name="ChkStartMenu" Style="{StaticResource FluentToggleStyle}" Content="Start Menü parancsikonok" IsChecked="True" Margin="0,2" />
-                            <CheckBox x:Name="ChkDesktopShortcut" Style="{StaticResource FluentToggleStyle}" Content="Asztali parancsikon" IsChecked="False" Margin="0,5,0,2" />
-                            <CheckBox x:Name="ChkStartup" Style="{StaticResource FluentToggleStyle}" Content="Indítás a Windows-zal" IsChecked="True" Margin="0,5,0,2" />
+                            <CheckBox x:Name="ChkStartMenu" Style="{StaticResource FluentToggleStyle}" Content="Start Menu shortcuts" IsChecked="True" Margin="0,2" />
+                            <CheckBox x:Name="ChkDesktopShortcut" Style="{StaticResource FluentToggleStyle}" Content="Desktop shortcut" IsChecked="False" Margin="0,5,0,2" />
+                            <CheckBox x:Name="ChkStartup" Style="{StaticResource FluentToggleStyle}" Content="Start with Windows" IsChecked="True" Margin="0,5,0,2" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -304,21 +304,21 @@
             <StackPanel x:Name="UninstallView" Visibility="Collapsed" VerticalAlignment="Center">
                 <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="14" Padding="20" Margin="0,0,0,14">
                     <StackPanel>
-                        <TextBlock Text="Antigravity HUD eltávolítása" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimaryBrush}" />
+                        <TextBlock Text="Uninstall Antigravity HUD" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimaryBrush}" />
                         <TextBlock x:Name="UninstallInfoText"
-                                   Text="A telepített komponensek, parancsikonok, Windows-indítási és Widget-regisztrációk törlésre kerülnek."
+                                   Text="Installed components, shortcuts, startup entry, and Widget registration will be removed."
                                    FontSize="12.5" Foreground="{DynamicResource FgSecondaryBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
                     </StackPanel>
                 </Border>
                 <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14,12">
-                    <CheckBox x:Name="ChkDeleteUserData" Style="{StaticResource FluentToggleStyle}" Content="Beállítások és kvóta-előzmények törlése (%LOCALAPPDATA%\AntigravityHUD)" IsChecked="False" />
+                    <CheckBox x:Name="ChkDeleteUserData" Style="{StaticResource FluentToggleStyle}" Content="Delete settings and quota history (%LOCALAPPDATA%\AntigravityHUD)" IsChecked="False" />
                 </Border>
             </StackPanel>
 
             <!-- PROGRESS VIEW -->
             <StackPanel x:Name="ProgressView" Visibility="Collapsed" VerticalAlignment="Center">
-                <TextBlock x:Name="ProgressTitleText" Text="Telepítés folyamatban..." FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimaryBrush}" HorizontalAlignment="Center" />
-                <TextBlock x:Name="ProgressStatusText" Text="Előkészítés..." FontSize="12.5" Foreground="{DynamicResource FgSecondaryBrush}" HorizontalAlignment="Center" Margin="0,6,0,18" />
+                <TextBlock x:Name="ProgressTitleText" Text="Installing..." FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource FgPrimaryBrush}" HorizontalAlignment="Center" />
+                <TextBlock x:Name="ProgressStatusText" Text="Preparing..." FontSize="12.5" Foreground="{DynamicResource FgSecondaryBrush}" HorizontalAlignment="Center" Margin="0,6,0,18" />
                 <Grid Height="8" Margin="12,0">
                     <Border Background="{DynamicResource SubtleTrackBrush}" CornerRadius="4" />
                     <ProgressBar x:Name="ActionProgressBar" Minimum="0" Maximum="100" Value="10" Height="8" Foreground="{DynamicResource AccentBrush}" Background="Transparent" BorderThickness="0" />
@@ -330,12 +330,12 @@
             <StackPanel x:Name="ResultView" Visibility="Collapsed" VerticalAlignment="Center">
                 <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22">
                     <StackPanel>
-                        <TextBlock x:Name="ResultTitleText" Text="Sikeres!" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
+                        <TextBlock x:Name="ResultTitleText" Text="Success!" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
                         <TextBlock x:Name="ResultMessageText" FontSize="13" Foreground="{DynamicResource FgSecondaryBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
                         <Border x:Name="WarningsBox" Background="#22FBBF24" CornerRadius="8" Padding="10,8" Margin="0,12,0,0" Visibility="Collapsed">
                             <TextBlock x:Name="WarningsText" FontSize="11.5" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
                         </Border>
-                        <CheckBox x:Name="ChkLaunchAfter" Style="{StaticResource FluentToggleStyle}" Content="Antigravity HUD indítása kilépéskor" IsChecked="True" Margin="0,14,0,0" Visibility="Collapsed" />
+                        <CheckBox x:Name="ChkLaunchAfter" Style="{StaticResource FluentToggleStyle}" Content="Launch Antigravity HUD on exit" IsChecked="True" Margin="0,14,0,0" Visibility="Collapsed" />
                     </StackPanel>
                 </Border>
             </StackPanel>
@@ -350,11 +350,11 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Button x:Name="LeftActionBtn" Content="Eltávolítás" Style="{StaticResource SecondaryBtnStyle}" Visibility="Collapsed" Click="LeftActionBtn_Click" />
+                <Button x:Name="LeftActionBtn" Content="Uninstall" Style="{StaticResource SecondaryBtnStyle}" Visibility="Collapsed" Click="LeftActionBtn_Click" />
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
-                    <Button x:Name="CancelBtn" Content="Mégse" Style="{StaticResource SecondaryBtnStyle}" Margin="0,0,8,0" Click="CloseBtn_Click" />
-                    <Button x:Name="PrimaryActionBtn" Content="Telepítés" Style="{StaticResource PrimaryBtnStyle}" Click="PrimaryActionBtn_Click" />
+                    <Button x:Name="CancelBtn" Content="Cancel" Style="{StaticResource SecondaryBtnStyle}" Margin="0,0,8,0" Click="CloseBtn_Click" />
+                    <Button x:Name="PrimaryActionBtn" Content="Install" Style="{StaticResource PrimaryBtnStyle}" Click="PrimaryActionBtn_Click" />
                 </StackPanel>
             </Grid>
         </Border>

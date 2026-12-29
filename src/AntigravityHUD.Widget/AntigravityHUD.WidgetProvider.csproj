@@ -13,7 +13,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>AntigravityHUD.WidgetProvider</AssemblyName>
     <RootNamespace>AntigravityHUD.WidgetProvider</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Antigravity HUD Widget</Product>
   </PropertyGroup>
 

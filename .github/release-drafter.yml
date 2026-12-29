@@ -1,22 +1,22 @@
 name-template: 'Antigravity HUD v$RESOLVED_VERSION'
 tag-template: 'v$RESOLVED_VERSION'
 categories:
-  - title: '🚀 Új funkciók'
+  - title: '🚀 New Features'
     labels:
       - 'feat'
       - 'feature'
       - 'enhancement'
-  - title: '🐛 Hibajavítások'
+  - title: '🐛 Bug Fixes'
     labels:
       - 'fix'
       - 'bug'
       - 'bugfix'
-  - title: '🧰 Karbantartás és CI/CD'
+  - title: '🧰 Maintenance & CI/CD'
     labels:
       - 'chore'
       - 'ci'
       - 'dependencies'
-  - title: '📚 Dokumentáció'
+  - title: '📚 Documentation'
     labels:
       - 'docs'
       - 'documentation'
@@ -39,12 +39,12 @@ version-resolver:
       - 'bug'
   default: patch
 template: |
-  ## Változások ebben a verzióban
+  ## What's Changed
 
   $CHANGES
 
-  ### Letöltés
-  - **Telepítő:** `AntigravityHUD-Setup.exe` (választható Tray / WinUI 3 Desktop / Widget komponensek)
-  - **Ellenőrző összeg:** `AntigravityHUD-Setup.exe.sha256`
-  - **Hordozható archívumok:** `AntigravityHUD-Tray-win-x64.zip`, `AntigravityHUD-Desktop-win-x64.zip`, `AntigravityHUD-Widget-win-x64.zip`
-  - **NuGet csomag:** `AntigravityHUD.Shared` (GitHub Packages)
+  ### Downloads (attached by the Release workflow)
+  - **Installer:** `AntigravityHUD-Setup.exe` (selectable Tray / WinUI 3 Desktop / Widget components)
+  - **Checksum:** `AntigravityHUD-Setup.exe.sha256`
+  - **Portable ZIPs:** `AntigravityHUD-Tray-win-x64.zip`, `AntigravityHUD-Desktop-win-x64.zip`, `AntigravityHUD-Widget-win-x64.zip`
+  - **NuGet package:** `AntigravityHUD.Shared` (GitHub Packages)

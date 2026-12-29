@@ -29,10 +29,11 @@ public sealed class LocalizationAndTrayMetricTests
     [Fact]
     public void NormalizeHelpers_FallbackSafely()
     {
-        Assert.Equal("hu", LocalizationService.NormalizeLanguage(null));
+        Assert.Equal("en", LocalizationService.NormalizeLanguage(null));
         Assert.Equal("en", LocalizationService.NormalizeLanguage("en-US"));
+        Assert.Equal("hu", LocalizationService.NormalizeLanguage("hu-HU"));
         Assert.Equal("de", LocalizationService.NormalizeLanguage("DE_at"));
-        Assert.Equal("hu", LocalizationService.NormalizeLanguage("fr"));
+        Assert.Equal("en", LocalizationService.NormalizeLanguage("fr"));
 
         Assert.Equal("Auto", LocalizationService.NormalizeTraySource(null));
         Assert.Equal("Gemini", LocalizationService.NormalizeTraySource("gemini"));
@@ -115,7 +116,7 @@ public sealed class LocalizationAndTrayMetricTests
         // Legacy JSON missing new fields
         var legacy = JsonSerializer.Deserialize<UserSettings>("{\"themePreference\":\"Dark\"}", opts);
         Assert.NotNull(legacy);
-        Assert.Equal("hu", legacy!.Language);
+        Assert.Equal("en", legacy!.Language);
         Assert.Equal("Auto", legacy.TrayMetricSource);
         Assert.Equal("Min", legacy.TrayMetricWindow);
 
@@ -148,6 +149,16 @@ public sealed class LocalizationAndTrayMetricTests
         Assert.NotEqual(
             LocalizationService.BuildLocalizedPlans(plans, "en")[2].QuotaCycleHu,
             LocalizationService.BuildLocalizedPlans(plans, "de")[2].QuotaCycleHu);
+    }
+
+    [Fact]
+    public void LocalizeCliError_TranslatesEnglishAndLegacyHungarianErrors()
+    {
+        Assert.Equal("Timed out.", LocalizationService.LocalizeCliError("Időtúllépés.", "en"));
+        Assert.Equal("Időtúllépés.", LocalizationService.LocalizeCliError("Timed out.", "hu"));
+        Assert.Equal("Zeitüberschreitung.", LocalizationService.LocalizeCliError("Timed out.", "de"));
+        Assert.Equal("Failed to fetch account quotas.", LocalizationService.LocalizeCliError("Nem sikerült lekérdezni az egyéni kvótákat.", "en"));
+        Assert.Equal("Custom stderr line", LocalizationService.LocalizeCliError("Custom stderr line", "en"));
     }
 
     [Fact]

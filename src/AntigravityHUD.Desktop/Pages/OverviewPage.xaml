@@ -14,13 +14,13 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Spacing="2">
                     <TextBlock x:Name="PageTitleText"
-                               Text="Áttekintés"
+                               Text="Overview"
                                FontFamily="Segoe UI Variable Display, Segoe UI"
                                FontSize="26"
                                FontWeight="SemiBold"
                                Foreground="{ThemeResource HudFgPrimaryBrush}" />
                     <TextBlock x:Name="UpdatedMetaText"
-                               Text="Adatok betöltése..."
+                               Text="Loading data..."
                                FontSize="12.5"
                                Foreground="{ThemeResource HudFgMutedBrush}" />
                 </StackPanel>
@@ -44,7 +44,7 @@
                      IsOpen="False"
                      Severity="Warning"
                      IsClosable="False"
-                     Title="CLI figyelmeztetés" />
+                     Title="CLI warning" />
 
             <!-- Top Row: Hero Radial Gauges -->
             <Grid x:Name="GaugesGrid" ColumnSpacing="14" />
@@ -62,7 +62,7 @@
                     <!-- AI Credits Card -->
                     <Border Style="{StaticResource HudCardBorderStyle}">
                         <StackPanel Spacing="8">
-                            <TextBlock x:Name="CreditsEyebrow" Text="GOOGLE ONE AI KREDITEK" Style="{StaticResource HudSectionEyebrowStyle}" />
+                            <TextBlock x:Name="CreditsEyebrow" Text="GOOGLE ONE AI CREDITS" Style="{StaticResource HudSectionEyebrowStyle}" />
                             <TextBlock x:Name="CreditsValueText"
                                        Text="–"
                                        FontFamily="Segoe UI Variable Display, Segoe UI"
@@ -70,12 +70,12 @@
                                        FontWeight="SemiBold"
                                        Foreground="{ThemeResource HudFgPrimaryBrush}" />
                             <TextBlock x:Name="CreditsDescText"
-                                       Text="Automatikus túllépési egyenleg személyes fiókon"
+                                       Text="Automatic overage balance on personal account"
                                        FontSize="11.5"
                                        Foreground="{ThemeResource HudFgMutedBrush}"
                                        TextWrapping="Wrap" />
                             <Button x:Name="CreditsBtn"
-                                    Content="Kreditek kezelése ↗"
+                                    Content="Manage credits ↗"
                                     CornerRadius="8"
                                     Margin="0,4,0,0"
                                     Click="CreditsBtn_Click" />
@@ -88,7 +88,7 @@
                             Padding="18">
                         <StackPanel Spacing="6">
                             <TextBlock x:Name="RecommendedEyebrow"
-                                       Text="AJÁNLOTT NAPI MÓD"
+                                       Text="RECOMMENDED DAILY MODE"
                                        FontSize="10.5"
                                        FontWeight="SemiBold"
                                        CharacterSpacing="60"
@@ -99,12 +99,12 @@
                                        FontWeight="SemiBold"
                                        Foreground="{ThemeResource HudFgPrimaryBrush}" />
                             <TextBlock x:Name="OrchestratorMetaText"
-                                       Text="Neon High tervezés + Helium végrehajtás."
+                                       Text="Neon High planning + Helium execution."
                                        FontSize="11.5"
                                        Foreground="{ThemeResource HudFgSecondaryBrush}"
                                        TextWrapping="Wrap" />
                             <Button x:Name="CopyOrchestratorBtn"
-                                    Content="CLI parancs másolása"
+                                    Content="Copy CLI command"
                                     CornerRadius="8"
                                     Margin="0,4,0,0"
                                     Click="CopyOrchestratorBtn_Click" />

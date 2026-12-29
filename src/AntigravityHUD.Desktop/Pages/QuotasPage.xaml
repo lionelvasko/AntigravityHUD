@@ -8,13 +8,13 @@
         <StackPanel Spacing="18" Padding="28,12,28,28" MaxWidth="1120" HorizontalAlignment="Stretch">
             <StackPanel Spacing="2">
                 <TextBlock x:Name="PageTitleText"
-                           Text="Kvóták &amp; Előzmények"
+                           Text="Quotas &amp; History"
                            FontFamily="Segoe UI Variable Display, Segoe UI"
                            FontSize="26"
                            FontWeight="SemiBold"
                            Foreground="{ThemeResource HudFgPrimaryBrush}" />
                 <TextBlock x:Name="PageSubtitleText"
-                           Text="Részletes időablakok, pontos reset időpontok és 24 órás / 7 napos fogyási görbe"
+                           Text="Detailed windows, exact reset times, and 24-hour / 7-day burn chart"
                            FontSize="12.5"
                            Foreground="{ThemeResource HudFgMutedBrush}" />
             </StackPanel>
@@ -40,7 +40,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Spacing="3">
                             <TextBlock x:Name="CreditsTitleText"
-                                       Text="Google One AI Kreditek"
+                                       Text="Google One AI Credits"
                                        FontSize="14"
                                        FontWeight="SemiBold"
                                        Foreground="{ThemeResource HudFgPrimaryBrush}" />
@@ -49,19 +49,19 @@
                                        FontSize="12.5"
                                        Foreground="{ThemeResource HudFgSecondaryBrush}" />
                         </StackPanel>
-                        <Button x:Name="CreditsManageBtn" Grid.Column="1" Content="Kezelés ↗" CornerRadius="8" VerticalAlignment="Center" Click="CreditsBtn_Click" />
+                        <Button x:Name="CreditsManageBtn" Grid.Column="1" Content="Manage ↗" CornerRadius="8" VerticalAlignment="Center" Click="CreditsBtn_Click" />
                     </Grid>
                 </Border>
 
                 <Border Grid.Column="1" Style="{StaticResource HudCardBorderStyle}">
                     <StackPanel Spacing="4">
                         <TextBlock x:Name="StrategyTitleText"
-                                   Text="Kvótakímélő stratégia"
+                                   Text="Quota-saving strategy"
                                    FontSize="14"
                                    FontWeight="SemiBold"
                                    Foreground="{ThemeResource HudFgPrimaryBrush}" />
                         <TextBlock x:Name="StrategyBodyText"
-                                   Text="Tervezz Neon/Carbon High-on, majd hajtsd végre a szerkesztéseket Helium-mal vagy Orchestrator módban. A Claude keret teljesen különálló."
+                                   Text="Plan on Neon/Carbon High, then execute edits with Helium or Orchestrator mode. The Claude pool is completely separate."
                                    FontSize="12"
                                    Foreground="{ThemeResource HudFgSecondaryBrush}"
                                    TextWrapping="Wrap" />

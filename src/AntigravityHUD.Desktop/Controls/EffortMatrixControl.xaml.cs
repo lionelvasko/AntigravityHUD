@@ -17,7 +17,7 @@ public sealed partial class EffortMatrixControl : UserControl
         InitializeComponent();
     }
 
-    public void SetItems(IReadOnlyList<EffortVisualItem> items, string lang = "hu")
+    public void SetItems(IReadOnlyList<EffortVisualItem> items, string lang = "en")
     {
         var l = LocalizationService.NormalizeLanguage(lang);
         TitleText.Text = LocalizationService.T(l, "effort.matrix_title");

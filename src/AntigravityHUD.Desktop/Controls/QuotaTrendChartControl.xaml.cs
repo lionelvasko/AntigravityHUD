@@ -18,7 +18,7 @@ public sealed partial class QuotaTrendChartControl : UserControl
     private QuotaHistoryStore _history = new();
     private CachedState _state = new();
     private TimeSpan _window = TimeSpan.FromHours(24);
-    private string _lang = "hu";
+    private string _lang = "en";
     private IReadOnlyList<TrendSeries> _currentSeries = [];
     private Line? _hoverLine;
     private DateTimeOffset _minTime;
@@ -36,7 +36,7 @@ public sealed partial class QuotaTrendChartControl : UserControl
 
     public void SetChartHeight(double minHeight) => ChartCanvas.MinHeight = minHeight;
 
-    public void UpdateData(QuotaHistoryStore history, CachedState state, string lang = "hu")
+    public void UpdateData(QuotaHistoryStore history, CachedState state, string lang = "en")
     {
         _history = history;
         _state = state;

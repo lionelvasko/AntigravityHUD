@@ -1,19 +1,20 @@
-# Biztonsági szabályzat (Security Policy)
+# Security Policy
 
-## Támogatott verziók
+## Supported Versions
 
-| Verzió | Biztonsági frissítések |
+| Version | Security Updates |
 | --- | --- |
-| `1.1.x` | Támogatott |
-| `< 1.1.0` | Nem támogatott |
+| `1.2.x` | Supported |
+| `1.1.x` | Security fixes only |
+| `< 1.1.0` | Unsupported |
 
-## Adatvédelem és architektúra
+## Privacy & Architecture
 
-- **Helyi működés (local-first):** minden beállítás, cache és előzmény kizárólag a felhasználó `%LOCALAPPDATA%\AntigravityHUD\` mappájában tárolódik.
-- **Zéró telemetria:** az alkalmazás nem küld használati statisztikát, hibajelentést vagy hitelesítési adatot harmadik félhez.
-- **Biztonságos frissítés:** az `AppUpdateService` letöltés után ellenőrzi az `AntigravityHUD-Setup.exe.sha256` ellenőrző összeget (ha elérhető), és eltérés esetén azonnal törli a fájlt.
-- **Zip-slip védelem:** a telepítő minden archívum-kicsomagolási útvonalat validál a célkönyvtárra nézve.
+- **Local-first:** all settings, caches, and quota history stay inside the user's `%LOCALAPPDATA%\AntigravityHUD\` directory.
+- **Zero telemetry:** the app never sends usage statistics, crash reports, or credentials to third parties.
+- **Verified updates:** `AppUpdateService` verifies the `AntigravityHUD-Setup.exe.sha256` checksum after download (when published) and immediately deletes tampered files.
+- **Zip-slip protection:** the installer validates every archive extraction path against the target installation directory.
 
-## Sérülékenység bejelentése
+## Reporting a Vulnerability
 
-Ha biztonsági hibát találsz, kérjük **ne nyiss nyilvános Issue-t**. Jelentsd privát módon a GitHub **Security Advisories** felületén keresztül, és rövid időn belül visszajelzünk.
+Please **do not open a public issue** for security vulnerabilities. Report them privately via GitHub **Security Advisories**, and we will respond promptly.

@@ -9,7 +9,7 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <AssemblyName>AntigravityHUD</AssemblyName>
     <RootNamespace>AntigravityHUD.Tray</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Antigravity HUD</Product>
     <Description>Ultra-low-memory native Windows 11 tray flyout for Google Antigravity quotas, models, effort guide, and pricing.</Description>
     <PublishSingleFile>true</PublishSingleFile>

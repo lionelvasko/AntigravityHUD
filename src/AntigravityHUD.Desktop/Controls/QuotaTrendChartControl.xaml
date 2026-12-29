@@ -19,13 +19,13 @@
 
                 <StackPanel Spacing="2">
                     <TextBlock x:Name="TitleText"
-                               Text="Kvóta alakulás"
+                               Text="Quota Trend"
                                FontFamily="Segoe UI Variable Display, Segoe UI"
                                FontSize="15"
                                FontWeight="SemiBold"
                                Foreground="{ThemeResource HudFgPrimaryBrush}" />
                     <TextBlock x:Name="SubtitleText"
-                               Text="Időbeli fogyási görbe (%)"
+                               Text="Remaining quota over time (%)"
                                FontSize="11.5"
                                Foreground="{ThemeResource HudFgMutedBrush}" />
                 </StackPanel>
@@ -37,14 +37,14 @@
                         VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="2">
                         <Button x:Name="Btn24h"
-                                Content="24 óra"
+                                Content="24 hours"
                                 FontSize="11.5"
                                 Padding="10,4"
                                 CornerRadius="6"
                                 BorderThickness="0"
                                 Click="Btn24h_Click" />
                         <Button x:Name="Btn7d"
-                                Content="7 nap"
+                                Content="7 days"
                                 FontSize="11.5"
                                 Padding="10,4"
                                 CornerRadius="6"
@@ -77,7 +77,7 @@
                         PointerMoved="ChartCanvas_PointerMoved"
                         PointerExited="ChartCanvas_PointerExited" />
                 <TextBlock x:Name="EmptyText"
-                           Text="A grafikon a következő frissítésektől kezdve rajzolja az élő idősort."
+                           Text="The chart will plot live history after the next refresh."
                            FontSize="12"
                            Foreground="{ThemeResource HudFgMutedBrush}"
                            HorizontalAlignment="Center"

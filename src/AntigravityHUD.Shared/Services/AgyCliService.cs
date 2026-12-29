@@ -53,7 +53,7 @@ public sealed class AgyCliService
         var agyPath = FindAgyExecutable();
         if (string.IsNullOrEmpty(agyPath))
         {
-            snapshot.ErrorMessage = "Az `agy` CLI nem található. Telepítsd PowerShell-ben: irm https://antigravity.google/cli/install.ps1 | iex";
+            snapshot.ErrorMessage = "`agy` CLI not found. Install in PowerShell: irm https://antigravity.google/cli/install.ps1 | iex";
             return snapshot;
         }
 
@@ -89,7 +89,7 @@ public sealed class AgyCliService
                 var err = !string.IsNullOrWhiteSpace(usageResult.Stderr)
                     ? usageResult.Stderr.Trim()
                     : usageResult.Stdout.Trim();
-                if (string.IsNullOrWhiteSpace(err)) err = "Nem sikerült lekérdezni az egyéni kvótákat.";
+                if (string.IsNullOrWhiteSpace(err)) err = "Failed to fetch account quotas.";
                 snapshot.ErrorMessage = ShortenError(err);
             }
         }
@@ -273,7 +273,7 @@ public sealed class AgyCliService
 
             using var process = new Process { StartInfo = psi };
             if (!process.Start())
-                return new ProcessResult(-1, "", "Folyamat indítása sikertelen.");
+                return new ProcessResult(-1, "", "Failed to start process.");
 
             var stdoutTask = process.StandardOutput.ReadToEndAsync(ct);
             var stderrTask = process.StandardError.ReadToEndAsync(ct);
@@ -288,7 +288,7 @@ public sealed class AgyCliService
             catch (OperationCanceledException)
             {
                 try { process.Kill(entireProcessTree: true); } catch { }
-                return new ProcessResult(-1, "", "Időtúllépés.");
+                return new ProcessResult(-1, "", "Timed out.");
             }
 
             var stdout = await stdoutTask;

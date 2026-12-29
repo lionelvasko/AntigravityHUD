@@ -1,27 +1,34 @@
-# Változásnapló (Changelog)
+# Changelog
 
-A projekt a [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) formátumot és a [Szemantikus Verziózást](https://semver.org/) követi.
+All notable changes to this project will be documented in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-29
 
-### Újdonságok
-- **Többnyelvű felület (`Magyar` / `English` / `Deutsch`)**: közös `LocalizationService` 100%-os kulcsparitással az összes modulban (`Shared`, `Tray`, `Desktop` WinUI 3, `Widget`), perzisztálva a `settings.json`-ban, élő keresztfolyamat-szinkronnal és tálca jobb-klikk almenüvel.
-- **Választható tálcaikon metrika**: `Auto (min)` / `Gemini` / `Claude` forrás és `Minimum` / `5 órás` / `Heti` időablak választás a Beállításokban és a tálca almenüben; színkódolt középső pont a 32×32 kvótagyűrű ikonon (kék = Gemini, narancs = Claude, semleges = Auto).
-- **Megújult Fluent Windows 11 Widget**: dupla `"Antigravity HUD"` fejléc eltávolítása, szellős `PaddedEmphasisCard` keret (6×8 px padding + 8 px kártyaközök), külső függőség nélküli anti-aliased inline PNG progress bar-ok és státuszpontok, tördelésmentes ártáblázat és élő `settings.json` / `cache.json` `FileSystemWatcher` szinkron.
+### Added
+- **Multilingual UI (`English` default / `Magyar` / `Deutsch`) (`PR #11`, `PR #12`)**: shared `LocalizationService` with 100% key parity across `Shared`, `Tray`, `Desktop` (WinUI 3), and `Widget`, persisted in `settings.json`, synced live across processes, and switchable from Settings or the tray context menu.
+- **Selectable tray icon metric (`PR #11`)**: choose `Auto (min)` / `Gemini` / `Claude` and `Minimum` / `5-hour` / `Weekly` from Settings or the tray context menu, with a color-coded center dot on the 32×32 ring icon (blue = Gemini, orange = Claude, neutral = Auto).
+- **Redesigned Fluent Windows 11 Widget (`PR #11`)**: removed the duplicate `"Antigravity HUD"` header, added `PaddedEmphasisCard` spacing (`6px` vertical + `8px` side padding with `8px` gutters), zero-dependency anti-aliased inline PNG progress bars and status dots, non-wrapping pricing table, and live `settings.json` / `cache.json` `FileSystemWatcher` sync.
+
+### Changed
+- **English default everywhere (`PR #12`)**: switched default `UserSettings.Language` and all fallback UI strings, CLI errors, Installer UI (`InstallerWindow`, `InstallerEngine`, Start Menu shortcuts), Widget manifest descriptions, repository docs, GitHub templates, Release Drafter config, and README SVG badges to English while keeping full Hungarian and German support.
 
 ## [1.1.0] - 2026-12-23
 
-### Újdonságok
-- **Közös `.NET 11` architektúra (`PR #1`)**: `AntigravityHUD.sln` struktúra (`Shared`, `Tray`, `Desktop`, `Widget`, `Shared.Tests`) zéró üzleti-logika duplikációval, 7 napos `history.json` előzménynaplózással és `FileSystemWatcher` keresztfolyamat-szinkronnal.
-- **Új WinUI 3 Mica Alt Desktop dashboard (`PR #1`)**: natív unpackaged WinUI 3 alkalmazás (`Windows App SDK 1.8`), `MicaBackdrop (BaseAlt)` áttetszőség, egyedi címsor, dinamikus Sötét/Világos téma (`ThemeBrushHelper`), 6 dedikált oldal és 4 vektoros grafikon (`RadialGaugeControl`, `QuotaTrendChartControl`, `ModelCostBarChartControl`, `EffortMatrixControl`).
-- **Modernizált Fluent 2 Tray flyout (`PR #1`)**: nyugodt kétszintű DWM Acrylic dizájn, adaptív fejléc (körgyűrű gauge-ok a *Kvóták* fülön, egysoros státuszsáv a többi fülön), 5-pontos effort indikátor, egykattintásos átváltás a WinUI 3 ablakra.
-- **Komponens-választós Fluent 2 telepítő & Uninstall (`PR #2`)**: `AntigravityHUD-Setup.exe` beágyazott payloaddal, szabadon kombinálható modulokkal (`Tray`, `Desktop`, `Widget`), újrafuttatható módosítás móddal (`install-manifest.json`), külön `Uninstall.exe`-vel és `HKCU\...\Uninstall\AntigravityHUD` regisztrációval.
-- **Indításkori automatikus frissítés (`PR #2`)**: `AppUpdateService` GitHub Releases + `file://` feed támogatással, SHA-256 ellenőrzéssel, diszkrét frissítési sávval és opcionális csendes automatikus telepítéssel.
-- **CI/CD pipeline, Release & GitHub Packages (`PR #3`)**: PR-eket ellenőrző `ci.yml` (`build-and-test`), automatikus `release.yml`, `packages.yml` (`AntigravityHUD.Shared` NuGet), `release-drafter.yml`, `dependabot.yml`, `CODEOWNERS` és `main` branch-védelem.
-- **Teljes repó arculatfrissítés (`PR #4`)**: dark/light `<picture>` hero képek, generált bemutató illusztrációk, custom SVG badge-ek, Mermaid architektúra- és szekvenciadiagramok, `LICENSE`, `ROADMAP.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` és Issue/PR sablonok.
+### Added
+- **Shared `.NET 11` architecture (`PR #1`)**: `AntigravityHUD.sln` layout (`Shared`, `Tray`, `Desktop`, `Widget`, `Shared.Tests`) with zero duplicated business logic, 7-day `history.json` logging, and cross-process `FileSystemWatcher` sync.
+- **WinUI 3 Mica Alt Desktop dashboard (`PR #1`)**: unpackaged WinUI 3 app (`Windows App SDK 1.8`) with `MicaBackdrop (BaseAlt)`, custom title bar, dynamic Dark/Light theming (`ThemeBrushHelper`), 6 pages, and 4 vector charts (`RadialGaugeControl`, `QuotaTrendChartControl`, `ModelCostBarChartControl`, `EffortMatrixControl`).
+- **Modernized Fluent 2 Tray flyout (`PR #1`)**: calm two-layer DWM Acrylic styling, adaptive header (radial gauges on *Quotas*, single-line pill elsewhere), 5-dot effort indicator, and one-click jump to the WinUI 3 window.
+- **Component-selectable Fluent 2 Installer & Uninstall (`PR #2`)**: `AntigravityHUD-Setup.exe` with embedded payload, selectable modules (`Tray`, `Desktop`, `Widget`), re-run modify mode (`install-manifest.json`), dedicated `Uninstall.exe`, and `HKCU\...\Uninstall\AntigravityHUD` registration.
+- **Startup auto-updater (`PR #2`)**: `AppUpdateService` with GitHub Releases + `file://` feed support, SHA-256 verification, discreet update bar, and optional silent auto-install.
+- **CI/CD pipelines, Releases & GitHub Packages (`PR #3`)**: `ci.yml` (`build-and-test`), `release.yml`, `packages.yml` (`AntigravityHUD.Shared` NuGet), `release-drafter.yml`, `dependabot.yml`, `CODEOWNERS`, and `main` branch protection.
+- **Repository visual polish (`PR #9`)**: dark/light `<picture>` hero banners, showcase images, custom SVG badges, Mermaid diagrams, `LICENSE`, `ROADMAP.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, and Issue/PR templates.
+
+### Fixed
+- **Reliable shortcuts & Windows 11 tray icon visibility (`PR #10`)**: `WScript.Shell` shortcut creation and `TryEnsureTrayIconPromoted()` auto-promotion with `NIM_ADD` retry.
 
 ## [1.0.0] - 2026-12-22
 
-### Első kiadás
-- Pehelysúlyú WPF system-tray flyout élő `agy` CLI kvótákkal, `antigravity.google` dokumentáció-szinkronnal és OpenRouter token árazással.
-- Natív Windows 11 Widgets tábla (`Win + W`, Adaptive Cards 1.5, kis/közepes/nagy méret).
+### Added
+- Lightweight WPF system-tray flyout with live `agy` CLI quotas, `antigravity.google` docs sync, and OpenRouter token pricing.
+- Native Windows 11 Widgets Board provider (`Win + W`, Adaptive Cards 1.5, small/medium/large layouts).

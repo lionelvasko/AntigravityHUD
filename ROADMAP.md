@@ -1,21 +1,26 @@
-# Ütemterv (Roadmap)
+# Roadmap
 
-## Kész (`v1.1.0`)
-- [x] Duplikációmentes `.NET 11` solution (`Shared`, `Tray`, `Desktop`, `Widget`, `Tests`)
-- [x] Modern Fluent 2 Tray flyout adaptív körgyűrű gauge-okkal (~26 MB private RAM)
-- [x] WinUI 3 + Mica Alt asztali dashboard 4 natív vektoros grafikonnal
-- [x] Windows 11 Widgets tábla (`Win + W`, Adaptive Cards 1.5)
-- [x] Komponens-választós Fluent 2 telepítő (`AntigravityHUD-Setup.exe`), módosítás mód & `Uninstall.exe`
-- [x] Indításkori automatikus frissítés-ellenőrzés SHA-256 ellenőrzéssel
-- [x] GitHub Actions CI/CD, automatikus Release, GitHub Packages (NuGet) & `main` branch-védelem
+## Completed (`v1.1.0`)
+- [x] Duplication-free `.NET 11` solution (`Shared`, `Tray`, `Desktop`, `Widget`, `Tests`)
+- [x] Modern Fluent 2 Tray flyout with radial gauges (~26 MB private RAM)
+- [x] WinUI 3 + Mica Alt desktop dashboard with 4 native vector charts
+- [x] Windows 11 Widgets Board provider (`Win + W`, Adaptive Cards 1.5)
+- [x] Modular Fluent 2 Installer (`AntigravityHUD-Setup.exe`), modify mode & `Uninstall.exe`
+- [x] Startup update checker with SHA-256 verification
+- [x] GitHub Actions CI/CD, automated Releases, GitHub Packages (NuGet) & `main` branch protection
 
-## Következő (`v1.2.0`)
-- [ ] **WinGet csomag** (`winget install LionelVasko.AntigravityHUD`) automatizált manifest PR-rel
-- [ ] **Nyelvválasztó (HU / EN)** a Beállításokban, teljes UI lokalizációval
-- [ ] **Kvóta-előzmény export** (CSV / JSON) és napi fogyási statisztika a WinUI 3 dashboardon
-- [ ] **Értesítési küszöbök** (natív Windows 11 toast riasztás pl. <20% kvótánál)
+## Completed (`v1.2.0`)
+- [x] **Multilingual UI (`EN` default / `HU` / `DE`)** synced live across Tray, Desktop, and Widget
+- [x] **Selectable tray icon metric** (`Auto` / `Gemini` / `Claude` × `Min` / `5h` / `weekly`) with color-coded ring dot
+- [x] **Fluent Windows 11 Widget redesign** with padded cards, inline PNG progress bars, and live watcher sync
+- [x] **English default** across app, installer, documentation, templates, and release notes
 
-## Tervezett (`v2.0.0+`)
-- [ ] **Kódaláírási tanúsítvány** (`SmartScreen` figyelmeztetésmentes telepítő)
-- [ ] **Több Google fiók profil** gyors váltása egy felületen
-- [ ] **ARM64 Windows 11** natív buildek (Snapdragon X Elite)
+## Next (`v1.3.0`)
+- [ ] **WinGet package** (`winget install LionelVasko.AntigravityHUD`) with automated manifest PRs
+- [ ] **Quota history export** (CSV / JSON) and daily burn statistics in the WinUI 3 dashboard
+- [ ] **Threshold notifications** (native Windows 11 toast alerts e.g. when quota drops below 20%)
+
+## Planned (`v2.0.0+`)
+- [ ] **Code-signing certificate** (SmartScreen-warning-free installer)
+- [ ] **Multiple Google account profiles** with quick switching
+- [ ] **ARM64 Windows 11** native builds (Snapdragon X Elite)

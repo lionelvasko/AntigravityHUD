@@ -915,11 +915,11 @@ public static class LocalizationService
 
     public static string NormalizeLanguage(string? lang)
     {
-        if (string.IsNullOrWhiteSpace(lang)) return LangHu;
+        if (string.IsNullOrWhiteSpace(lang)) return LangEn;
         var v = lang.Trim().ToLowerInvariant();
-        if (v.StartsWith("en", StringComparison.Ordinal)) return LangEn;
+        if (v.StartsWith("hu", StringComparison.Ordinal)) return LangHu;
         if (v.StartsWith("de", StringComparison.Ordinal)) return LangDe;
-        return LangHu;
+        return LangEn;
     }
 
     public static string NormalizeTraySource(string? source)
@@ -948,7 +948,7 @@ public static class LocalizationService
     {
         var dict = GetDict(lang);
         if (dict.TryGetValue(key, out var val)) return val;
-        if (Hu.TryGetValue(key, out var fallback)) return fallback;
+        if (En.TryGetValue(key, out var fallback)) return fallback;
         return key;
     }
 
@@ -1082,28 +1082,51 @@ public static class LocalizationService
     {
         if (string.IsNullOrWhiteSpace(errorMessage)) return "";
         var l = NormalizeLanguage(lang);
-        if (l == LangHu) return errorMessage;
 
-        if (errorMessage.Contains("nem található", StringComparison.OrdinalIgnoreCase) &&
+        if ((errorMessage.Contains("not found", StringComparison.OrdinalIgnoreCase) ||
+             errorMessage.Contains("nem található", StringComparison.OrdinalIgnoreCase)) &&
             errorMessage.Contains("agy", StringComparison.OrdinalIgnoreCase))
         {
-            return l == LangDe
-                ? "`agy` CLI nicht gefunden. In PowerShell installieren: irm https://antigravity.google/cli/install.ps1 | iex"
-                : "`agy` CLI not found. Install in PowerShell: irm https://antigravity.google/cli/install.ps1 | iex";
+            return l switch
+            {
+                LangHu => "Az `agy` CLI nem található. Telepítsd PowerShell-ben: irm https://antigravity.google/cli/install.ps1 | iex",
+                LangDe => "`agy` CLI nicht gefunden. In PowerShell installieren: irm https://antigravity.google/cli/install.ps1 | iex",
+                _ => "`agy` CLI not found. Install in PowerShell: irm https://antigravity.google/cli/install.ps1 | iex"
+            };
         }
 
-        if (errorMessage.Contains("Nem sikerült lekérdezni az egyéni kvótákat", StringComparison.OrdinalIgnoreCase))
+        if (errorMessage.Contains("Failed to fetch account quotas", StringComparison.OrdinalIgnoreCase) ||
+            errorMessage.Contains("Nem sikerült lekérdezni az egyéni kvótákat", StringComparison.OrdinalIgnoreCase))
         {
-            return l == LangDe
-                ? "Kontingente konnten nicht abgerufen werden."
-                : "Failed to fetch account quotas.";
+            return l switch
+            {
+                LangHu => "Nem sikerült lekérdezni az egyéni kvótákat.",
+                LangDe => "Kontingente konnten nicht abgerufen werden.",
+                _ => "Failed to fetch account quotas."
+            };
         }
 
-        if (errorMessage.Contains("Időtúllépés", StringComparison.OrdinalIgnoreCase))
-            return l == LangDe ? "Zeitüberschreitung." : "Timed out.";
+        if (errorMessage.Contains("Timed out", StringComparison.OrdinalIgnoreCase) ||
+            errorMessage.Contains("Időtúllépés", StringComparison.OrdinalIgnoreCase))
+        {
+            return l switch
+            {
+                LangHu => "Időtúllépés.",
+                LangDe => "Zeitüberschreitung.",
+                _ => "Timed out."
+            };
+        }
 
-        if (errorMessage.Contains("Folyamat indítása sikertelen", StringComparison.OrdinalIgnoreCase))
-            return l == LangDe ? "Prozess konnte nicht gestartet werden." : "Failed to start process.";
+        if (errorMessage.Contains("Failed to start process", StringComparison.OrdinalIgnoreCase) ||
+            errorMessage.Contains("Folyamat indítása sikertelen", StringComparison.OrdinalIgnoreCase))
+        {
+            return l switch
+            {
+                LangHu => "Folyamat indítása sikertelen.",
+                LangDe => "Prozess konnte nicht gestartet werden.",
+                _ => "Failed to start process."
+            };
+        }
 
         return errorMessage;
     }

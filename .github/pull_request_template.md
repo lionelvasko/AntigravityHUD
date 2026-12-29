@@ -1,17 +1,17 @@
-## Összefoglaló
+## Summary
 
-<!-- Röviden írd le, mit változtat ez a Pull Request és miért. -->
+<!-- Briefly describe what this Pull Request changes and why. -->
 
-## Érintett modulok
+## Affected Modules
 - [ ] `AntigravityHUD.Shared`
 - [ ] `AntigravityHUD.Tray`
 - [ ] `AntigravityHUD.Desktop` (WinUI 3)
 - [ ] `AntigravityHUD.Widget`
 - [ ] `AntigravityHUD.Installer`
-- [ ] CI/CD / Dokumentáció
+- [ ] CI/CD / Documentation
 
-## Ellenőrzőlista
-- [ ] `dotnet build AntigravityHUD.sln -c Release` hibák és figyelmeztetések nélkül lefutott
-- [ ] `dotnet test tests/AntigravityHUD.Shared.Tests` minden teszt zöld
-- [ ] Releváns `--self-test` vagy képernyőfotó ellenőrizve (UI módosításnál)
-- [ ] A kötelező `build-and-test` GitHub Actions check zöld
+## Checklist
+- [ ] `dotnet build AntigravityHUD.sln -c Release` succeeded with 0 errors and 0 warnings
+- [ ] `dotnet test tests/AntigravityHUD.Shared.Tests` passed
+- [ ] Relevant `--self-test` or screenshot verified (for UI changes)
+- [ ] Required `build-and-test` GitHub Actions check is green

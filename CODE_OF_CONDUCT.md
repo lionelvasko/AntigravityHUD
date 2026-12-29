@@ -1,13 +1,13 @@
-# Magatartási kódex (Code of Conduct)
+# Code of Conduct
 
-Elkötelezettek vagyunk amellett, hogy az **Antigravity HUD** közössége mindenki számára tiszteletteljes, segítőkész és befogadó maradjon — tapasztalati szinttől függetlenül.
+We are committed to keeping the **Antigravity HUD** community respectful, constructive, and welcoming for everyone — regardless of experience level.
 
-## Alapelvek
+## Principles
 
-- Legyünk udvariasak, konstruktívak és segítőkészek a visszajelzések során.
-- Fogadjuk el az építő kritikát, és összpontosítsunk a kódra és a felhasználói élményre.
-- Kerüljük a személyeskedést, zaklatást, trollingot és a privát információk megosztását.
+- Be polite, constructive, and helpful when giving feedback.
+- Welcome honest critique and stay focused on code quality and user experience.
+- Avoid personal attacks, harassment, trolling, or sharing private information.
 
-## Kapcsolat
+## Contact
 
-A kódex megsértése esetén vedd fel a kapcsolatot a repó karbantartójával (`@lionelvasko`) GitHubon keresztül.
+If you witness unacceptable behavior, please contact the repository maintainer (`@lionelvasko`) via GitHub.

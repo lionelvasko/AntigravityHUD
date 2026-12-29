@@ -10,7 +10,7 @@
   <Identity
     Name="LionelVasko.AntigravityHUD.Widget"
     Publisher="CN=LionelVasko"
-    Version="1.0.0.0"
+    Version="1.2.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>
@@ -39,7 +39,7 @@
 
       <uap:VisualElements
         DisplayName="Antigravity HUD"
-        Description="Google Antigravity kvóták, élő modellárak és Thinking Effort útmutató."
+        Description="Google Antigravity quotas, live model prices, and Thinking Effort guide."
         BackgroundColor="#18181B"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
@@ -79,7 +79,7 @@
                   <Definition
                     Id="Antigravity_Dashboard"
                     DisplayName="Antigravity HUD"
-                    Description="Élő Google Antigravity kvóták, modellárak (1M token) és Thinking Effort puska.">
+                    Description="Live Google Antigravity quotas, 1M token model prices, and Thinking Effort cheat sheet.">
                     <Capabilities>
                       <Capability>
                         <Size Name="small" />
@@ -96,7 +96,7 @@
                         <Icon Path="Assets\WidgetIcon.png" />
                       </Icons>
                       <Screenshots>
-                        <Screenshot Path="Assets\WidgetPreview.png" DisplayAltText="Antigravity HUD Widget előnézet" />
+                        <Screenshot Path="Assets\WidgetPreview.png" DisplayAltText="Antigravity HUD Widget preview" />
                       </Screenshots>
                       <DarkMode />
                       <LightMode />

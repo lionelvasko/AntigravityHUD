@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>AntigravityHUD.Shared</RootNamespace>
     <AssemblyName>AntigravityHUD.Shared</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Antigravity HUD</Product>
 
     <!-- NuGet / GitHub Packages metadata -->

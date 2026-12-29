@@ -12,13 +12,13 @@
 
                 <StackPanel Spacing="2">
                     <TextBlock x:Name="TitleText"
-                               Text="Token költség összehasonlítás ($ / 1M)"
+                               Text="Token cost comparison ($ / 1M)"
                                FontFamily="Segoe UI Variable Display, Segoe UI"
                                FontSize="15"
                                FontWeight="SemiBold"
                                Foreground="{ThemeResource HudFgPrimaryBrush}" />
                     <TextBlock x:Name="SubtitleText"
-                               Text="Élő OpenRouter API listaárak · relatív kvóta-szorzóval"
+                               Text="Live OpenRouter API list prices · with relative quota multiplier"
                                FontSize="11.5"
                                Foreground="{ThemeResource HudFgMutedBrush}" />
                 </StackPanel>
@@ -32,7 +32,7 @@
                         </StackPanel>
                     </Border>
                     <HyperlinkButton x:Name="ViewAllLink"
-                                     Content="Összes ár →"
+                                     Content="View all prices →"
                                      FontSize="12"
                                      Visibility="Collapsed"
                                      Click="ViewAllLink_Click" />

@@ -15,7 +15,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>AntigravityHUD.Desktop</AssemblyName>
     <RootNamespace>AntigravityHUD.Desktop</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Antigravity HUD</Product>
     <Description>Modern WinUI 3 Mica desktop dashboard for Google Antigravity quotas, trends, models, effort guide, and pricing.</Description>
     <ApplicationManifest>app.manifest</ApplicationManifest>

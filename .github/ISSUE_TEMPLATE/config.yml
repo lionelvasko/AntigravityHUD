@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: "🗺️ Ütemterv (Roadmap)"
+  - name: "🗺️ Roadmap"
     url: https://github.com/lionelvasko/AntigravityHUD/blob/main/ROADMAP.md
-    about: Nézd meg, min dolgozunk most és mi szerepel a tervek között.
-  - name: "📋 Változásnapló (Changelog)"
+    about: See what is shipped, next up, and planned.
+  - name: "📋 Changelog"
     url: https://github.com/lionelvasko/AntigravityHUD/blob/main/CHANGELOG.md
-    about: Az egyes verziók újdonságai és javításai.
+    about: Release-by-release features and fixes.

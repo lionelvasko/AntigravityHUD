@@ -21,10 +21,10 @@ public static class HudFormatters
         return BurnTier.High;
     }
 
-    public static string FormatCountdownShort(QuotaBucket? bucket, DateTimeOffset? nowUtc = null, string lang = "hu") =>
+    public static string FormatCountdownShort(QuotaBucket? bucket, DateTimeOffset? nowUtc = null, string lang = "en") =>
         LocalizationService.FormatCountdownShort(bucket, lang, nowUtc);
 
-    public static string FormatCountdownLong(QuotaBucket? bucket, DateTimeOffset? nowUtc = null, string lang = "hu") =>
+    public static string FormatCountdownLong(QuotaBucket? bucket, DateTimeOffset? nowUtc = null, string lang = "en") =>
         LocalizationService.FormatCountdownLong(bucket, lang, nowUtc);
 
     public static string FormatRelativeUpdated(
@@ -32,7 +32,7 @@ public static class HudFormatters
         bool hasData,
         string? errorMessage,
         DateTimeOffset? nowUtc = null,
-        string lang = "hu")
+        string lang = "en")
     {
         var l = LocalizationService.NormalizeLanguage(lang);
         if (!string.IsNullOrWhiteSpace(errorMessage))

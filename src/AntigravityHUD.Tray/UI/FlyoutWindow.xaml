@@ -247,7 +247,7 @@
 
                 <StackPanel Orientation="Horizontal" Margin="16,2,0,0" VerticalAlignment="Center">
                     <TextBlock x:Name="UpdatedText"
-                               Text="Betöltés..."
+                               Text="Loading..."
                                FontSize="11"
                                Foreground="{DynamicResource FgMutedBrush}"
                                VerticalAlignment="Center" />
@@ -273,7 +273,7 @@
                             Background="{DynamicResource AccentSoftBrush}"
                             Cursor="Hand"
                             Visibility="Collapsed"
-                            ToolTip="Új verzió telepítése"
+                            ToolTip="Install new version"
                             MouseLeftButtonUp="AppUpdateChip_Click">
                         <TextBlock x:Name="AppUpdateChipText"
                                    FontSize="10"
@@ -287,30 +287,30 @@
                 <Button x:Name="OpenDesktopBtn"
                         Style="{StaticResource IconBtnStyle}"
                         Content="&#xE8A7;"
-                        ToolTip="Teljes ablakos nézet (WinUI 3)"
+                        ToolTip="Open desktop view (WinUI 3)"
                         Click="OpenDesktopBtn_Click" />
                 <Button x:Name="RefreshBtn"
                         Style="{StaticResource IconBtnStyle}"
                         Content="&#xE72C;"
-                        ToolTip="Frissítés most"
+                        ToolTip="Refresh now"
                         Click="RefreshBtn_Click"
                         Margin="1,0,0,0" />
                 <Button x:Name="PinBtn"
                         Style="{StaticResource IconBtnStyle}"
                         Content="&#xE718;"
-                        ToolTip="Ablak kitűzése"
+                        ToolTip="Pin window"
                         Click="PinBtn_Click"
                         Margin="1,0,0,0" />
                 <Button x:Name="SettingsBtn"
                         Style="{StaticResource IconBtnStyle}"
                         Content="&#xE713;"
-                        ToolTip="Beállítások"
+                        ToolTip="Settings"
                         Click="SettingsBtn_Click"
                         Margin="1,0,0,0" />
                 <Button x:Name="CloseBtn"
                         Style="{StaticResource IconBtnStyle}"
                         Content="&#xE711;"
-                        ToolTip="Elrejtés (Esc)"
+                        ToolTip="Hide (Esc)"
                         Click="CloseBtn_Click"
                         Margin="1,0,0,0" />
             </StackPanel>
@@ -340,10 +340,10 @@
                 CornerRadius="10"
                 Background="{DynamicResource CardBgBrush}">
             <UniformGrid x:Name="TabBarGrid" Rows="1">
-                <Button x:Name="TabQuotasBtn" Style="{StaticResource SegTabStyle}" Content="Kvóták" Tag="Quotas" Click="TabBtn_Click" />
-                <Button x:Name="TabModelsBtn" Style="{StaticResource SegTabStyle}" Content="Modellek" Tag="Models" Click="TabBtn_Click" />
+                <Button x:Name="TabQuotasBtn" Style="{StaticResource SegTabStyle}" Content="Quotas" Tag="Quotas" Click="TabBtn_Click" />
+                <Button x:Name="TabModelsBtn" Style="{StaticResource SegTabStyle}" Content="Models" Tag="Models" Click="TabBtn_Click" />
                 <Button x:Name="TabEffortBtn" Style="{StaticResource SegTabStyle}" Content="Effort" Tag="Effort" Click="TabBtn_Click" />
-                <Button x:Name="TabPricingBtn" Style="{StaticResource SegTabStyle}" Content="Árak" Tag="Pricing" Click="TabBtn_Click" />
+                <Button x:Name="TabPricingBtn" Style="{StaticResource SegTabStyle}" Content="Pricing" Tag="Pricing" Click="TabBtn_Click" />
             </UniformGrid>
         </Border>
 
@@ -365,7 +365,7 @@
                         Visibility="Collapsed">
                     <Grid>
                         <TextBlock x:Name="SearchPlaceholder"
-                                   Text="Keresés modellre (pl. Neon, Helium, Claude)..."
+                                   Text="Search models (e.g. Neon, Helium, Claude)..."
                                    FontSize="11.5"
                                    Foreground="{DynamicResource FgMutedBrush}"
                                    VerticalAlignment="Center"
@@ -397,7 +397,7 @@
                           Padding="0,0,6,0">
                 <StackPanel Margin="0,0,0,8">
                     <TextBlock x:Name="TxtSettingsTitle"
-                               Text="Beállítások"
+                               Text="Settings"
                                FontFamily="Segoe UI Variable Display, Segoe UI"
                                FontSize="14"
                                FontWeight="SemiBold"
@@ -408,19 +408,19 @@
                             Background="{DynamicResource CardBgBrush}"
                             Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock x:Name="TxtSettingsVisibleHeader" Text="LÁTHATÓ ELEMEK" FontSize="10" FontWeight="SemiBold"
+                            <TextBlock x:Name="TxtSettingsVisibleHeader" Text="VISIBLE SECTIONS" FontSize="10" FontWeight="SemiBold"
                                        Foreground="{DynamicResource FgMutedBrush}" Margin="0,0,0,6" />
-                            <CheckBox x:Name="ChkGemini" Style="{StaticResource FluentCheckStyle}" Content="Gemini kvóták" Click="SettingsControl_Changed" />
-                            <CheckBox x:Name="ChkThirdParty" Style="{StaticResource FluentCheckStyle}" Content="Claude / 3rd-party kvóták" Click="SettingsControl_Changed" />
-                            <CheckBox x:Name="ChkCredits" Style="{StaticResource FluentCheckStyle}" Content="AI Kreditek egyenlege" Click="SettingsControl_Changed" />
-                            <CheckBox x:Name="ChkBanner" Style="{StaticResource FluentCheckStyle}" Content="Újdonságok / verzió chip" Click="SettingsControl_Changed" />
-                            <CheckBox x:Name="ChkModelsTab" Style="{StaticResource FluentCheckStyle}" Content="Modellek fül" Click="SettingsControl_Changed" />
-                            <CheckBox x:Name="ChkHideLocked" Style="{StaticResource FluentCheckStyle}" Content="Csak elérhető modellek" Click="SettingsControl_Changed" />
-                            <CheckBox x:Name="ChkEffortTab" Style="{StaticResource FluentCheckStyle}" Content="Effort útmutató fül" Click="SettingsControl_Changed" />
-                            <CheckBox x:Name="ChkPricingTab" Style="{StaticResource FluentCheckStyle}" Content="Árak / csomagok fül" Click="SettingsControl_Changed" />
-                            <CheckBox x:Name="ChkModelTokenPrices" Style="{StaticResource FluentCheckStyle}" Content="Token árak a modellkártyákon" Click="SettingsControl_Changed" />
-                            <CheckBox x:Name="ChkCompact" Style="{StaticResource FluentCheckStyle}" Content="Kompakt mód" Click="SettingsControl_Changed" />
-                            <CheckBox x:Name="ChkRam" Style="{StaticResource FluentCheckStyle}" Content="RAM fogyasztás a láblécben" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkGemini" Style="{StaticResource FluentCheckStyle}" Content="Gemini quotas" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkThirdParty" Style="{StaticResource FluentCheckStyle}" Content="Claude / 3rd-party quotas" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkCredits" Style="{StaticResource FluentCheckStyle}" Content="AI Credits balance" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkBanner" Style="{StaticResource FluentCheckStyle}" Content="News / release chip" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkModelsTab" Style="{StaticResource FluentCheckStyle}" Content="Models tab" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkHideLocked" Style="{StaticResource FluentCheckStyle}" Content="Unlocked models only" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkEffortTab" Style="{StaticResource FluentCheckStyle}" Content="Effort guide tab" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkPricingTab" Style="{StaticResource FluentCheckStyle}" Content="Pricing / plans tab" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkModelTokenPrices" Style="{StaticResource FluentCheckStyle}" Content="Token prices on model cards" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkCompact" Style="{StaticResource FluentCheckStyle}" Content="Compact mode" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkRam" Style="{StaticResource FluentCheckStyle}" Content="RAM usage in footer" Click="SettingsControl_Changed" />
                         </StackPanel>
                     </Border>
 
@@ -428,17 +428,17 @@
                             Background="{DynamicResource CardBgBrush}"
                             Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock x:Name="TxtSettingsSystemHeader" Text="RENDSZER ÉS MEGJELENÉS" FontSize="10" FontWeight="SemiBold"
+                            <TextBlock x:Name="TxtSettingsSystemHeader" Text="SYSTEM &amp; APPEARANCE" FontSize="10" FontWeight="SemiBold"
                                        Foreground="{DynamicResource FgMutedBrush}" Margin="0,0,0,6" />
-                            <CheckBox x:Name="ChkStartup" Style="{StaticResource FluentCheckStyle}" Content="Indítás a Windows-zal" Click="StartupCheck_Changed" />
-                            <CheckBox x:Name="ChkHotkey" Style="{StaticResource FluentCheckStyle}" Content="Gyorsbillentyű (Win + Alt + A)" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkStartup" Style="{StaticResource FluentCheckStyle}" Content="Start with Windows" Click="StartupCheck_Changed" />
+                            <CheckBox x:Name="ChkHotkey" Style="{StaticResource FluentCheckStyle}" Content="Global hotkey (Win + Alt + A)" Click="SettingsControl_Changed" />
 
                             <Grid Margin="0,10,0,2">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="132" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="TxtLanguageLabel" Grid.Column="0" Text="Nyelv" VerticalAlignment="Center"
+                                <TextBlock x:Name="TxtLanguageLabel" Grid.Column="0" Text="Language" VerticalAlignment="Center"
                                            FontSize="12" Foreground="{DynamicResource FgPrimaryBrush}" />
                                 <ComboBox x:Name="CmbLanguage" Grid.Column="1" FontSize="11.5"
                                           SelectionChanged="SettingsCombo_Changed">
@@ -453,7 +453,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="132" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="TxtTraySourceLabel" Grid.Column="0" Text="Tálcaikon metrika" VerticalAlignment="Center"
+                                <TextBlock x:Name="TxtTraySourceLabel" Grid.Column="0" Text="Tray icon metric" VerticalAlignment="Center"
                                            FontSize="12" Foreground="{DynamicResource FgPrimaryBrush}" />
                                 <ComboBox x:Name="CmbTraySource" Grid.Column="1" FontSize="11.5"
                                           SelectionChanged="SettingsCombo_Changed">
@@ -468,13 +468,13 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="132" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="TxtTrayWindowLabel" Grid.Column="0" Text="Tálcaikon időablak" VerticalAlignment="Center"
+                                <TextBlock x:Name="TxtTrayWindowLabel" Grid.Column="0" Text="Tray icon window" VerticalAlignment="Center"
                                            FontSize="12" Foreground="{DynamicResource FgPrimaryBrush}" />
                                 <ComboBox x:Name="CmbTrayWindow" Grid.Column="1" FontSize="11.5"
                                           SelectionChanged="SettingsCombo_Changed">
                                     <ComboBoxItem x:Name="CmbTrayWindowMin" Content="Minimum" Tag="Min" />
-                                    <ComboBoxItem x:Name="CmbTrayWindow5h" Content="5 órás" Tag="5h" />
-                                    <ComboBoxItem x:Name="CmbTrayWindowWeekly" Content="Heti" Tag="weekly" />
+                                    <ComboBoxItem x:Name="CmbTrayWindow5h" Content="5-hour" Tag="5h" />
+                                    <ComboBoxItem x:Name="CmbTrayWindowWeekly" Content="Weekly" Tag="weekly" />
                                 </ComboBox>
                             </Grid>
 
@@ -483,13 +483,13 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="132" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="TxtThemeLabel" Grid.Column="0" Text="Téma" VerticalAlignment="Center"
+                                <TextBlock x:Name="TxtThemeLabel" Grid.Column="0" Text="Theme" VerticalAlignment="Center"
                                            FontSize="12" Foreground="{DynamicResource FgPrimaryBrush}" />
                                 <ComboBox x:Name="CmbTheme" Grid.Column="1" FontSize="11.5"
                                           SelectionChanged="SettingsCombo_Changed">
-                                    <ComboBoxItem x:Name="CmbThemeSystem" Content="Rendszer" Tag="System" />
-                                    <ComboBoxItem x:Name="CmbThemeDark" Content="Sötét" Tag="Dark" />
-                                    <ComboBoxItem x:Name="CmbThemeLight" Content="Világos" Tag="Light" />
+                                    <ComboBoxItem x:Name="CmbThemeSystem" Content="System" Tag="System" />
+                                    <ComboBoxItem x:Name="CmbThemeDark" Content="Dark" Tag="Dark" />
+                                    <ComboBoxItem x:Name="CmbThemeLight" Content="Light" Tag="Light" />
                                 </ComboBox>
                             </Grid>
 
@@ -498,14 +498,14 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="132" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="TxtRefreshLabel" Grid.Column="0" Text="Automatikus frissítés" VerticalAlignment="Center"
+                                <TextBlock x:Name="TxtRefreshLabel" Grid.Column="0" Text="Auto-refresh" VerticalAlignment="Center"
                                            FontSize="12" Foreground="{DynamicResource FgPrimaryBrush}" />
                                 <ComboBox x:Name="CmbRefresh" Grid.Column="1" FontSize="11.5"
                                           SelectionChanged="SettingsCombo_Changed">
-                                    <ComboBoxItem x:Name="CmbRefresh2" Content="2 perc" Tag="2" />
-                                    <ComboBoxItem x:Name="CmbRefresh5" Content="5 perc" Tag="5" />
-                                    <ComboBoxItem x:Name="CmbRefresh15" Content="15 perc" Tag="15" />
-                                    <ComboBoxItem x:Name="CmbRefresh0" Content="Csak kézi" Tag="0" />
+                                    <ComboBoxItem x:Name="CmbRefresh2" Content="2 min" Tag="2" />
+                                    <ComboBoxItem x:Name="CmbRefresh5" Content="5 min" Tag="5" />
+                                    <ComboBoxItem x:Name="CmbRefresh15" Content="15 min" Tag="15" />
+                                    <ComboBoxItem x:Name="CmbRefresh0" Content="Manual only" Tag="0" />
                                 </ComboBox>
                             </Grid>
                         </StackPanel>
@@ -515,19 +515,19 @@
                             Background="{DynamicResource CardBgBrush}"
                             Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock x:Name="TxtSettingsUpdatesHeader" Text="FRISSÍTÉS ÉS TELEPÍTÉS" FontSize="10" FontWeight="SemiBold"
+                            <TextBlock x:Name="TxtSettingsUpdatesHeader" Text="UPDATES &amp; INSTALL" FontSize="10" FontWeight="SemiBold"
                                        Foreground="{DynamicResource FgMutedBrush}" Margin="0,0,0,6" />
-                            <CheckBox x:Name="ChkAutoUpdateCheck" Style="{StaticResource FluentCheckStyle}" Content="Frissítések ellenőrzése indításkor" Click="SettingsControl_Changed" />
-                            <CheckBox x:Name="ChkAutoInstall" Style="{StaticResource FluentCheckStyle}" Content="Automatikus frissítés telepítése" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkAutoUpdateCheck" Style="{StaticResource FluentCheckStyle}" Content="Check for updates on startup" Click="SettingsControl_Changed" />
+                            <CheckBox x:Name="ChkAutoInstall" Style="{StaticResource FluentCheckStyle}" Content="Install updates automatically" Click="SettingsControl_Changed" />
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
-                                <Button x:Name="CheckUpdateBtn" Content="Frissítés keresése" Style="{StaticResource PillActionBtnStyle}" Margin="0,0,6,0" Click="CheckUpdateBtn_Click" />
-                                <Button x:Name="ModifyInstallBtn" Content="Komponensek módosítása" Style="{StaticResource PillActionBtnStyle}" Click="ModifyInstallBtn_Click" />
+                                <Button x:Name="CheckUpdateBtn" Content="Check for updates" Style="{StaticResource PillActionBtnStyle}" Margin="0,0,6,0" Click="CheckUpdateBtn_Click" />
+                                <Button x:Name="ModifyInstallBtn" Content="Modify components" Style="{StaticResource PillActionBtnStyle}" Click="ModifyInstallBtn_Click" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
                     <Button x:Name="BtnBackFromSettings"
-                            Content="Kész — vissza"
+                            Content="Done — back"
                             Style="{StaticResource PillActionBtnStyle}"
                             Padding="14,7"
                             FontSize="12"
@@ -590,7 +590,7 @@
                 Visibility="Collapsed"
                 IsHitTestVisible="False">
             <TextBlock x:Name="ToastText"
-                       Text="Másolva a vágólapra"
+                       Text="Copied to clipboard"
                        FontSize="11"
                        FontWeight="Medium"
                        Foreground="#F5F7FA" />

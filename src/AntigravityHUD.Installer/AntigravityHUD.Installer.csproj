@@ -9,7 +9,7 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <AssemblyName>AntigravityHUD-Setup</AssemblyName>
     <RootNamespace>AntigravityHUD.Installer</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Antigravity HUD Setup</Product>
     <Description>Fluent 2 installer, feature modifier, updater, and uninstaller for Antigravity HUD.</Description>
     <PublishSingleFile>true</PublishSingleFile>

@@ -1,37 +1,37 @@
-name: "🐛 Hibajelentés"
-description: Jelents hibát vagy váratlan viselkedést az Antigravity HUD valamelyik moduljában.
+name: "🐛 Bug Report"
+description: Report a bug or unexpected behavior in any Antigravity HUD module.
 labels: ["bug"]
 body:
   - type: dropdown
     id: component
     attributes:
-      label: Érintett komponens
+      label: Affected component
       options:
         - Tray flyout (WPF)
         - Desktop dashboard (WinUI 3)
         - Windows 11 Widget (Win + W)
-        - Telepítő / Módosító / Uninstall
-        - Automatikus frissítés
+        - Installer / Modify / Uninstall
+        - Auto-update
         - Shared / CLI parser
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Verzió és Windows build
-      placeholder: pl. v1.1.0 · Windows 11 25H2
+      label: Version and Windows build
+      placeholder: e.g. v1.2.0 · Windows 11 25H2
     validations:
       required: true
   - type: textarea
     id: description
     attributes:
-      label: A hiba leírása és reprodukálása
-      placeholder: 1. Indítsd el... 2. Kattints... 3. Várt vs. tényleges eredmény
+      label: Description & steps to reproduce
+      placeholder: 1. Launch... 2. Click... 3. Expected vs. actual result
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
-      label: Opcionális self-test / napló kimenet
-      description: A `%LOCALAPPDATA%\AntigravityHUD\*selftest*.json` releváns része (személyes adatok nélkül).
+      label: Optional self-test / log output
+      description: Relevant snippet from `%LOCALAPPDATA%\AntigravityHUD\*selftest*.json` (no personal data).
       render: json

@@ -8,13 +8,13 @@
         <StackPanel Spacing="18" Padding="28,12,28,28" MaxWidth="1120" HorizontalAlignment="Stretch">
             <StackPanel Spacing="2">
                 <TextBlock x:Name="PageTitleText"
-                           Text="Árak &amp; Csomagok"
+                           Text="Pricing &amp; Plans"
                            FontFamily="Segoe UI Variable Display, Segoe UI"
                            FontSize="26"
                            FontWeight="SemiBold"
                            Foreground="{ThemeResource HudFgPrimaryBrush}" />
                 <TextBlock x:Name="PageSubtitleText"
-                           Text="Élő OpenRouter 1M token árak összehasonlítása és Google AI előfizetési csomagok"
+                           Text="Live OpenRouter 1M token price comparison and Google AI subscription plans"
                            FontSize="12.5"
                            Foreground="{ThemeResource HudFgMutedBrush}" />
             </StackPanel>
@@ -24,15 +24,15 @@
 
             <!-- Subscription Plans -->
             <StackPanel Spacing="10">
-                <TextBlock x:Name="PlansEyebrow" Text="SZEMÉLYES GOOGLE AI CSOMAGOK" Style="{StaticResource HudSectionEyebrowStyle}" />
+                <TextBlock x:Name="PlansEyebrow" Text="PERSONAL GOOGLE AI PLANS" Style="{StaticResource HudSectionEyebrowStyle}" />
                 <Grid x:Name="PlansGrid" ColumnSpacing="12" RowSpacing="12" />
             </StackPanel>
 
             <!-- External links -->
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <Button x:Name="AaBtn" Content="Artificial Analysis benchmark ↗" CornerRadius="8" Click="AaBtn_Click" />
-                <Button x:Name="PlansBtn" Content="Hivatalos Google AI csomagok ↗" CornerRadius="8" Click="PlansBtn_Click" />
-                <Button x:Name="CreditsBtn" Content="AI Kreditek ↗" CornerRadius="8" Click="CreditsBtn_Click" />
+                <Button x:Name="PlansBtn" Content="Official Google AI plans ↗" CornerRadius="8" Click="PlansBtn_Click" />
+                <Button x:Name="CreditsBtn" Content="AI Credits ↗" CornerRadius="8" Click="CreditsBtn_Click" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

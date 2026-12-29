@@ -74,7 +74,7 @@ internal static class InstallerEngine
         var warnings = new List<string>();
 
         if (opts.Features == HudFeature.None)
-            return new InstallResult(false, "Válassz legalább egy telepítendő komponenst.", warnings, null);
+            return new InstallResult(false, "Select at least one component to install.", warnings, null);
 
         var installDir = Path.GetFullPath(opts.InstallDirectory);
         var version = string.IsNullOrWhiteSpace(opts.AppVersion)
@@ -83,14 +83,14 @@ internal static class InstallerEngine
 
         try
         {
-            progress?.Report((5, "Telepítési terv előkészítése..."));
+            progress?.Report((5, "Preparing installation plan..."));
             var existingManifest = InstallManifestService.LoadManifest(installDir);
             var existingFeatures = existingManifest?.GetFeatures() ?? HudFeature.None;
             var diff = InstallManifestService.ComputeFeatureDiff(existingFeatures, opts.Features);
 
             if (!opts.SandboxMode)
             {
-                progress?.Report((12, "Futó Antigravity HUD folyamatok leállítása..."));
+                progress?.Report((12, "Stopping running Antigravity HUD processes..."));
                 await StopRunningAppsAsync();
             }
 
@@ -99,14 +99,14 @@ internal static class InstallerEngine
             // 1. Remove unchecked features cleanly
             if (diff.ToRemove != HudFeature.None)
             {
-                progress?.Report((24, "Kivett komponensek eltávolítása..."));
+                progress?.Report((24, "Removing unselected components..."));
                 if (diff.ToRemove.HasFlag(HudFeature.Widget))
                 {
                     if (!opts.SandboxMode)
                     {
                         var err = await RunWidgetPowerShellAsync("unregister", installDir);
                         if (!string.IsNullOrWhiteSpace(err))
-                            warnings.Add($"Widget eltávolítási megjegyzés: {err}");
+                            warnings.Add($"Widget unregister note: {err}");
                     }
                     DeleteDirectoryClean(Path.Combine(installDir, "widget"));
                 }
@@ -121,11 +121,11 @@ internal static class InstallerEngine
             }
 
             // 2. Extract all selected features fresh so updates never leave stale binaries
-            progress?.Report((40, "Kiválasztott komponensek kicsomagolása..."));
+            progress?.Report((40, "Extracting selected components..."));
             using var payloadStream = OpenPayloadStream(opts.PayloadZipPathOverride);
             if (payloadStream is null)
             {
-                return new InstallResult(false, "A telepítőcsomag (payload.zip) nem található ebben a buildben.", warnings, null);
+                return new InstallResult(false, "Installer payload (payload.zip) was not found in this build.", warnings, null);
             }
 
             ExtractSelectedFeatures(payloadStream, installDir, opts.Features, progress);
@@ -137,19 +137,19 @@ internal static class InstallerEngine
                 Directory.CreateDirectory(Path.Combine(widgetDir, "Public"));
                 if (!opts.SandboxMode)
                 {
-                    progress?.Report((78, "Windows 11 Widget regisztrálása..."));
+                    progress?.Report((78, "Registering Windows 11 Widget..."));
                     var widgetErr = await RunWidgetPowerShellAsync("register", installDir);
                     if (!string.IsNullOrWhiteSpace(widgetErr))
                     {
                         warnings.Add(
-                            "A Widget fájljai felkerültek, de a Windows 11 regisztrációhoz Developer Mode szükséges " +
-                            "(Beállítások → Rendszer → Fejlesztőknek). Utána a telepítő újrafuttatásával aktiválható.");
+                            "Widget files were copied, but registering with Windows 11 requires Developer Mode " +
+                            "(Settings → System → For developers). Re-run Setup afterward to enable it.");
                     }
                 }
             }
 
             // 4. Copy Setup & Uninstall binaries into install folder
-            progress?.Report((86, "Karbantartó és eltávolító fájlok mentése..."));
+            progress?.Report((86, "Saving maintainer and uninstaller binaries..."));
             CopySelfAsMaintainerAndUninstaller(installDir);
 
             // 5. Save manifest
@@ -169,21 +169,21 @@ internal static class InstallerEngine
             // 6. Shortcuts, startup, uninstall registry entry
             if (!opts.SandboxMode)
             {
-                progress?.Report((93, "Parancsikonok és Windows-bejegyzés frissítése..."));
+                progress?.Report((93, "Updating shortcuts and Windows entries..."));
                 UpdateShortcuts(installDir, manifest, warnings);
                 UpdateStartupEntry(installDir, manifest);
                 RegisterUninstallEntry(installDir, manifest);
             }
 
-            progress?.Report((100, "Kész!"));
+            progress?.Report((100, "Done!"));
             var summary = existingManifest is null
-                ? "A telepítés sikeresen befejeződött."
-                : "A komponensek és fájlok sikeresen frissítve.";
+                ? "Installation completed successfully."
+                : "Components and files updated successfully.";
             return new InstallResult(true, summary, warnings, manifest);
         }
         catch (Exception ex)
         {
-            return new InstallResult(false, $"Hiba történt a telepítés során: {ex.Message}", warnings, null);
+            return new InstallResult(false, $"Installation failed: {ex.Message}", warnings, null);
         }
     }
 
@@ -198,21 +198,21 @@ internal static class InstallerEngine
         {
             if (!opts.SandboxMode)
             {
-                progress?.Report((15, "Futó folyamatok leállítása..."));
+                progress?.Report((15, "Stopping running processes..."));
                 await StopRunningAppsAsync();
 
-                progress?.Report((35, "Windows 11 Widget eltávolítása..."));
+                progress?.Report((35, "Unregistering Windows 11 Widget..."));
                 var err = await RunWidgetPowerShellAsync("unregister", installDir);
                 if (!string.IsNullOrWhiteSpace(err))
-                    warnings.Add($"Widget eltávolítási megjegyzés: {err}");
+                    warnings.Add($"Widget unregister note: {err}");
 
-                progress?.Report((55, "Parancsikonok és Windows-bejegyzések törlése..."));
+                progress?.Report((55, "Removing shortcuts and Windows entries..."));
                 RemoveAllShortcuts();
                 RemoveStartupEntry();
                 RemoveUninstallEntry();
             }
 
-            progress?.Report((75, "Telepített fájlok eltávolítása..."));
+            progress?.Report((75, "Removing installed files..."));
             DeleteDirectoryClean(Path.Combine(installDir, "tray"));
             DeleteDirectoryClean(Path.Combine(installDir, "desktop"));
             DeleteDirectoryClean(Path.Combine(installDir, "widget"));
@@ -220,7 +220,7 @@ internal static class InstallerEngine
 
             if (opts.DeleteUserData && !opts.SandboxMode)
             {
-                progress?.Report((88, "Felhasználói adatok törlése..."));
+                progress?.Report((88, "Deleting user data..."));
                 var dataDir = SettingsAndStartupService.ResolveSharedDataDirectory();
                 DeleteDirectoryClean(dataDir);
             }
@@ -230,12 +230,12 @@ internal static class InstallerEngine
                 SchedulePostExitCleanup(installDir);
             }
 
-            progress?.Report((100, "Eltávolítás kész."));
-            return new InstallResult(true, "Az Antigravity HUD sikeresen eltávolítva.", warnings, null);
+            progress?.Report((100, "Uninstall complete."));
+            return new InstallResult(true, "Antigravity HUD has been uninstalled successfully.", warnings, null);
         }
         catch (Exception ex)
         {
-            return new InstallResult(false, $"Hiba az eltávolítás során: {ex.Message}", warnings, null);
+            return new InstallResult(false, $"Uninstall failed: {ex.Message}", warnings, null);
         }
     }
 
@@ -285,7 +285,7 @@ internal static class InstallerEngine
 
             // Zip-slip traversal guard
             if (!destPath.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException($"Érvénytelen archívum útvonal: {entry.FullName}");
+                throw new InvalidOperationException($"Invalid archive entry path: {entry.FullName}");
 
             if (string.IsNullOrEmpty(entry.Name))
             {
@@ -302,7 +302,7 @@ internal static class InstallerEngine
             if (done % 10 == 0 || done == total)
             {
                 int pct = 40 + (int)Math.Round(34.0 * done / total);
-                progress?.Report((pct, $"Fájlok másolása... ({done}/{total})"));
+                progress?.Report((pct, $"Copying files... ({done}/{total})"));
             }
         }
     }
@@ -343,8 +343,8 @@ internal static class InstallerEngine
             {
                 var name = Path.GetFileName(lnkPath);
                 warnings.Add(string.IsNullOrWhiteSpace(err)
-                    ? $"Parancsikon létrehozása sikertelen: {name}"
-                    : $"Parancsikon létrehozása sikertelen ({name}): {err}");
+                    ? $"Failed to create shortcut: {name}"
+                    : $"Failed to create shortcut ({name}): {err}");
             }
         }
 
@@ -352,12 +352,12 @@ internal static class InstallerEngine
         {
             Directory.CreateDirectory(startFolder);
             if (manifest.TrayInstalled && File.Exists(trayExe))
-                CreateOrWarn(Path.Combine(startFolder, "Antigravity HUD.lnk"), trayExe, arguments: null, "Antigravity HUD tálca gyorspanel", trayExe);
+                CreateOrWarn(Path.Combine(startFolder, "Antigravity HUD.lnk"), trayExe, arguments: null, "Antigravity HUD system tray flyout", trayExe);
             if (manifest.DesktopInstalled && File.Exists(deskExe))
                 CreateOrWarn(Path.Combine(startFolder, "Antigravity HUD Dashboard.lnk"), deskExe, arguments: null, "Antigravity HUD WinUI 3 Dashboard", deskExe);
 
-            CreateOrWarn(Path.Combine(startFolder, "Telepítés módosítása.lnk"), setupExe, "--modify", "Komponensek hozzáadása vagy eltávolítása", setupExe);
-            CreateOrWarn(Path.Combine(startFolder, "Eltávolítás.lnk"), uninstExe, arguments: null, "Antigravity HUD eltávolítása", uninstExe);
+            CreateOrWarn(Path.Combine(startFolder, "Modify Installation.lnk"), setupExe, "--modify", "Add or remove Antigravity HUD components", setupExe);
+            CreateOrWarn(Path.Combine(startFolder, "Uninstall.lnk"), uninstExe, arguments: null, "Uninstall Antigravity HUD", uninstExe);
         }
 
         var desktop = ShellShortcutHelper.GetDesktopFolder();
@@ -369,7 +369,7 @@ internal static class InstallerEngine
         if (manifest.CreateDesktopShortcut)
         {
             if (manifest.TrayInstalled && File.Exists(trayExe))
-                CreateOrWarn(trayLnk, trayExe, arguments: null, "Antigravity HUD tálca gyorspanel", trayExe);
+                CreateOrWarn(trayLnk, trayExe, arguments: null, "Antigravity HUD system tray flyout", trayExe);
             if (manifest.DesktopInstalled && File.Exists(deskExe))
                 CreateOrWarn(deskLnk, deskExe, arguments: null, "Antigravity HUD WinUI 3 Dashboard", deskExe);
         }
@@ -521,12 +521,12 @@ internal static class InstallerEngine
             psi.ArgumentList.Add(script);
 
             using var proc = Process.Start(psi);
-            if (proc is null) return "PowerShell indítása sikertelen.";
+            if (proc is null) return "Failed to start PowerShell.";
             var stderrTask = proc.StandardError.ReadToEndAsync();
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(25));
             await proc.WaitForExitAsync(cts.Token);
             var stderr = await stderrTask;
-            return proc.ExitCode == 0 ? null : (string.IsNullOrWhiteSpace(stderr) ? $"Kilépési kód: {proc.ExitCode}" : stderr.Trim());
+            return proc.ExitCode == 0 ? null : (string.IsNullOrWhiteSpace(stderr) ? $"Exit code: {proc.ExitCode}" : stderr.Trim());
         }
         catch (Exception ex)
         {

@@ -28,7 +28,8 @@ public sealed record QuotaGaugeItem(
     string CountdownLong,
     string ResetLocalText,
     bool HasActiveReset,
-    QuotaTier Tier);
+    QuotaTier Tier,
+    bool IsBlockedByWeeklyCap = false);
 
 public sealed record TrendDataPoint(
     DateTimeOffset TimestampUtc,

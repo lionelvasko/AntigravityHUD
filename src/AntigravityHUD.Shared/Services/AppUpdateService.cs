@@ -16,6 +16,14 @@ public sealed class AppUpdateService
     public const string DefaultReleaseFeedUrl = "https://api.github.com/repos/lionelvasko/AntigravityHUD/releases/latest";
     public const string UpdateTokenEnvVar = "ANTIGRAVITYHUD_UPDATE_TOKEN";
 
+    private static readonly HashSet<string> TrustedTokenHosts = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "api.github.com",
+        "github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com"
+    };
+
     private static readonly HttpClient Http = new()
     {
         Timeout = TimeSpan.FromSeconds(15)
@@ -30,8 +38,40 @@ public sealed class AppUpdateService
     {
         var v = Assembly.GetEntryAssembly()?.GetName().Version
                 ?? typeof(AppUpdateService).Assembly.GetName().Version;
-        if (v is null) return "1.1.0";
+        if (v is null) return "1.2.0";
         return v.Build >= 0 ? $"{v.Major}.{v.Minor}.{v.Build}" : $"{v.Major}.{v.Minor}.0";
+    }
+
+    internal static bool IsTrustedTokenHost(Uri uri) =>
+        string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) &&
+        TrustedTokenHosts.Contains(uri.Host);
+
+    internal static bool IsAllowedFeedOrDownloadUri(string? url, out Uri? uri)
+    {
+        uri = null;
+        if (string.IsNullOrWhiteSpace(url)) return false;
+        if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var parsed)) return false;
+        if (string.Equals(parsed.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(parsed.Scheme, Uri.UriSchemeFile, StringComparison.OrdinalIgnoreCase))
+        {
+            uri = parsed;
+            return true;
+        }
+        return false;
+    }
+
+    private static void AttachAuthIfTrusted(HttpRequestMessage req, Uri targetUri)
+    {
+        if (!IsTrustedTokenHost(targetUri)) return;
+        var token = Environment.GetEnvironmentVariable(UpdateTokenEnvVar);
+        if (!string.IsNullOrWhiteSpace(token))
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.Trim());
+    }
+
+    private static string SanitizeVersionSegment(string version)
+    {
+        var clean = new string(version.Where(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_').ToArray());
+        return string.IsNullOrWhiteSpace(clean) ? "unknown" : clean;
     }
 
     public static AppUpdateInfo? ParseReleaseJson(string json, string currentVersion)
@@ -113,21 +153,19 @@ public sealed class AppUpdateService
         {
             string? json = null;
 
-            if (feedUrl.StartsWith("file://", StringComparison.OrdinalIgnoreCase) &&
-                Uri.TryCreate(feedUrl, UriKind.Absolute, out var fileUri))
-            {
-                if (!File.Exists(fileUri.LocalPath)) return null;
-                json = await File.ReadAllTextAsync(fileUri.LocalPath, ct);
-            }
-            else if (Uri.TryCreate(feedUrl, UriKind.Absolute, out var httpUri) &&
-                     (httpUri.Scheme == Uri.UriSchemeHttps || httpUri.Scheme == Uri.UriSchemeHttp))
-            {
-                using var req = new HttpRequestMessage(HttpMethod.Get, httpUri);
-                req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+            if (!IsAllowedFeedOrDownloadUri(feedUrl, out var feedUri) || feedUri is null)
+                return null;
 
-                var token = Environment.GetEnvironmentVariable(UpdateTokenEnvVar);
-                if (!string.IsNullOrWhiteSpace(token))
-                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.Trim());
+            if (string.Equals(feedUri.Scheme, Uri.UriSchemeFile, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!File.Exists(feedUri.LocalPath)) return null;
+                json = await File.ReadAllTextAsync(feedUri.LocalPath, ct);
+            }
+            else
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Get, feedUri);
+                req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+                AttachAuthIfTrusted(req, feedUri);
 
                 using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseContentRead, ct);
                 if (resp.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
@@ -172,28 +210,46 @@ public sealed class AppUpdateService
         IProgress<double>? progress = null,
         CancellationToken ct = default)
     {
-        var tempDir = Path.Combine(Path.GetTempPath(), $"AntigravityHUD-Update-{update.LatestVersion}");
-        Directory.CreateDirectory(tempDir);
-        var targetExe = Path.Combine(tempDir, InstallManifestService.SetupExeName);
+        // Fail-closed: refuse to download/execute an installer without a SHA-256 checksum URL
+        if (string.IsNullOrWhiteSpace(update.Sha256Url))
+            return null;
+
+        if (!IsAllowedFeedOrDownloadUri(update.DownloadUrl, out var downloadUri) || downloadUri is null)
+            return null;
+
+        if (!IsAllowedFeedOrDownloadUri(update.Sha256Url, out var shaUri) || shaUri is null)
+            return null;
+
+        var updatesRoot = Path.Combine(
+            SettingsAndStartupService.ResolveSharedDataDirectory(),
+            "updates",
+            $"{SanitizeVersionSegment(update.LatestVersion)}-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(updatesRoot);
+        var targetExe = Path.Combine(updatesRoot, InstallManifestService.SetupExeName);
 
         try
         {
-            if (update.DownloadUrl.StartsWith("file://", StringComparison.OrdinalIgnoreCase) &&
-                Uri.TryCreate(update.DownloadUrl, UriKind.Absolute, out var srcFileUri))
+            if (string.Equals(downloadUri.Scheme, Uri.UriSchemeFile, StringComparison.OrdinalIgnoreCase))
             {
-                if (!File.Exists(srcFileUri.LocalPath)) return null;
-                File.Copy(srcFileUri.LocalPath, targetExe, overwrite: true);
+                if (!File.Exists(downloadUri.LocalPath))
+                {
+                    TryDeleteDirectory(updatesRoot);
+                    return null;
+                }
+                File.Copy(downloadUri.LocalPath, targetExe, overwrite: true);
                 progress?.Report(0.85);
             }
             else
             {
-                using var req = new HttpRequestMessage(HttpMethod.Get, update.DownloadUrl);
-                var token = Environment.GetEnvironmentVariable(UpdateTokenEnvVar);
-                if (!string.IsNullOrWhiteSpace(token))
-                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.Trim());
+                using var req = new HttpRequestMessage(HttpMethod.Get, downloadUri);
+                AttachAuthIfTrusted(req, downloadUri);
 
                 using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
-                if (!resp.IsSuccessStatusCode) return null;
+                if (!resp.IsSuccessStatusCode)
+                {
+                    TryDeleteDirectory(updatesRoot);
+                    return null;
+                }
 
                 long total = resp.Content.Headers.ContentLength ?? -1;
                 await using var netStream = await resp.Content.ReadAsStreamAsync(ct);
@@ -211,14 +267,11 @@ public sealed class AppUpdateService
                 }
             }
 
-            if (!string.IsNullOrWhiteSpace(update.Sha256Url))
+            string? expectedText = await ReadTextUrlAsync(shaUri, ct);
+            if (expectedText is null || !VerifySha256(targetExe, expectedText))
             {
-                string? expectedText = await ReadTextUrlAsync(update.Sha256Url, ct);
-                if (expectedText is null || !VerifySha256(targetExe, expectedText))
-                {
-                    TryDeleteFile(targetExe);
-                    return null;
-                }
+                TryDeleteDirectory(updatesRoot);
+                return null;
             }
 
             progress?.Report(1.0);
@@ -226,7 +279,7 @@ public sealed class AppUpdateService
         }
         catch
         {
-            TryDeleteFile(targetExe);
+            TryDeleteDirectory(updatesRoot);
             return null;
         }
     }
@@ -276,20 +329,20 @@ public sealed class AppUpdateService
         }
     }
 
-    private static async Task<string?> ReadTextUrlAsync(string url, CancellationToken ct)
+    private static async Task<string?> ReadTextUrlAsync(Uri uri, CancellationToken ct)
     {
         try
         {
-            if (url.StartsWith("file://", StringComparison.OrdinalIgnoreCase) &&
-                Uri.TryCreate(url, UriKind.Absolute, out var uri))
+            if (string.Equals(uri.Scheme, Uri.UriSchemeFile, StringComparison.OrdinalIgnoreCase))
             {
                 return File.Exists(uri.LocalPath) ? await File.ReadAllTextAsync(uri.LocalPath, ct) : null;
             }
 
-            using var req = new HttpRequestMessage(HttpMethod.Get, url);
-            var token = Environment.GetEnvironmentVariable(UpdateTokenEnvVar);
-            if (!string.IsNullOrWhiteSpace(token))
-                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.Trim());
+            if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            using var req = new HttpRequestMessage(HttpMethod.Get, uri);
+            AttachAuthIfTrusted(req, uri);
 
             using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseContentRead, ct);
             return resp.IsSuccessStatusCode ? await resp.Content.ReadAsStringAsync(ct) : null;
@@ -300,9 +353,9 @@ public sealed class AppUpdateService
         }
     }
 
-    private static void TryDeleteFile(string path)
+    private static void TryDeleteDirectory(string path)
     {
-        try { if (File.Exists(path)) File.Delete(path); } catch { }
+        try { if (Directory.Exists(path)) Directory.Delete(path, recursive: true); } catch { }
     }
 
     private static string GetString(JsonElement obj, string prop)

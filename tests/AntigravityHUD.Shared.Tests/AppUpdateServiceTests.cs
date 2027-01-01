@@ -113,6 +113,48 @@ public sealed class AppUpdateServiceTests : IDisposable
         await File.WriteAllTextAsync(shaFile, new string('a', 64));
         var rejected = await updater.DownloadUpdateInstallerAsync(info!);
         Assert.Null(rejected);
+
+        // Clean up downloaded file's parent directory under shared data dir
+        var dlDir = Path.GetDirectoryName(downloaded!);
+        if (!string.IsNullOrWhiteSpace(dlDir) && Directory.Exists(dlDir))
+            Directory.Delete(dlDir, recursive: true);
+    }
+
+    [Fact]
+    public async Task DownloadUpdateInstallerAsync_RejectsMissingSha256Url()
+    {
+        var updater = new AppUpdateService();
+        var update = new AppUpdateInfo(
+            CurrentVersion: "1.2.0",
+            LatestVersion: "9.9.9",
+            DownloadUrl: "https://github.com/lionelvasko/AntigravityHUD/releases/download/v9.9.9/AntigravityHUD-Setup.exe",
+            Sha256Url: null,
+            ReleaseNotesUrl: "https://github.com/lionelvasko/AntigravityHUD/releases/tag/v9.9.9",
+            ReleaseName: "Test",
+            PublishedAtUtc: null);
+
+        var result = await updater.DownloadUpdateInstallerAsync(update);
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task CheckForUpdateAsync_RejectsPlainHttpFeed()
+    {
+        var updater = new AppUpdateService();
+        var settings = new UserSettings { UpdateFeedUrl = "http://example.com/latest.json" };
+        Assert.Null(await updater.CheckForUpdateAsync(settings, currentVersionOverride: "1.2.0"));
+    }
+
+    [Theory]
+    [InlineData("https://api.github.com/repos/lionelvasko/AntigravityHUD/releases/latest", true)]
+    [InlineData("https://github.com/lionelvasko/AntigravityHUD/releases/download/v1.2.0/setup.exe", true)]
+    [InlineData("https://objects.githubusercontent.com/file", true)]
+    [InlineData("https://release-assets.githubusercontent.com/file", true)]
+    [InlineData("http://api.github.com/repos/lionelvasko/AntigravityHUD/releases/latest", false)]
+    [InlineData("https://evil.example.com/api", false)]
+    public void IsTrustedTokenHost_AllowsOnlyGitHubHttpsHosts(string url, bool expected)
+    {
+        Assert.Equal(expected, AppUpdateService.IsTrustedTokenHost(new Uri(url)));
     }
 
     public void Dispose()

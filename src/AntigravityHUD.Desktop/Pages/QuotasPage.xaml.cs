@@ -87,12 +87,16 @@ public sealed partial class QuotasPage : Page
             {
                 bucketsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 var b = ordered[i];
-                var tier = HudFormatters.GetQuotaTier(b.RemainingPercent);
+                bool blockedByWeekly = HudFormatters.IsBucketBlockedByWeeklyCap(group, b);
+                int effectivePct = HudFormatters.GetEffectiveRemainingPercent(group, b);
+                double effectiveFrac = HudFormatters.GetEffectiveRemainingFraction(group, b);
+                var tier = blockedByWeekly ? Shared.Models.QuotaTier.Critical : HudFormatters.GetQuotaTier(effectivePct);
+                var dangerBrush = ThemeBrushHelper.Resolve(this, "HudDangerBrush", Color.FromArgb(255, 248, 113, 113));
                 var accent = tier switch
                 {
                     Shared.Models.QuotaTier.Healthy => ThemeBrushHelper.Resolve(this, "HudSuccessBrush", Color.FromArgb(255, 52, 211, 153)),
                     Shared.Models.QuotaTier.Warning => ThemeBrushHelper.Resolve(this, "HudWarnBrush", Color.FromArgb(255, 251, 191, 36)),
-                    Shared.Models.QuotaTier.Critical => ThemeBrushHelper.Resolve(this, "HudDangerBrush", Color.FromArgb(255, 248, 113, 113)),
+                    Shared.Models.QuotaTier.Critical => dangerBrush,
                     _ => ThemeBrushHelper.Resolve(this, "HudAccentBrush", Color.FromArgb(255, 96, 165, 250))
                 };
 
@@ -107,13 +111,22 @@ public sealed partial class QuotasPage : Page
                     GroupTitle: group.Name,
                     Window: b.Window,
                     WindowLabel: LocalizationService.T(l, b.Window == "5h" ? "quota.5h_short" : "quota.weekly_short"),
-                    Percent: b.RemainingPercent,
-                    Fraction: Math.Clamp(b.RemainingFraction, 0, 1),
-                    CountdownShort: HudFormatters.FormatCountdownShort(b, lang: l),
-                    CountdownLong: HudFormatters.FormatCountdownLong(b, lang: l),
-                    ResetLocalText: b.HasActiveReset ? $"{b.ResetTimeUtc!.Value.ToLocalTime():yyyy.MM.dd. HH:mm}" : LocalizationService.T(l, "quota.full_label"),
-                    HasActiveReset: b.HasActiveReset,
-                    Tier: tier));
+                    Percent: effectivePct,
+                    Fraction: effectiveFrac,
+                    CountdownShort: blockedByWeekly
+                        ? LocalizationService.T(l, "quota.weekly_cap_reached")
+                        : HudFormatters.FormatCountdownShort(b, lang: l),
+                    CountdownLong: blockedByWeekly
+                        ? LocalizationService.T(l, "quota.blocked_by_weekly_detail")
+                        : HudFormatters.FormatCountdownLong(b, lang: l),
+                    ResetLocalText: blockedByWeekly
+                        ? LocalizationService.T(l, "quota.weekly_cap_reached")
+                        : b.HasActiveReset
+                            ? $"{b.ResetTimeUtc!.Value.ToLocalTime():yyyy.MM.dd. HH:mm}"
+                            : LocalizationService.T(l, "quota.full_label"),
+                    HasActiveReset: !blockedByWeekly && b.HasActiveReset,
+                    Tier: tier,
+                    IsBlockedByWeeklyCap: blockedByWeekly));
                 row.Children.Add(gauge);
 
                 var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 4 };
@@ -126,21 +139,26 @@ public sealed partial class QuotasPage : Page
                 });
                 info.Children.Add(new TextBlock
                 {
-                    Text = b.HasActiveReset
-                        ? LocalizationService.Tf(l, "quota.reset_at", b.ResetTimeUtc!.Value.ToLocalTime().ToString("MM.dd. HH:mm"), HudFormatters.FormatCountdownLong(b, lang: l))
-                        : LocalizationService.T(l, "quota.full_no_active_window"),
+                    Text = blockedByWeekly
+                        ? LocalizationService.T(l, "quota.blocked_by_weekly_detail")
+                        : b.HasActiveReset
+                            ? LocalizationService.Tf(l, "quota.reset_at", b.ResetTimeUtc!.Value.ToLocalTime().ToString("MM.dd. HH:mm"), HudFormatters.FormatCountdownLong(b, lang: l))
+                            : LocalizationService.T(l, "quota.full_no_active_window"),
                     FontSize = 11.5,
-                    Foreground = secondary
+                    Foreground = blockedByWeekly ? dangerBrush : secondary
                 });
 
-                // Sleek thin progress strip
+                // Sleek thin progress strip (avoid drawing a fake sliver when quota is 0%)
                 var pTrack = new Grid { Height = 6, Margin = new Thickness(0, 4, 0, 0) };
                 pTrack.Children.Add(new Border { Background = track, CornerRadius = new CornerRadius(3) });
-                var pFill = new Grid();
-                pFill.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(b.RemainingFraction, 0.02), GridUnitType.Star) });
-                pFill.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(1.0 - b.RemainingFraction, 0.0001), GridUnitType.Star) });
-                pFill.Children.Add(new Border { Background = accent, CornerRadius = new CornerRadius(3) });
-                pTrack.Children.Add(pFill);
+                if (effectiveFrac > 0.001)
+                {
+                    var pFill = new Grid();
+                    pFill.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(effectiveFrac, 0.02), GridUnitType.Star) });
+                    pFill.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(1.0 - effectiveFrac, 0.0001), GridUnitType.Star) });
+                    pFill.Children.Add(new Border { Background = accent, CornerRadius = new CornerRadius(3) });
+                    pTrack.Children.Add(pFill);
+                }
                 info.Children.Add(pTrack);
 
                 Grid.SetColumn(info, 1);

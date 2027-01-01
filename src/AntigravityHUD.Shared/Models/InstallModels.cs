@@ -12,7 +12,7 @@ public enum HudFeature
 
 public sealed class InstallManifest
 {
-    public string Version { get; set; } = "1.1.0";
+    public string Version { get; set; } = "1.2.0";
     public string InstallDirectory { get; set; } = "";
     public bool TrayInstalled { get; set; }
     public bool DesktopInstalled { get; set; }

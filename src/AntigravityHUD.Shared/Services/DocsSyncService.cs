@@ -22,7 +22,7 @@ public sealed partial class DocsSyncService
 
     static DocsSyncService()
     {
-        Http.DefaultRequestHeaders.UserAgent.ParseAdd("AntigravityHUD/1.0");
+        Http.DefaultRequestHeaders.UserAgent.ParseAdd($"AntigravityHUD/{AppUpdateService.GetCurrentAppVersion()}");
     }
 
     public async Task<bool> SyncLiveDocsAsync(CachedState state, bool force = false, CancellationToken ct = default)
@@ -914,11 +914,13 @@ public sealed partial class DocsSyncService
 
     private static string ToFullUrl(string pathOrUrl)
     {
-        if (pathOrUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            pathOrUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-            return pathOrUrl;
-        if (!pathOrUrl.StartsWith('/')) pathOrUrl = "/" + pathOrUrl;
-        return "https://antigravity.google" + pathOrUrl;
+        var trimmed = pathOrUrl.Trim();
+        if (trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return trimmed;
+        if (trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+            return "https://" + trimmed["http://".Length..];
+        if (!trimmed.StartsWith('/')) trimmed = "/" + trimmed;
+        return "https://antigravity.google" + trimmed;
     }
 
     private static string GetStr(JsonElement obj, string prop)

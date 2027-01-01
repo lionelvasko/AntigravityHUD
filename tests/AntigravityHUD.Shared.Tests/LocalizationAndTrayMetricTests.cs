@@ -162,6 +162,36 @@ public sealed class LocalizationAndTrayMetricTests
     }
 
     [Fact]
+    public void TrayMetricResolver_Blocks5hWhenWeeklyIsZero()
+    {
+        var usage = new UsageSnapshot
+        {
+            Groups =
+            [
+                new QuotaGroup
+                {
+                    Name = "Claude / 3rd-party",
+                    Buckets =
+                    [
+                        new QuotaBucket { Window = "5h", RemainingFraction = 1.0 },
+                        new QuotaBucket { Window = "weekly", RemainingFraction = 0.0 }
+                    ]
+                }
+            ]
+        };
+
+        var res = TrayMetricResolver.Resolve(usage, new UserSettings
+        {
+            Language = "en",
+            TrayMetricSource = "Claude",
+            TrayMetricWindow = "5h"
+        });
+
+        Assert.Equal(0, res.Percent);
+        Assert.Contains("Claude 5h: 0%", res.Tooltip);
+    }
+
+    [Fact]
     public void CreateQuotaIcon_WorksForAllSourcesAndTaskbarThemes()
     {
         foreach (var src in new[] { "Auto", "Gemini", "Claude" })

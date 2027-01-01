@@ -124,11 +124,15 @@ public sealed partial class OverviewPage : Page
                 });
                 stack.Children.Add(new TextBlock
                 {
-                    Text = g.HasActiveReset
-                        ? LocalizationService.Tf(l, "quota.reset_prefix", g.CountdownShort)
-                        : LocalizationService.T(l, "quota.full_label"),
+                    Text = g.IsBlockedByWeeklyCap
+                        ? LocalizationService.T(l, "quota.weekly_cap_reached")
+                        : g.HasActiveReset
+                            ? LocalizationService.Tf(l, "quota.reset_prefix", g.CountdownShort)
+                            : LocalizationService.T(l, "quota.full_label"),
                     FontSize = 11.5,
-                    Foreground = muted,
+                    Foreground = g.IsBlockedByWeeklyCap
+                        ? ThemeBrushHelper.Resolve(this, "HudDangerBrush", Color.FromArgb(255, 248, 113, 113))
+                        : muted,
                     HorizontalAlignment = HorizontalAlignment.Center
                 });
 

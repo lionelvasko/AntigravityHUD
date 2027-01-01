@@ -119,6 +119,100 @@ public sealed class HudFormattersAndChartsTests
         Assert.Equal(5, items[^1].QuotaCostScore);
     }
 
+    [Theory]
+    [InlineData("en", "Weekly cap reached")]
+    [InlineData("hu", "Heti limit elérve")]
+    [InlineData("de", "Wochenlimit erreicht")]
+    public void BuildQuotaGauges_Blocks5hWhenWeeklyIsZero(string lang, string expectedLabel)
+    {
+        var state = new CachedState
+        {
+            Usage = new UsageSnapshot
+            {
+                Groups =
+                [
+                    new QuotaGroup
+                    {
+                        Name = "Claude / 3P",
+                        Buckets =
+                        [
+                            new QuotaBucket { Window = "5h", RemainingFraction = 1.0 },
+                            new QuotaBucket { Window = "weekly", RemainingFraction = 0.0, ResetTimeUtc = DateTimeOffset.UtcNow.AddDays(2) }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        var gauges = ChartDataBuilder.BuildQuotaGauges(state, new UserSettings(), lang: lang);
+        var g5h = gauges.First(g => g.Window == "5h");
+        Assert.Equal(0, g5h.Percent);
+        Assert.Equal(0.0, g5h.Fraction);
+        Assert.Equal(QuotaTier.Critical, g5h.Tier);
+        Assert.True(g5h.IsBlockedByWeeklyCap);
+        Assert.Equal(expectedLabel, g5h.CountdownShort);
+        Assert.False(g5h.HasActiveReset);
+
+        var (_, _, c5, cw) = ChartDataBuilder.ExtractSnapshotPercents(state.Usage);
+        Assert.Equal(0, c5);
+        Assert.Equal(0, cw);
+    }
+
+    [Fact]
+    public void BuildQuotaGauges_DoesNotClamp5hWhenWeeklyIsPositive()
+    {
+        var state = new CachedState
+        {
+            Usage = new UsageSnapshot
+            {
+                Groups =
+                [
+                    new QuotaGroup
+                    {
+                        Name = "Gemini Models",
+                        Buckets =
+                        [
+                            new QuotaBucket { Window = "5h", RemainingFraction = 0.80 },
+                            new QuotaBucket { Window = "weekly", RemainingFraction = 0.60 }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        var gauges = ChartDataBuilder.BuildQuotaGauges(state, new UserSettings(), lang: "en");
+        var g5h = gauges.First(g => g.Window == "5h");
+        Assert.Equal(80, g5h.Percent);
+        Assert.False(g5h.IsBlockedByWeeklyCap);
+        Assert.Equal(QuotaTier.Healthy, g5h.Tier);
+    }
+
+    [Theory]
+    [InlineData("1.3.0-beta.1", "1.2.0", true)]
+    [InlineData("1.2.0", "1.2.0-beta.1", true)]
+    [InlineData("1.2.0-beta.1", "1.2.0", false)]
+    [InlineData("1.2.0-beta.2", "1.2.0-beta.1", true)]
+    [InlineData("v1.2.0", "1.2.0", false)]
+    [InlineData("1.2.1", "1.2.0", true)]
+    public void IsNewerVersion_SupportsSemVerPreRelease(string latest, string current, bool expected)
+    {
+        Assert.Equal(expected, HudFormatters.IsNewerVersion(latest, current));
+    }
+
+    [Theory]
+    [InlineData("https://antigravity.google/docs/models", true)]
+    [InlineData("https://github.com/lionelvasko/AntigravityHUD", true)]
+    [InlineData("http://antigravity.google/docs/models", false)]
+    [InlineData("file:///C:/Windows/System32/cmd.exe", false)]
+    [InlineData("ms-msdt:/id PCWDiagnostic", false)]
+    [InlineData(@"C:\temp\evil.exe", false)]
+    [InlineData("", false)]
+    public void TryValidateExternalHttpsUrl_AllowsOnlyHttps(string rawUrl, bool expected)
+    {
+        Assert.Equal(expected, HudFormatters.TryValidateExternalHttpsUrl(rawUrl, out var uri));
+        if (expected) Assert.NotNull(uri);
+    }
+
     private static CachedState CreateSampleState(DateTimeOffset? fetched = null) => new()
     {
         Usage = new UsageSnapshot

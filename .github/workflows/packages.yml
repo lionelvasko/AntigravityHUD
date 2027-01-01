@@ -11,19 +11,21 @@ on:
   workflow_dispatch:
     inputs:
       package_version:
-        description: 'Explicit NuGet package version (e.g. 1.1.0)'
+        description: 'Explicit NuGet package version (e.g. 1.2.0)'
         required: false
         type: string
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   publish-nuget:
     name: publish-nuget
     runs-on: windows-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
     defaults:
       run:
         shell: pwsh
@@ -34,28 +36,35 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup .NET 11 SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: '11.0.x'
 
       - name: Compute package version
         id: ver
+        env:
+          INPUT_PKG_VERSION: ${{ github.event.inputs.package_version }}
+          GITHUB_REF_NAME_VAL: ${{ github.ref_name }}
+          GITHUB_REF_VAL: ${{ github.ref }}
         run: |
-          $manual = "${{ github.event.inputs.package_version }}"
+          $manual = $env:INPUT_PKG_VERSION
           if (-not [string]::IsNullOrWhiteSpace($manual)) {
             $pkgVer = $manual.Trim().TrimStart('v', 'V')
           }
-          elseif ("${{ github.ref }}" -like "refs/tags/v*") {
-            $pkgVer = "${{ github.ref_name }}".TrimStart('v', 'V')
+          elseif ($env:GITHUB_REF_VAL -like "refs/tags/v*") {
+            $pkgVer = $env:GITHUB_REF_NAME_VAL.TrimStart('v', 'V')
           }
           else {
             [xml]$proj = Get-Content "src/AntigravityHUD.Shared/AntigravityHUD.Shared.csproj"
             $base = $proj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
-            if ([string]::IsNullOrWhiteSpace($base)) { $base = "1.1.0" }
+            if ([string]::IsNullOrWhiteSpace($base)) { $base = "1.2.0" }
             $pkgVer = "$base-ci.${{ github.run_number }}"
+          }
+          if ($pkgVer -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.]+)?$') {
+            throw "Invalid package version format: $pkgVer"
           }
           Write-Host "Publishing AntigravityHUD.Shared version: $pkgVer"
           "version=$pkgVer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8

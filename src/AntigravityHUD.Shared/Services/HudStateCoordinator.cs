@@ -119,9 +119,7 @@ public sealed class HudStateCoordinator
             Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "AntigravityHUD.Desktop", "bin", "Debug", "net11.0-windows10.0.22621.0", "win-x64", "AntigravityHUD.Desktop.exe")),
             Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "AntigravityHUD.Desktop", "bin", "x64", "Release", "net11.0-windows10.0.22621.0", "win-x64", "AntigravityHUD.Desktop.exe")),
             Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "AntigravityHUD.Desktop", "bin", "x64", "Debug", "net11.0-windows10.0.22621.0", "win-x64", "AntigravityHUD.Desktop.exe")),
-            Path.GetFullPath(Path.Combine(baseDir, "..", "src", "AntigravityHUD.Desktop", "bin", "Release", "net11.0-windows10.0.22621.0", "win-x64", "AntigravityHUD.Desktop.exe")),
-            @"D:\AntigravityHUD\dist-desktop\AntigravityHUD.Desktop.exe",
-            @"D:\AntigravityHUD\dist\AntigravityHUD.Desktop.exe"
+            Path.GetFullPath(Path.Combine(baseDir, "..", "src", "AntigravityHUD.Desktop", "bin", "Release", "net11.0-windows10.0.22621.0", "win-x64", "AntigravityHUD.Desktop.exe"))
         ]);
 
         return candidates.FirstOrDefault(File.Exists);
@@ -146,8 +144,7 @@ public sealed class HudStateCoordinator
             Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "AntigravityHUD.Tray", "bin", "Release", "net11.0-windows", "win-x64", "AntigravityHUD.exe")),
             Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "AntigravityHUD.Tray", "bin", "Debug", "net11.0-windows", "win-x64", "AntigravityHUD.exe")),
             Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "AntigravityHUD.Tray", "bin", "x64", "Release", "net11.0-windows", "win-x64", "AntigravityHUD.exe")),
-            Path.GetFullPath(Path.Combine(baseDir, "..", "src", "AntigravityHUD.Tray", "bin", "Release", "net11.0-windows", "win-x64", "AntigravityHUD.exe")),
-            @"D:\AntigravityHUD\dist\AntigravityHUD.exe"
+            Path.GetFullPath(Path.Combine(baseDir, "..", "src", "AntigravityHUD.Tray", "bin", "Release", "net11.0-windows", "win-x64", "AntigravityHUD.exe"))
         ]);
 
         return candidates.FirstOrDefault(File.Exists);

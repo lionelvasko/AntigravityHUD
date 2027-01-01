@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using AntigravityHUD.Shared.Formatting;
 using AntigravityHUD.Shared.Models;
 
 namespace AntigravityHUD.Shared.Services;
@@ -199,9 +200,9 @@ public sealed class AgyCliService
                     snapshot.RemainingCredits = credits;
                 }
                 var uri = GetString(data, "upgrade_uri");
-                if (!string.IsNullOrWhiteSpace(uri))
+                if (HudFormatters.TryValidateExternalHttpsUrl(uri, out var validUri))
                 {
-                    snapshot.CreditsUpgradeUri = uri;
+                    snapshot.CreditsUpgradeUri = validUri!.AbsoluteUri;
                 }
             }
         }
@@ -288,6 +289,7 @@ public sealed class AgyCliService
             catch (OperationCanceledException)
             {
                 try { process.Kill(entireProcessTree: true); } catch { }
+                try { await Task.WhenAll(stdoutTask, stderrTask).WaitAsync(TimeSpan.FromSeconds(1)); } catch { }
                 return new ProcessResult(-1, "", "Timed out.");
             }
 

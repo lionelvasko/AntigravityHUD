@@ -66,10 +66,18 @@ public static class InstallManifestService
     {
         Directory.CreateDirectory(installDirectory);
         var path = Path.Combine(installDirectory, ManifestFileName);
-        var tmp = $"{path}.{Environment.ProcessId}.tmp";
-        var json = JsonSerializer.Serialize(manifest, JsonOpts);
-        File.WriteAllText(tmp, json);
-        File.Move(tmp, path, overwrite: true);
+        var tmp = $"{path}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            var json = JsonSerializer.Serialize(manifest, JsonOpts);
+            File.WriteAllText(tmp, json);
+            File.Move(tmp, path, overwrite: true);
+        }
+        catch
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            throw;
+        }
     }
 
     public static FeatureDiff ComputeFeatureDiff(HudFeature existing, HudFeature desired) => new(

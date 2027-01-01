@@ -75,7 +75,7 @@ internal static class DashboardAdaptiveCard
                                             ["type"] = "ActionSet",
                                             ["actions"] = new object[]
                                             {
-                                                ExecuteAction("â†»", "refresh", LocalizationService.T(l, "widget.act_refresh_tip"))
+                                                ExecuteAction("↻", "refresh", LocalizationService.T(l, "widget.act_refresh_tip"))
                                             }
                                         }
                                     }
@@ -390,11 +390,19 @@ internal static class DashboardAdaptiveCard
         var c5 = claudeGroup?.Buckets.FirstOrDefault(b => b.Window == "5h");
         var cw = claudeGroup?.Buckets.FirstOrDefault(b => b.Window == "weekly");
 
+        int? g5Pct = gemGroup is not null && g5 is not null ? HudFormatters.GetEffectiveRemainingPercent(gemGroup, g5) : null;
+        int? gwPct = gemGroup is not null && gw is not null ? HudFormatters.GetEffectiveRemainingPercent(gemGroup, gw) : null;
+        int? c5Pct = claudeGroup is not null && c5 is not null ? HudFormatters.GetEffectiveRemainingPercent(claudeGroup, c5) : null;
+        int? cwPct = claudeGroup is not null && cw is not null ? HudFormatters.GetEffectiveRemainingPercent(claudeGroup, cw) : null;
+
+        bool g5Blocked = gemGroup is not null && g5 is not null && HudFormatters.IsBucketBlockedByWeeklyCap(gemGroup, g5);
+        bool c5Blocked = claudeGroup is not null && c5 is not null && HudFormatters.IsBucketBlockedByWeeklyCap(claudeGroup, c5);
+
         int? lowest = null;
-        foreach (var b in new[] { g5, gw, c5, cw })
+        foreach (var pct in new[] { g5Pct, gwPct, c5Pct, cwPct })
         {
-            if (b is null) continue;
-            lowest = !lowest.HasValue ? b.RemainingPercent : Math.Min(lowest.Value, b.RemainingPercent);
+            if (!pct.HasValue) continue;
+            lowest = !lowest.HasValue ? pct.Value : Math.Min(lowest.Value, pct.Value);
         }
 
         string statusDotPreset = !string.IsNullOrWhiteSpace(state.Usage.ErrorMessage)
@@ -409,19 +417,15 @@ internal static class DashboardAdaptiveCard
 
         var updatedLocal = state.Usage.Groups.Count > 0
             ? state.Usage.FetchedAtUtc.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture)
-            : "â€“";
+            : "–";
 
         var cliVer = string.IsNullOrWhiteSpace(state.Usage.InstalledCliVersion)
-            ? "CLI â€“"
+            ? "CLI –"
             : $"CLI v{state.Usage.InstalledCliVersion}";
 
-        if (!string.IsNullOrWhiteSpace(state.Releases.LatestCliVersion) &&
-            !string.IsNullOrWhiteSpace(state.Usage.InstalledCliVersion) &&
-            Version.TryParse(state.Releases.LatestCliVersion.TrimStart('v'), out var lv) &&
-            Version.TryParse(state.Usage.InstalledCliVersion.TrimStart('v'), out var cv) &&
-            lv > cv)
+        if (HudFormatters.IsNewerVersion(state.Releases.LatestCliVersion, state.Usage.InstalledCliVersion))
         {
-            cliVer = $"CLI {state.Usage.InstalledCliVersion} â†’ {state.Releases.LatestCliVersion}";
+            cliVer = $"CLI {state.Usage.InstalledCliVersion} → {state.Releases.LatestCliVersion}";
         }
 
         var priceRows = state.Catalog
@@ -446,7 +450,7 @@ internal static class DashboardAdaptiveCard
                         "${0:0.##} / ${1:0.##}",
                         m.InputPricePer1M!.Value,
                         m.OutputPricePer1M!.Value),
-                    ["mult"] = string.Format(CultureInfo.InvariantCulture, "{0:0.0}Ã—", mult),
+                    ["mult"] = string.Format(CultureInfo.InvariantCulture, "{0:0.0}×", mult),
                     ["multColor"] = multColor
                 };
             })
@@ -459,7 +463,7 @@ internal static class DashboardAdaptiveCard
 
         string creditsVal = state.Usage.RemainingCredits.HasValue
             ? state.Usage.RemainingCredits.Value.ToString("0.##", CultureInfo.InvariantCulture)
-            : "â€“";
+            : "–";
         string creditsText = LocalizationService.Tf(l, "widget.ai_credits", creditsVal);
 
         string releaseBanner = !string.IsNullOrWhiteSpace(state.Releases.LatestModelVersion)
@@ -470,7 +474,7 @@ internal static class DashboardAdaptiveCard
         var updatedShort = LocalizationService.Tf(l, "updated.at_time", updatedLocal);
         var headerMeta = !string.IsNullOrWhiteSpace(state.Usage.ErrorMessage)
             ? LocalizationService.T(l, "widget.cli_error")
-            : $"{updatedShort} Â· {LocalizationService.T(l, "widget.personal_account")}";
+            : $"{updatedShort} · {LocalizationService.T(l, "widget.personal_account")}";
 
         var data = new Dictionary<string, object>
         {
@@ -479,24 +483,24 @@ internal static class DashboardAdaptiveCard
             ["headerMeta"] = headerMeta,
             ["cliBadge"] = cliVer,
 
-            ["gemini5hPct"] = g5 is not null ? $"{g5.RemainingPercent}%" : "â€“",
-            ["gemini5hColor"] = QuotaColor(g5?.RemainingPercent),
-            ["gemini5hBar"] = WidgetProgressBarRenderer.GetProgressBarDataUri(g5?.RemainingPercent),
-            ["gemini5hReset"] = LocalizationService.FormatCountdownLong(g5, l),
+            ["gemini5hPct"] = g5Pct.HasValue ? $"{g5Pct.Value}%" : "–",
+            ["gemini5hColor"] = QuotaColor(g5Pct),
+            ["gemini5hBar"] = WidgetProgressBarRenderer.GetProgressBarDataUri(g5Pct),
+            ["gemini5hReset"] = g5Blocked ? LocalizationService.T(l, "quota.weekly_cap_reached") : LocalizationService.FormatCountdownLong(g5, l),
 
-            ["geminiWeeklyPct"] = gw is not null ? $"{gw.RemainingPercent}%" : "â€“",
-            ["geminiWeeklyColor"] = QuotaColor(gw?.RemainingPercent),
-            ["geminiWeeklyBar"] = WidgetProgressBarRenderer.GetProgressBarDataUri(gw?.RemainingPercent),
+            ["geminiWeeklyPct"] = gwPct.HasValue ? $"{gwPct.Value}%" : "–",
+            ["geminiWeeklyColor"] = QuotaColor(gwPct),
+            ["geminiWeeklyBar"] = WidgetProgressBarRenderer.GetProgressBarDataUri(gwPct),
             ["geminiWeeklyReset"] = LocalizationService.FormatCountdownLong(gw, l),
 
-            ["claude5hPct"] = c5 is not null ? $"{c5.RemainingPercent}%" : "â€“",
-            ["claude5hColor"] = QuotaColor(c5?.RemainingPercent),
-            ["claude5hBar"] = WidgetProgressBarRenderer.GetProgressBarDataUri(c5?.RemainingPercent),
-            ["claude5hReset"] = LocalizationService.FormatCountdownLong(c5, l),
+            ["claude5hPct"] = c5Pct.HasValue ? $"{c5Pct.Value}%" : "–",
+            ["claude5hColor"] = QuotaColor(c5Pct),
+            ["claude5hBar"] = WidgetProgressBarRenderer.GetProgressBarDataUri(c5Pct),
+            ["claude5hReset"] = c5Blocked ? LocalizationService.T(l, "quota.weekly_cap_reached") : LocalizationService.FormatCountdownLong(c5, l),
 
-            ["claudeWeeklyPct"] = cw is not null ? $"{cw.RemainingPercent}%" : "â€“",
-            ["claudeWeeklyColor"] = QuotaColor(cw?.RemainingPercent),
-            ["claudeWeeklyBar"] = WidgetProgressBarRenderer.GetProgressBarDataUri(cw?.RemainingPercent),
+            ["claudeWeeklyPct"] = cwPct.HasValue ? $"{cwPct.Value}%" : "–",
+            ["claudeWeeklyColor"] = QuotaColor(cwPct),
+            ["claudeWeeklyBar"] = WidgetProgressBarRenderer.GetProgressBarDataUri(cwPct),
             ["claudeWeeklyReset"] = LocalizationService.FormatCountdownLong(cw, l),
 
             ["comboSummary"] = comboSummary,

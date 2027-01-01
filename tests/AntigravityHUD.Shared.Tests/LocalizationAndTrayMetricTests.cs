@@ -204,4 +204,41 @@ public sealed class LocalizationAndTrayMetricTests
             }
         }
     }
+
+    [Fact]
+    public void Localization_ContainsNoMojibakeSequences()
+    {
+        string[] markers = ["\u00C3", "\u00C2\u00B7", "\u00E2\u20AC", "\u00E2\u2020", "\u00E2\u0153", "\uFFFD"];
+        void AssertClean(string? value, string context)
+        {
+            if (string.IsNullOrEmpty(value)) return;
+            foreach (var marker in markers)
+            {
+                Assert.False(value.Contains(marker, StringComparison.Ordinal),
+                    $"Mojibake marker '{marker}' found in {context}: {value}");
+            }
+        }
+
+        foreach (var lang in new[] { "hu", "en", "de" })
+        {
+            foreach (var key in LocalizationService.GetAllKeys())
+                AssertClean(LocalizationService.T(lang, key), $"{lang}:{key}");
+
+            foreach (var item in ChartDataBuilder.BuildEffortVisualItems(lang))
+            {
+                AssertClean(item.Guide.TaskTitleHu, $"{lang}:effort:{item.Guide.TaskTitleHu}");
+                AssertClean(item.Guide.QuotaImpactHu, $"{lang}:effort:impact");
+                AssertClean(item.Guide.TipHu, $"{lang}:effort:tip");
+            }
+
+            var plans = DocsSyncService.BuildPlans(null);
+            foreach (var plan in LocalizationService.BuildLocalizedPlans(plans, lang))
+            {
+                AssertClean(plan.Name, $"{lang}:plan:{plan.Name}");
+                AssertClean(plan.QuotaCycleHu, $"{lang}:plan:cycle");
+                foreach (var h in plan.HighlightsHu)
+                    AssertClean(h, $"{lang}:plan:highlight");
+            }
+        }
+    }
 }

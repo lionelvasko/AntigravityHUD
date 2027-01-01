@@ -13,13 +13,19 @@ internal static class DashboardAdaptiveCard
         WriteIndented = false
     };
 
+    private const string MidDot = "\u00B7";
+    private const string MultSign = "\u00D7";
+    private const string EnDash = "\u2013";
+    private const string RightArrow = "\u2192";
+    private const string RefreshGlyph = "\u21BB";
+
     public static string BuildTemplateJson(string lang = "en")
     {
         var l = LocalizationService.NormalizeLanguage(lang);
-        string lbl5h = LocalizationService.T(l, "quota.5h_short");
+        string lbl5h = LocalizationService.T(l, "tray.win_5h");
         string lblWk = LocalizationService.T(l, "quota.weekly_short");
-        string geminiShort = LocalizationService.T(l, "widget.gemini_short");
-        string claudeShort = LocalizationService.T(l, "widget.claude_short");
+        string geminiName = LocalizationService.T(l, "widget.gemini_short");
+        const string claudeName = "Claude";
         string pad6Uri = WidgetProgressBarRenderer.GetTransparentSpacerDataUri(6);
 
         var card = new Dictionary<string, object>
@@ -29,7 +35,7 @@ internal static class DashboardAdaptiveCard
             ["version"] = "1.5",
             ["body"] = new object[]
             {
-                // SMALL LAYOUT (no duplicate title; Win11 frame renders icon + app name)
+                // SMALL LAYOUT: clean single status header + 2 radial gauge tiles (Gemini 5h / Claude 5h)
                 new Dictionary<string, object>
                 {
                     ["type"] = "Container",
@@ -40,6 +46,7 @@ internal static class DashboardAdaptiveCard
                         new Dictionary<string, object>
                         {
                             ["type"] = "ColumnSet",
+                            ["spacing"] = "None",
                             ["columns"] = new object[]
                             {
                                 new Dictionary<string, object>
@@ -75,23 +82,21 @@ internal static class DashboardAdaptiveCard
                                             ["type"] = "ActionSet",
                                             ["actions"] = new object[]
                                             {
-                                                ExecuteAction("↻", "refresh", LocalizationService.T(l, "widget.act_refresh_tip"))
+                                                ExecuteAction(RefreshGlyph, "refresh", LocalizationService.T(l, "widget.act_refresh_tip"))
                                             }
                                         }
                                     }
                                 }
                             }
                         },
-                        PaddedEmphasisCard(
-                        [
-                            CompactQuotaBarRow($"{geminiShort} {LocalizationService.T(l, "tray.win_5h")}", "${gemini5hPct}", "${gemini5hColor}", "${gemini5hBar}", spacing: "None"),
-                            CompactQuotaBarRow($"{geminiShort} {LocalizationService.T(l, "tray.win_weekly")}", "${geminiWeeklyPct}", "${geminiWeeklyColor}", "${geminiWeeklyBar}", spacing: "Small"),
-                            CompactQuotaBarRow($"Claude {LocalizationService.T(l, "tray.win_5h")}", "${claude5hPct}", "${claude5hColor}", "${claude5hBar}", spacing: "Small")
-                        ], pad6Uri, spacing: "Small")
+                        BuildGaugeRow(
+                            BuildGaugeTile($"{geminiName} {lbl5h}", "${gemini5hRing}", "${gemini5hPct}", "${gemini5hColor}", "${gemini5hReset}", "${gemini5hResetColor}", pad6Uri),
+                            BuildGaugeTile($"{claudeName} {lbl5h}", "${claude5hRing}", "${claude5hPct}", "${claude5hColor}", "${claude5hReset}", "${claude5hResetColor}", pad6Uri),
+                            spacing: "Small")
                     }
                 },
 
-                // MEDIUM & LARGE SHARED LAYOUT (no duplicate title)
+                // MEDIUM & LARGE SHARED LAYOUT: Tray-style 2x2 radial gauge grid + clean AI Credits strip
                 new Dictionary<string, object>
                 {
                     ["type"] = "Container",
@@ -99,7 +104,7 @@ internal static class DashboardAdaptiveCard
                     ["spacing"] = "None",
                     ["items"] = new object[]
                     {
-                        // Compact single-line status bar
+                        // Minimal single-line status bar
                         new Dictionary<string, object>
                         {
                             ["type"] = "ColumnSet",
@@ -140,53 +145,19 @@ internal static class DashboardAdaptiveCard
                             }
                         },
 
-                        // 2-column quota cards with crisp 8px gutter
-                        new Dictionary<string, object>
-                        {
-                            ["type"] = "ColumnSet",
-                            ["spacing"] = "Small",
-                            ["columns"] = new object[]
-                            {
-                                new Dictionary<string, object>
-                                {
-                                    ["type"] = "Column",
-                                    ["width"] = "stretch",
-                                    ["items"] = new object[]
-                                    {
-                                        BuildProviderCard(
-                                            geminiShort,
-                                            WidgetProgressBarRenderer.GetDotDataUri("gemini"),
-                                            lbl5h, "${gemini5hPct}", "${gemini5hColor}", "${gemini5hBar}", "${gemini5hReset}",
-                                            lblWk, "${geminiWeeklyPct}", "${geminiWeeklyColor}", "${geminiWeeklyBar}", "${geminiWeeklyReset}",
-                                            pad6Uri)
-                                    }
-                                },
-                                new Dictionary<string, object>
-                                {
-                                    ["type"] = "Column",
-                                    ["width"] = "8px",
-                                    ["spacing"] = "None",
-                                    ["items"] = Array.Empty<object>()
-                                },
-                                new Dictionary<string, object>
-                                {
-                                    ["type"] = "Column",
-                                    ["width"] = "stretch",
-                                    ["spacing"] = "None",
-                                    ["items"] = new object[]
-                                    {
-                                        BuildProviderCard(
-                                            claudeShort,
-                                            WidgetProgressBarRenderer.GetDotDataUri("claude"),
-                                            lbl5h, "${claude5hPct}", "${claude5hColor}", "${claude5hBar}", "${claude5hReset}",
-                                            lblWk, "${claudeWeeklyPct}", "${claudeWeeklyColor}", "${claudeWeeklyBar}", "${claudeWeeklyReset}",
-                                            pad6Uri)
-                                    }
-                                }
-                            }
-                        },
+                        // Row 1: Gemini 5h & Weekly
+                        BuildGaugeRow(
+                            BuildGaugeTile($"{geminiName} {MidDot} {lbl5h}", "${gemini5hRing}", "${gemini5hPct}", "${gemini5hColor}", "${gemini5hReset}", "${gemini5hResetColor}", pad6Uri),
+                            BuildGaugeTile($"{geminiName} {MidDot} {lblWk}", "${geminiWeeklyRing}", "${geminiWeeklyPct}", "${geminiWeeklyColor}", "${geminiWeeklyReset}", "Default", pad6Uri),
+                            spacing: "Small"),
 
-                        // Compact summary strip
+                        // Row 2: Claude 5h & Weekly
+                        BuildGaugeRow(
+                            BuildGaugeTile($"{claudeName} {MidDot} {lbl5h}", "${claude5hRing}", "${claude5hPct}", "${claude5hColor}", "${claude5hReset}", "${claude5hResetColor}", pad6Uri),
+                            BuildGaugeTile($"{claudeName} {MidDot} {lblWk}", "${claudeWeeklyRing}", "${claudeWeeklyPct}", "${claudeWeeklyColor}", "${claudeWeeklyReset}", "Default", pad6Uri),
+                            spacing: "Small"),
+
+                        // Clean single-line AI Credits strip
                         PaddedEmphasisCard(
                         [
                             new Dictionary<string, object>
@@ -202,7 +173,7 @@ internal static class DashboardAdaptiveCard
                                         ["verticalContentAlignment"] = "Center",
                                         ["items"] = new object[]
                                         {
-                                            Text("${comboSummary}", "Small", true, "Default", isSubtle: false, wrap: false)
+                                            Text(LocalizationService.T(l, "tray.credits_short"), "Small", true, "Default", isSubtle: false, wrap: false)
                                         }
                                     },
                                     new Dictionary<string, object>
@@ -212,14 +183,14 @@ internal static class DashboardAdaptiveCard
                                         ["verticalContentAlignment"] = "Center",
                                         ["items"] = new object[]
                                         {
-                                            Text("${creditsText}", "Small", false, "Default", isSubtle: true, wrap: false, align: "Right")
+                                            Text("${creditsValue}", "Small", true, "Accent", isSubtle: false, wrap: false, align: "Right")
                                         }
                                     }
                                 }
                             }
                         ], pad6Uri, spacing: "Small"),
 
-                        // LARGE ONLY: Clean Live Pricing Card + Compact 2-line Footer
+                        // LARGE ONLY: Airy top-3 live model prices card (no effort/banner clutter)
                         new Dictionary<string, object>
                         {
                             ["type"] = "Container",
@@ -313,47 +284,7 @@ internal static class DashboardAdaptiveCard
                                             }
                                         }
                                     }
-                                ], pad6Uri, spacing: "None"),
-
-                                // Clean compact 2-line footer (never breaks mid-number)
-                                new Dictionary<string, object>
-                                {
-                                    ["type"] = "Container",
-                                    ["spacing"] = "Small",
-                                    ["items"] = new object[]
-                                    {
-                                        Text(LocalizationService.T(l, "widget.effort_compact"), "Small", false, "Default", isSubtle: true, wrap: false),
-                                        new Dictionary<string, object>
-                                        {
-                                            ["type"] = "ColumnSet",
-                                            ["spacing"] = "Small",
-                                            ["columns"] = new object[]
-                                            {
-                                                new Dictionary<string, object>
-                                                {
-                                                    ["type"] = "Column",
-                                                    ["width"] = "auto",
-                                                    ["verticalContentAlignment"] = "Center",
-                                                    ["items"] = new object[]
-                                                    {
-                                                        DotImage(WidgetProgressBarRenderer.GetDotDataUri("accent"), 7)
-                                                    }
-                                                },
-                                                new Dictionary<string, object>
-                                                {
-                                                    ["type"] = "Column",
-                                                    ["width"] = "stretch",
-                                                    ["spacing"] = "Small",
-                                                    ["verticalContentAlignment"] = "Center",
-                                                    ["items"] = new object[]
-                                                    {
-                                                        Text("${releaseBanner}", "Small", true, "Accent", isSubtle: false, wrap: false)
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                ], pad6Uri, spacing: "None")
                             }
                         }
                     }
@@ -417,22 +348,22 @@ internal static class DashboardAdaptiveCard
 
         var updatedLocal = state.Usage.Groups.Count > 0
             ? state.Usage.FetchedAtUtc.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture)
-            : "–";
+            : EnDash;
 
         var cliVer = string.IsNullOrWhiteSpace(state.Usage.InstalledCliVersion)
-            ? "CLI –"
+            ? $"CLI {EnDash}"
             : $"CLI v{state.Usage.InstalledCliVersion}";
 
         if (HudFormatters.IsNewerVersion(state.Releases.LatestCliVersion, state.Usage.InstalledCliVersion))
         {
-            cliVer = $"CLI {state.Usage.InstalledCliVersion} → {state.Releases.LatestCliVersion}";
+            cliVer = $"CLI {state.Usage.InstalledCliVersion} {RightArrow} {state.Releases.LatestCliVersion}";
         }
 
         var priceRows = state.Catalog
             .Where(m => m.IsUnlockedOnAccount && m.InputPricePer1M.HasValue && m.OutputPricePer1M.HasValue && m.BlendedPricePer1M.HasValue)
             .OrderBy(m => m.BlendedPricePer1M!.Value)
             .ThenBy(m => m.Name)
-            .Take(5)
+            .Take(3)
             .Select(m =>
             {
                 double mult = m.RelativeQuotaMultiplier ?? 1.0;
@@ -450,31 +381,20 @@ internal static class DashboardAdaptiveCard
                         "${0:0.##} / ${1:0.##}",
                         m.InputPricePer1M!.Value,
                         m.OutputPricePer1M!.Value),
-                    ["mult"] = string.Format(CultureInfo.InvariantCulture, "{0:0.0}×", mult),
+                    ["mult"] = string.Format(CultureInfo.InvariantCulture, "{0:0.0}" + MultSign, mult),
                     ["multColor"] = multColor
                 };
             })
             .ToArray();
 
-        var orch = state.Catalog.FirstOrDefault(m => m.Name.Contains("Orchestrator", StringComparison.OrdinalIgnoreCase));
-        string comboSummary = orch?.RelativeQuotaMultiplier is double om
-            ? LocalizationService.Tf(l, "widget.combo_recommended", om.ToString("0.00", CultureInfo.InvariantCulture))
-            : LocalizationService.T(l, "widget.combo_fallback");
-
         string creditsVal = state.Usage.RemainingCredits.HasValue
             ? state.Usage.RemainingCredits.Value.ToString("0.##", CultureInfo.InvariantCulture)
-            : "–";
-        string creditsText = LocalizationService.Tf(l, "widget.ai_credits", creditsVal);
-
-        string releaseBanner = !string.IsNullOrWhiteSpace(state.Releases.LatestModelVersion)
-            ? $"{LocalizationService.T(l, "banner.new_prefix")}{state.Releases.LatestModelVersion}" +
-              (string.IsNullOrWhiteSpace(state.Releases.LatestModelDate) ? "" : $" ({state.Releases.LatestModelDate})")
-            : LocalizationService.T(l, "banner.up_to_date");
+            : EnDash;
 
         var updatedShort = LocalizationService.Tf(l, "updated.at_time", updatedLocal);
         var headerMeta = !string.IsNullOrWhiteSpace(state.Usage.ErrorMessage)
             ? LocalizationService.T(l, "widget.cli_error")
-            : $"{updatedShort} · {LocalizationService.T(l, "widget.personal_account")}";
+            : updatedShort;
 
         var data = new Dictionary<string, object>
         {
@@ -483,47 +403,83 @@ internal static class DashboardAdaptiveCard
             ["headerMeta"] = headerMeta,
             ["cliBadge"] = cliVer,
 
-            ["gemini5hPct"] = g5Pct.HasValue ? $"{g5Pct.Value}%" : "–",
+            ["gemini5hPct"] = g5Pct.HasValue ? $"{g5Pct.Value}%" : EnDash,
             ["gemini5hColor"] = QuotaColor(g5Pct),
-            ["gemini5hBar"] = WidgetProgressBarRenderer.GetProgressBarDataUri(g5Pct),
+            ["gemini5hRing"] = WidgetProgressBarRenderer.GetRadialGaugeDataUri(g5Pct, "gemini"),
             ["gemini5hReset"] = g5Blocked ? LocalizationService.T(l, "quota.weekly_cap_reached") : LocalizationService.FormatCountdownLong(g5, l),
+            ["gemini5hResetColor"] = g5Blocked ? "Attention" : "Default",
 
-            ["geminiWeeklyPct"] = gwPct.HasValue ? $"{gwPct.Value}%" : "–",
+            ["geminiWeeklyPct"] = gwPct.HasValue ? $"{gwPct.Value}%" : EnDash,
             ["geminiWeeklyColor"] = QuotaColor(gwPct),
-            ["geminiWeeklyBar"] = WidgetProgressBarRenderer.GetProgressBarDataUri(gwPct),
+            ["geminiWeeklyRing"] = WidgetProgressBarRenderer.GetRadialGaugeDataUri(gwPct, "gemini"),
             ["geminiWeeklyReset"] = LocalizationService.FormatCountdownLong(gw, l),
 
-            ["claude5hPct"] = c5Pct.HasValue ? $"{c5Pct.Value}%" : "–",
+            ["claude5hPct"] = c5Pct.HasValue ? $"{c5Pct.Value}%" : EnDash,
             ["claude5hColor"] = QuotaColor(c5Pct),
-            ["claude5hBar"] = WidgetProgressBarRenderer.GetProgressBarDataUri(c5Pct),
+            ["claude5hRing"] = WidgetProgressBarRenderer.GetRadialGaugeDataUri(c5Pct, "claude"),
             ["claude5hReset"] = c5Blocked ? LocalizationService.T(l, "quota.weekly_cap_reached") : LocalizationService.FormatCountdownLong(c5, l),
+            ["claude5hResetColor"] = c5Blocked ? "Attention" : "Default",
 
-            ["claudeWeeklyPct"] = cwPct.HasValue ? $"{cwPct.Value}%" : "–",
+            ["claudeWeeklyPct"] = cwPct.HasValue ? $"{cwPct.Value}%" : EnDash,
             ["claudeWeeklyColor"] = QuotaColor(cwPct),
-            ["claudeWeeklyBar"] = WidgetProgressBarRenderer.GetProgressBarDataUri(cwPct),
+            ["claudeWeeklyRing"] = WidgetProgressBarRenderer.GetRadialGaugeDataUri(cwPct, "claude"),
             ["claudeWeeklyReset"] = LocalizationService.FormatCountdownLong(cw, l),
 
-            ["comboSummary"] = comboSummary,
-            ["creditsText"] = creditsText,
-            ["releaseBanner"] = releaseBanner,
+            ["creditsValue"] = creditsVal,
             ["priceRows"] = priceRows
         };
 
         return JsonSerializer.Serialize(data, JsonOpts);
     }
 
-    private static Dictionary<string, object> BuildProviderCard(
-        string providerName,
-        string dotDataUri,
-        string lbl5h, string pct5h, string color5h, string bar5h, string reset5h,
-        string lblWk, string pctWk, string colorWk, string barWk, string resetWk,
+    private static Dictionary<string, object> BuildGaugeRow(
+        Dictionary<string, object> leftTile,
+        Dictionary<string, object> rightTile,
+        string spacing) => new()
+        {
+            ["type"] = "ColumnSet",
+            ["spacing"] = spacing,
+            ["columns"] = new object[]
+            {
+                new Dictionary<string, object>
+                {
+                    ["type"] = "Column",
+                    ["width"] = "stretch",
+                    ["spacing"] = "None",
+                    ["items"] = new object[] { leftTile }
+                },
+                new Dictionary<string, object>
+                {
+                    ["type"] = "Column",
+                    ["width"] = "8px",
+                    ["spacing"] = "None",
+                    ["items"] = Array.Empty<object>()
+                },
+                new Dictionary<string, object>
+                {
+                    ["type"] = "Column",
+                    ["width"] = "stretch",
+                    ["spacing"] = "None",
+                    ["items"] = new object[] { rightTile }
+                }
+            }
+        };
+
+    private static Dictionary<string, object> BuildGaugeTile(
+        string tileLabel,
+        string ringExpr,
+        string pctExpr,
+        string colorExpr,
+        string resetExpr,
+        string resetColorExpr,
         string pad6Uri) =>
         PaddedEmphasisCard(
         [
+            Text(tileLabel, "Small", false, "Default", isSubtle: true, wrap: false),
             new Dictionary<string, object>
             {
                 ["type"] = "ColumnSet",
-                ["spacing"] = "None",
+                ["spacing"] = "Small",
                 ["columns"] = new object[]
                 {
                     new Dictionary<string, object>
@@ -533,7 +489,7 @@ internal static class DashboardAdaptiveCard
                         ["verticalContentAlignment"] = "Center",
                         ["items"] = new object[]
                         {
-                            DotImage(dotDataUri, 8)
+                            RingImage(ringExpr, 38)
                         }
                     },
                     new Dictionary<string, object>
@@ -544,103 +500,13 @@ internal static class DashboardAdaptiveCard
                         ["verticalContentAlignment"] = "Center",
                         ["items"] = new object[]
                         {
-                            Text(providerName, "Small", true, "Default", isSubtle: false, wrap: false)
+                            Text(pctExpr, "Medium", true, colorExpr, isSubtle: false, wrap: false),
+                            Text(resetExpr, "Small", false, resetColorExpr, isSubtle: true, wrap: false, spacing: "None")
                         }
                     }
                 }
-            },
-            QuotaBlock(lbl5h, pct5h, color5h, bar5h, reset5h, separator: false),
-            QuotaBlock(lblWk, pctWk, colorWk, barWk, resetWk, separator: true)
+            }
         ], pad6Uri, spacing: "None");
-
-    private static Dictionary<string, object> QuotaBlock(
-        string label,
-        string pctExpr,
-        string colorExpr,
-        string barExpr,
-        string resetExpr,
-        bool separator) => new()
-        {
-            ["type"] = "Container",
-            ["spacing"] = "Small",
-            ["separator"] = separator,
-            ["items"] = new object[]
-            {
-                new Dictionary<string, object>
-                {
-                    ["type"] = "ColumnSet",
-                    ["spacing"] = "None",
-                    ["columns"] = new object[]
-                    {
-                        new Dictionary<string, object>
-                        {
-                            ["type"] = "Column",
-                            ["width"] = "stretch",
-                            ["verticalContentAlignment"] = "Center",
-                            ["items"] = new object[]
-                            {
-                                Text(label, "Small", false, "Default", isSubtle: false, wrap: false)
-                            }
-                        },
-                        new Dictionary<string, object>
-                        {
-                            ["type"] = "Column",
-                            ["width"] = "auto",
-                            ["verticalContentAlignment"] = "Center",
-                            ["items"] = new object[]
-                            {
-                                Text(pctExpr, "Medium", true, colorExpr, isSubtle: false, wrap: false, align: "Right")
-                            }
-                        }
-                    }
-                },
-                BarImage(barExpr, heightPx: 6, spacing: "Small"),
-                Text(resetExpr, "Small", false, "Default", isSubtle: true, wrap: false, spacing: "Small")
-            }
-        };
-
-    private static Dictionary<string, object> CompactQuotaBarRow(
-        string label,
-        string pctExpr,
-        string colorExpr,
-        string barExpr,
-        string spacing) => new()
-        {
-            ["type"] = "Container",
-            ["spacing"] = spacing,
-            ["items"] = new object[]
-            {
-                new Dictionary<string, object>
-                {
-                    ["type"] = "ColumnSet",
-                    ["spacing"] = "None",
-                    ["columns"] = new object[]
-                    {
-                        new Dictionary<string, object>
-                        {
-                            ["type"] = "Column",
-                            ["width"] = "stretch",
-                            ["verticalContentAlignment"] = "Center",
-                            ["items"] = new object[]
-                            {
-                                Text(label, "Small", false, "Default", isSubtle: true, wrap: false)
-                            }
-                        },
-                        new Dictionary<string, object>
-                        {
-                            ["type"] = "Column",
-                            ["width"] = "auto",
-                            ["verticalContentAlignment"] = "Center",
-                            ["items"] = new object[]
-                            {
-                                Text(pctExpr, "Small", true, colorExpr, isSubtle: false, wrap: false, align: "Right")
-                            }
-                        }
-                    }
-                },
-                BarImage(barExpr, heightPx: 5, spacing: "None")
-            }
-        };
 
     /// <summary>
     /// Wraps an emphasis container with transparent spacer rows and 8px side columns so
@@ -709,13 +575,13 @@ internal static class DashboardAdaptiveCard
         ["spacing"] = "None"
     };
 
-    private static Dictionary<string, object> BarImage(string urlExpr, int heightPx, string spacing) => new()
+    private static Dictionary<string, object> RingImage(string urlExpr, int sizePx) => new()
     {
         ["type"] = "Image",
         ["url"] = urlExpr,
-        ["size"] = "Stretch",
-        ["height"] = $"{heightPx}px",
-        ["spacing"] = spacing
+        ["width"] = $"{sizePx}px",
+        ["height"] = $"{sizePx}px",
+        ["spacing"] = "None"
     };
 
     private static Dictionary<string, object> Text(

@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-label="Antigravity HUD Tray Flyout, Windows 11 Widget, and modular Setup installer">
+  <defs>
+    <style>
+      .s { font-family: 'Segoe UI', 'DejaVu Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+      .m { font-family: 'Cascadia Mono', 'DejaVu Sans Mono', ui-monospace, monospace; }
+    </style>
+    <linearGradient id="se-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e14"/>
+      <stop offset="100%" stop-color="#111722"/>
+    </linearGradient>
+    <radialGradient id="se-glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="se-shadow" x="-10%" y="-10%" width="120%" height="128%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000000" flood-opacity="0.48"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="620" fill="url(#se-bg)"/>
+  <rect width="1200" height="620" fill="url(#se-glow)"/>
+
+  <!-- Header Title -->
+  <text x="600" y="64" text-anchor="middle" fill="#f0f6fc" font-size="27" font-weight="800" letter-spacing="-0.4" class="s">One shared .NET 11 core — four surfaces</text>
+  <text x="600" y="92" text-anchor="middle" fill="#8b949e" font-size="13.2" class="s">Zero duplicated logic · Live sync: cache.json · history.json · FileSystemWatcher</text>
+
+  <!-- COLUMN 1: Tray Flyout -->
+  <g transform="translate(52, 134)" filter="url(#se-shadow)">
+    <rect x="0" y="0" width="342" height="398" rx="16" fill="#151a22" stroke="#303846" stroke-width="1.2"/>
+
+    <!-- Top Bar -->
+    <circle cx="24" cy="28" r="4.5" fill="#34d399"/>
+    <text x="36" y="32.5" fill="#f0f6fc" font-size="14" font-weight="700" class="s">Antigravity HUD</text>
+    <text x="318" y="32" text-anchor="end" fill="#7d8a99" font-size="11.5" class="s">↗  ↻  ⚙  ×</text>
+
+    <!-- Tabs -->
+    <rect x="20" y="52" width="302" height="32" rx="9" fill="#10151d" stroke="#252e3c" stroke-width="0.9"/>
+    <rect x="24" y="56" width="76" height="24" rx="6" fill="#1b2d47"/>
+    <text x="62" y="72" text-anchor="middle" fill="#60a5fa" font-size="10.8" font-weight="600" class="s">Quotas</text>
+    <text x="136" y="72" text-anchor="middle" fill="#8b949e" font-size="10.8" font-weight="500" class="s">Models</text>
+    <text x="208" y="72" text-anchor="middle" fill="#8b949e" font-size="10.8" font-weight="500" class="s">Effort</text>
+    <text x="280" y="72" text-anchor="middle" fill="#8b949e" font-size="10.8" font-weight="500" class="s">Pricing</text>
+
+    <!-- 2 Radial Gauge Cards -->
+    <rect x="20" y="100" width="144" height="132" rx="12" fill="#1c222b" stroke="#30363d" stroke-width="0.9"/>
+    <circle cx="92" cy="148" r="28" fill="none" stroke="#2c3645" stroke-width="6"/>
+  <circle cx="92" cy="148" r="28" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-dasharray="151.30 175.93" transform="rotate(-90 92 148)"/>
+  <text x="92" y="152.6" text-anchor="middle" fill="#f0f6fc" font-size="13.5" font-weight="700" class="s">86%</text>
+    <text x="92" y="198" text-anchor="middle" fill="#f0f6fc" font-size="11.2" font-weight="700" class="s">Gemini 5h</text>
+    <text x="92" y="216" text-anchor="middle" fill="#7d8a99" font-size="9.4" class="s">Reset: 4h 31m</text>
+
+    <rect x="178" y="100" width="144" height="132" rx="12" fill="#1c222b" stroke="#30363d" stroke-width="0.9"/>
+    <circle cx="250" cy="148" r="28" fill="none" stroke="#2c3645" stroke-width="6"/>
+  <circle cx="250" cy="148" r="28" fill="none" stroke="#60a5fa" stroke-width="6"/>
+  <text x="250" y="152.4" text-anchor="middle" fill="#f0f6fc" font-size="13" font-weight="700" class="s">100%</text>
+    <text x="250" y="198" text-anchor="middle" fill="#f0f6fc" font-size="11.2" font-weight="700" class="s">Claude 5h</text>
+    <text x="250" y="216" text-anchor="middle" fill="#7d8a99" font-size="9.4" class="s">Full quota</text>
+
+    <!-- Orchestrator Row -->
+    <rect x="20" y="246" width="302" height="54" rx="11" fill="#1c222b" stroke="#30363d" stroke-width="0.9"/>
+    <text x="34" y="269" fill="#f0f6fc" font-size="11.5" font-weight="700" class="s">Orchestrator (Neon)</text>
+    <text x="34" y="286" fill="#7d8a99" font-size="9.6" class="s">Best value daily mode</text>
+    <circle cx="258.0" cy="273" r="3.4" fill="#60a5fa"/> <circle cx="268.5" cy="273" r="3.4" fill="#60a5fa"/> <circle cx="279.0" cy="273" r="3.4" fill="#60a5fa"/> <circle cx="289.5" cy="273" r="3.4" fill="#334155"/> <circle cx="300.0" cy="273" r="3.4" fill="#334155"/>
+
+    <!-- CTA Button -->
+    <rect x="20" y="314" width="302" height="40" rx="10" fill="#1b2d47" stroke="#304f7a" stroke-width="1"/>
+    <text x="171" y="338.5" text-anchor="middle" fill="#60a5fa" font-size="11.6" font-weight="600" class="s">Open WinUI 3 Dashboard ↗</text>
+
+    <!-- Footer -->
+    <text x="24" y="380" fill="#7d8a99" font-size="9.5" class="m">CLI v1.6.3</text>
+    <text x="171" y="380" text-anchor="middle" fill="#7d8a99" font-size="9.5" class="m">26.3 MB</text>
+    <text x="318" y="380" text-anchor="end" fill="#60a5fa" font-size="9.8" font-weight="600" class="s">Docs ↗</text>
+  </g>
+  <text x="223" y="566" text-anchor="middle" fill="#f0f6fc" font-size="14" font-weight="700" class="s">Modern Fluent 2 Tray</text>
+  <text x="223" y="588" text-anchor="middle" fill="#8b949e" font-size="11" class="s">DWM Acrylic · ~26 MB RAM · Win+Alt+A</text>
+
+  <!-- COLUMN 2: Windows 11 Widget (v1.3.0+ Radial Gauge Redesign) -->
+  <g transform="translate(429, 134)" filter="url(#se-shadow)">
+    <rect x="0" y="0" width="342" height="398" rx="16" fill="#18181b" stroke="#303846" stroke-width="1.2"/>
+
+    <!-- Minimal Single-Row Status Header (NO duplicate title!) -->
+    <circle cx="24" cy="28" r="4" fill="#22c55e"/>
+    <text x="36" y="31.5" fill="#a1a1aa" font-size="10.8" font-weight="500" class="s">Updated: 08:45</text>
+    <text x="320" y="31.5" text-anchor="end" fill="#60a5fa" font-size="10.5" font-weight="700" class="m">CLI v1.6.3</text>
+
+    <!-- 2x2 Radial Gauge Grid -->
+    <!-- Row 1 Left: Gemini 5h -->
+    <rect x="20" y="48" width="146" height="78" rx="10" fill="#27272a" stroke="#3f3f46" stroke-width="0.8"/>
+    <text x="32" y="66" fill="#a1a1aa" font-size="9.5" font-weight="600" class="s">Gemini · 5h</text>
+    <circle cx="48" cy="95" r="16" fill="none" stroke="#3f3f46" stroke-width="4.2"/>
+  <circle cx="48" cy="95" r="16" fill="none" stroke="#34d399" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="86.46 100.53" transform="rotate(-90 48 95)"/>
+  <circle cx="48" cy="95" r="3.8" fill="#38bdf8"/>
+    <text x="74" y="95" fill="#34d399" font-size="16" font-weight="700" class="s">86%</text>
+    <text x="74" y="111" fill="#a1a1aa" font-size="9" class="s">4h 31m</text>
+
+    <!-- Row 1 Right: Gemini Wk -->
+    <rect x="176" y="48" width="146" height="78" rx="10" fill="#27272a" stroke="#3f3f46" stroke-width="0.8"/>
+    <text x="188" y="66" fill="#a1a1aa" font-size="9.5" font-weight="600" class="s">Gemini · Wk</text>
+    <circle cx="204" cy="95" r="16" fill="none" stroke="#3f3f46" stroke-width="4.2"/>
+  <circle cx="204" cy="95" r="16" fill="none" stroke="#34d399" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="78.41 100.53" transform="rotate(-90 204 95)"/>
+  <circle cx="204" cy="95" r="3.8" fill="#38bdf8"/>
+    <text x="230" y="95" fill="#34d399" font-size="16" font-weight="700" class="s">78%</text>
+    <text x="230" y="111" fill="#a1a1aa" font-size="9" class="s">4d 6h</text>
+
+    <!-- Row 2 Left: Claude 5h -->
+    <rect x="20" y="136" width="146" height="78" rx="10" fill="#27272a" stroke="#3f3f46" stroke-width="0.8"/>
+    <text x="32" y="154" fill="#a1a1aa" font-size="9.5" font-weight="600" class="s">Claude · 5h</text>
+    <circle cx="48" cy="183" r="16" fill="none" stroke="#3f3f46" stroke-width="4.2"/>
+  <circle cx="48" cy="183" r="16" fill="none" stroke="#34d399" stroke-width="4.2"/>
+  <circle cx="48" cy="183" r="3.8" fill="#f97316"/>
+    <text x="74" y="183" fill="#34d399" font-size="16" font-weight="700" class="s">100%</text>
+    <text x="74" y="199" fill="#a1a1aa" font-size="9" class="s">Full quota</text>
+
+    <!-- Row 2 Right: Claude Wk -->
+    <rect x="176" y="136" width="146" height="78" rx="10" fill="#27272a" stroke="#3f3f46" stroke-width="0.8"/>
+    <text x="188" y="154" fill="#a1a1aa" font-size="9.5" font-weight="600" class="s">Claude · Wk</text>
+    <circle cx="204" cy="183" r="16" fill="none" stroke="#3f3f46" stroke-width="4.2"/>
+  <circle cx="204" cy="183" r="16" fill="none" stroke="#34d399" stroke-width="4.2"/>
+  <circle cx="204" cy="183" r="3.8" fill="#f97316"/>
+    <text x="230" y="183" fill="#34d399" font-size="16" font-weight="700" class="s">100%</text>
+    <text x="230" y="199" fill="#a1a1aa" font-size="9" class="s">Full quota</text>
+
+    <!-- Single-line AI Credits Strip -->
+    <rect x="20" y="224" width="302" height="30" rx="8" fill="#27272a" stroke="#3f3f46" stroke-width="0.8"/>
+    <text x="32" y="243" fill="#f4f4f5" font-size="10.4" font-weight="600" class="s">AI Credits</text>
+    <text x="310" y="243" text-anchor="end" fill="#60a5fa" font-size="10.8" font-weight="700" class="m">0</text>
+
+    <!-- Large-mode Top-3 Pricing Card -->
+    <rect x="20" y="264" width="302" height="82" rx="10" fill="#27272a" stroke="#3f3f46" stroke-width="0.8"/>
+    <text x="32" y="282" fill="#60a5fa" font-size="9.8" font-weight="700" class="s">Model prices (1M)</text>
+    <text x="260" y="282" text-anchor="end" fill="#a1a1aa" font-size="9.2" class="s">In / Out</text>
+    <text x="310" y="282" text-anchor="end" fill="#a1a1aa" font-size="9.2" class="s">Mult.</text>
+
+    <text x="32" y="301" fill="#f4f4f5" font-size="9.8" font-weight="600" class="s">Helium</text>
+    <text x="260" y="301" text-anchor="end" fill="#a1a1aa" font-size="9.4" class="m">$1.5 / $7.5</text>
+    <text x="310" y="301" text-anchor="end" fill="#34d399" font-size="9.6" font-weight="700" class="m">1.0×</text>
+
+    <text x="32" y="319" fill="#f4f4f5" font-size="9.8" font-weight="600" class="s">Orchestrator</text>
+    <text x="260" y="319" text-anchor="end" fill="#a1a1aa" font-size="9.4" class="m">$1.88 / $9.38</text>
+    <text x="310" y="319" text-anchor="end" fill="#fbbf24" font-size="9.6" font-weight="700" class="m">1.3×</text>
+
+    <text x="32" y="337" fill="#f4f4f5" font-size="9.8" font-weight="600" class="s">Neon</text>
+    <text x="260" y="337" text-anchor="end" fill="#a1a1aa" font-size="9.4" class="m">$3 / $15</text>
+    <text x="310" y="337" text-anchor="end" fill="#fbbf24" font-size="9.6" font-weight="700" class="m">2.0×</text>
+
+    <!-- Action Buttons -->
+    <rect x="20" y="356" width="146" height="28" rx="7" fill="#27272a" stroke="#3f3f46" stroke-width="0.9"/>
+    <text x="93" y="374" text-anchor="middle" fill="#f4f4f5" font-size="10.4" font-weight="600" class="s">↻ Refresh</text>
+    <rect x="176" y="356" width="146" height="28" rx="7" fill="#1b2d47" stroke="#304f7a" stroke-width="0.9"/>
+    <text x="249" y="374" text-anchor="middle" fill="#60a5fa" font-size="10.4" font-weight="600" class="s">Open HUD ↗</text>
+  </g>
+  <text x="600" y="566" text-anchor="middle" fill="#f0f6fc" font-size="14" font-weight="700" class="s">Windows 11 Widget (Win + W)</text>
+  <text x="600" y="588" text-anchor="middle" fill="#8b949e" font-size="11" class="s">Adaptive Cards 1.5 · Radial Gauges · S/M/L</text>
+
+  <!-- COLUMN 3: Modular Installer -->
+  <g transform="translate(806, 134)" filter="url(#se-shadow)">
+    <rect x="0" y="0" width="342" height="398" rx="16" fill="#151a22" stroke="#303846" stroke-width="1.2"/>
+
+    <!-- Header -->
+    <circle cx="24" cy="28" r="4.5" fill="#34d399"/>
+    <text x="36" y="32.5" fill="#f0f6fc" font-size="14" font-weight="700" class="s">Antigravity HUD</text>
+    <rect x="176" y="18" width="48" height="20" rx="5" fill="#1b2e4a" stroke="#60a5fa" stroke-opacity="0.45" stroke-width="0.8"/>
+    <text x="200" y="31.5" text-anchor="middle" fill="#60a5fa" font-size="9.6" font-weight="700" class="m">v1.3.1</text>
+    <text x="22" y="54" fill="#7d8a99" font-size="10.2" class="s">Select or modify installed components</text>
+
+    <!-- Toggle Card 1: Tray -->
+    <rect x="20" y="72" width="302" height="68" rx="11" fill="#1c222b" stroke="#30363d" stroke-width="0.9"/>
+    <text x="34" y="96" fill="#f0f6fc" font-size="12" font-weight="700" class="s">System Tray Flyout</text>
+    <rect x="168" y="83" width="58" height="17" rx="5" fill="#132c24"/>
+    <text x="197" y="94.8" text-anchor="middle" fill="#34d399" font-size="8.8" font-weight="700" class="s">Installed</text>
+    <text x="34" y="116" fill="#8b949e" font-size="9.2" class="s">Ultra-light (~26 MB RAM) Fluent 2</text>
+    <text x="34" y="129" fill="#8b949e" font-size="9.2" class="s">flyout &amp; Win+Alt+A hotkey.</text>
+    <!-- Switch ON -->
+    <rect x="270" y="95" width="38" height="21" rx="10.5" fill="#60a5fa"/>
+    <circle cx="297.5" cy="105.5" r="7.5" fill="#ffffff"/>
+
+    <!-- Toggle Card 2: WinUI 3 Dashboard -->
+    <rect x="20" y="150" width="302" height="68" rx="11" fill="#1c222b" stroke="#30363d" stroke-width="0.9"/>
+    <text x="34" y="174" fill="#f0f6fc" font-size="12" font-weight="700" class="s">WinUI 3 Dashboard</text>
+    <rect x="171" y="161" width="58" height="17" rx="5" fill="#132c24"/>
+    <text x="200" y="172.8" text-anchor="middle" fill="#34d399" font-size="8.8" font-weight="700" class="s">Installed</text>
+    <text x="34" y="194" fill="#8b949e" font-size="9.2" class="s">Mica Alt backdrop, 4 vector charts,</text>
+    <text x="34" y="207" fill="#8b949e" font-size="9.2" class="s">and 6 dedicated pages.</text>
+    <!-- Switch ON -->
+    <rect x="270" y="173" width="38" height="21" rx="10.5" fill="#60a5fa"/>
+    <circle cx="297.5" cy="183.5" r="7.5" fill="#ffffff"/>
+
+    <!-- Toggle Card 3: Win11 Widget -->
+    <rect x="20" y="228" width="302" height="68" rx="11" fill="#1c222b" stroke="#30363d" stroke-width="0.9"/>
+    <text x="34" y="252" fill="#f0f6fc" font-size="12" font-weight="700" class="s">Windows 11 Widget</text>
+    <rect x="172" y="239" width="58" height="17" rx="5" fill="#132c24"/>
+    <text x="201" y="250.8" text-anchor="middle" fill="#34d399" font-size="8.8" font-weight="700" class="s">Installed</text>
+    <text x="34" y="272" fill="#8b949e" font-size="9.2" class="s">Adaptive Cards 1.5 · Win + W</text>
+    <text x="34" y="285" fill="#8b949e" font-size="9.2" class="s">board integration (S/M/L).</text>
+    <!-- Switch ON -->
+    <rect x="270" y="251" width="38" height="21" rx="10.5" fill="#60a5fa"/>
+    <circle cx="297.5" cy="261.5" r="7.5" fill="#ffffff"/>
+
+    <!-- Info Strip -->
+    <rect x="20" y="308" width="302" height="28" rx="8" fill="#1a212c" stroke="#252e3c" stroke-width="0.8"/>
+    <text x="34" y="326" fill="#9fb0c3" font-size="9.6" class="s">↻ Auto-update + dedicated <tspan fill="#f0f6fc" font-weight="700">Uninstall.exe</tspan></text>
+
+    <!-- Primary Action Button -->
+    <rect x="20" y="348" width="302" height="36" rx="9" fill="#2563eb"/>
+    <text x="171" y="370.5" text-anchor="middle" fill="#ffffff" font-size="11.6" font-weight="700" class="s">Apply changes</text>
+  </g>
+  <text x="977" y="566" text-anchor="middle" fill="#f0f6fc" font-size="14" font-weight="700" class="s">Modular Component Installer</text>
+  <text x="977" y="588" text-anchor="middle" fill="#8b949e" font-size="11" class="s">Setup.exe · Modify Mode · Auto-Update</text>
+</svg>

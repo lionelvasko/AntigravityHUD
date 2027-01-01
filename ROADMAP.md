@@ -15,7 +15,14 @@
 - [x] **Fluent Windows 11 Widget redesign** with padded cards, inline PNG progress bars, and live watcher sync
 - [x] **English default** across app, installer, documentation, templates, and release notes
 
-## Next (`v1.3.0`)
+## Completed (`v1.2.1 – v1.3.1`)
+- [x] **Weekly cap enforcement** (`0%` / `Weekly cap reached` propagated to 5-hour bucket when weekly quota is depleted)
+- [x] **Security automation CI** (Trivy vulnerability/secret/misconfig scan, NuGet vulnerability audit, and auto-remediation PR workflow)
+- [x] **Windows 11 Widget radial gauges** (2×2 inline PNG rings, `AI Credits` strip, top-3 Large pricing card) + shared `app.ico` & UTF-8 mojibake protection
+- [x] **Hardened Widget upgrades** (`AppxManifest.xml` version sync, `Public` folder packaging, and `WidgetService` refresh)
+- [x] **Community standards** (`ACCESSIBILITY.md` and improved manual release workflow)
+
+## Next (`v1.4.0`)
 - [ ] **WinGet package** (`winget install LionelVasko.AntigravityHUD`) with automated manifest PRs
 - [ ] **Quota history export** (CSV / JSON) and daily burn statistics in the WinUI 3 dashboard
 - [ ] **Threshold notifications** (native Windows 11 toast alerts e.g. when quota drops below 20%)

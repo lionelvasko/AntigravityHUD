@@ -2,16 +2,17 @@
 
 <p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/readme/hero-light.png">
-  <img src="assets/readme/hero-dark.png" alt="Antigravity HUD — Native Windows 11 quota, trend, and pricing monitor" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/readme/hero-light.svg">
+  <img src="assets/readme/hero-dark.svg" alt="Antigravity HUD — Native Windows 11 quota, trend, and pricing monitor" width="100%">
 </picture>
 </p>
 
 <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-11.0-60a5fa?style=flat-square&labelColor=0c0e12&logo=dotnet&logoColor=white" alt=".NET 11"></a>
 <a href="https://www.microsoft.com/windows"><img src="https://img.shields.io/badge/Windows_11-WinUI_3_%2B_Mica_Alt-34d399?style=flat-square&labelColor=0c0e12&logo=windows11&logoColor=white" alt="Windows 11 WinUI 3"></a>
 <a href="https://github.com/lionelvasko/AntigravityHUD/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/lionelvasko/AntigravityHUD/ci.yml?branch=main&label=CI%20build%20%26%20test&style=flat-square&labelColor=0c0e12&color=34d399" alt="CI status"></a>
-<a href="https://github.com/lionelvasko/AntigravityHUD/releases"><img src="https://img.shields.io/badge/release-v1.2.0-a78bfa?style=flat-square&labelColor=0c0e12" alt="Release v1.2.0"></a>
+<a href="https://github.com/lionelvasko/AntigravityHUD/actions/workflows/security-scan.yml"><img src="https://img.shields.io/github/actions/workflow/status/lionelvasko/AntigravityHUD/security-scan.yml?branch=main&label=Security%20scan&style=flat-square&labelColor=0c0e12&color=34d399" alt="Security scan status"></a>
+<a href="https://github.com/lionelvasko/AntigravityHUD/releases/latest"><img src="https://img.shields.io/github/v/release/lionelvasko/AntigravityHUD?style=flat-square&labelColor=0c0e12&color=a78bfa" alt="Latest Release"></a>
 <a href="https://github.com/lionelvasko/AntigravityHUD"><img src="https://img.shields.io/badge/idle_RAM-~26_MB-34d399?style=flat-square&labelColor=0c0e12" alt="Idle RAM ~26 MB"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-60a5fa?style=flat-square&labelColor=0c0e12" alt="MIT License"></a>
 
@@ -47,7 +48,7 @@ When you are deep in a coding sprint, you want instant visibility into your Goog
 ### WinUI 3 Mica Alt Dashboard
 
 <p align="center">
-  <img src="assets/readme/showcase-desktop.png" alt="Antigravity HUD WinUI 3 Mica Alt Dashboard showcase" width="100%">
+  <img src="assets/readme/showcase-desktop.svg" alt="Antigravity HUD WinUI 3 Mica Alt Dashboard showcase" width="100%">
 </p>
 
 True **`MicaBackdrop (BaseAlt)`** translucency, instant Dark / Light theme switching, 6 dedicated pages (*Overview*, *Quotas*, *Models*, *Effort*, *Pricing*, *Settings*), and 4 native vector charts:
@@ -60,7 +61,7 @@ True **`MicaBackdrop (BaseAlt)`** translucency, instant Dark / Light theme switc
 ### Full Ecosystem — One Installer
 
 <p align="center">
-  <img src="assets/readme/showcase-ecosystem.png" alt="Antigravity HUD Tray Flyout, Windows 11 Widget, and modular Setup installer" width="100%">
+  <img src="assets/readme/showcase-ecosystem.svg" alt="Antigravity HUD Tray Flyout, Windows 11 Widget, and modular Setup installer" width="100%">
 </p>
 
 ## Module Comparison
@@ -69,18 +70,20 @@ True **`MicaBackdrop (BaseAlt)`** translucency, instant Dark / Light theme switc
 | --- | --- | --- | --- | --- | --- |
 | **Tray Flyout** | WPF (`net11.0-windows`) | DWM Acrylic, Fluent 2 | **~26 MB** (private) | 2×2 radial gauges, 5-dot effort, price bars | Instant daily checks (`Win + Alt + A`) |
 | **Desktop Dashboard** | WinUI 3 (`Windows App SDK 1.8`) | **Mica Alt** (`BaseAlt`) | ~209 MB *(when open)* | 4 vector charts (gauge, trend, bar, matrix) | History trends, model search, pricing |
-| **Widgets Board** | Adaptive Cards 1.5 | Native Win11 Widgets | Host-managed | Inline PNG progress bars + compact price table | Always-on glance via `Win + W` |
+| **Widgets Board** | Adaptive Cards 1.5 | Native Win11 Widgets | Host-managed | 2×2 inline PNG radial gauges, AI Credits, top-3 prices | Always-on glance via `Win + W` |
 | **Installer (`Setup.exe`)** | WPF Single-File (`net11.0-windows`) | Fluent 2 Acrylic | Transient | Component status badges | Install, modify, auto-update, uninstall |
 
 ## Key Features
 
 **Quota Tracking, Languages & Charts**
 - Live `agy` CLI sync (`-p "/usage"`, `-p "/credits"`, `models`, `--version`) for Gemini and Claude / 3rd-party quota pools.
-- **Multilingual UI (`English` default / `Magyar` / `Deutsch`)** — persisted in `settings.json` and synced live across the Tray flyout, context menu, WinUI 3 Desktop, and Windows 11 Widget.
+- **Weekly cap enforcement** — when a pool's weekly allowance hits `0%`, its 5-hour bucket also reports `0%` / `Weekly cap reached` across Tray, Desktop, and Widget instead of a misleading `100%`.
+- **Multilingual UI (`English` default / `Magyar` / `Deutsch`)** — persisted in `settings.json` and synced live across the Tray flyout, context menu, WinUI 3 Desktop, and Windows 11 Widget, with UTF-8 mojibake protection.
 - **Selectable tray icon metric** — choose `Auto (min)` / `Gemini` / `Claude` and `Minimum` / `5-hour` / `Weekly` from Settings or the tray context menu; the ring's center dot color-codes the active source (blue = Gemini, orange = Claude, neutral = Auto).
+- **Dedicated taskbar & window icon (`app.ico`)** shared across Desktop, Tray, Widget, and Installer.
 - Automatic **7-day history logging** (`history.json`, 10-minute deduplication, capped at 500 points).
 - Dynamic ring color: emerald (`≥50%`), amber (`20–49%`), red (`<20%`).
-- **Redesigned Fluent Windows 11 Widget (`Win + W`)** — clean single-row status header (no duplicate title), padded `emphasis` cards with gutters, crisp anti-aliased inline PNG progress bars, non-wrapping pricing table, and live `settings.json` / `cache.json` watching.
+- **Redesigned Fluent Windows 11 Widget (`Win + W`)** — clean single-row status header (no duplicate title), 2×2 anti-aliased inline PNG **radial gauges** with provider-colored center dots, padded `emphasis` cards with gutters, single-line `AI Credits` strip, Large-mode top-3 non-wrapping pricing table, and live `settings.json` / `cache.json` watching.
 
 **Models & Thinking Effort**
 - Live catalog sync from official `antigravity.google` endpoints (`releases.json`, `models.md`, `plans.md`) with ETag caching.
@@ -95,8 +98,10 @@ True **`MicaBackdrop (BaseAlt)`** translucency, instant Dark / Light theme switc
 **Installer, Modify Mode & Auto-Update**
 - **`AntigravityHUD-Setup.exe`** installs per-user without admin rights (`%LOCALAPPDATA%\Programs\AntigravityHUD`) with selectable components (1, 2, or all 3).
 - **Re-run = Modify Mode:** reads `install-manifest.json` so you can add or remove modules anytime.
+- **Hardened Windows 11 Widget updates:** automatic `AppxManifest.xml` version sync (`Sync-WidgetManifestVersion.ps1`), `Public` folder packaging, and `WidgetService` refresh keep pinned widgets intact across upgrades.
 - **Dedicated `Uninstall.exe`** + Windows *Installed Apps* registration (`ModifyPath`, `UninstallString`) with optional user-data cleanup.
 - **Startup update check** with SHA-256 verification, discreet update banner/chip, and optional silent auto-install.
+- **Automated security CI:** Trivy vulnerability/secret/misconfig scans and `dotnet list package --vulnerable` audits run on every PR and on a daily schedule.
 
 ## Quick Install
 
@@ -123,7 +128,7 @@ dotnet build AntigravityHUD.sln -c Release --no-restore
 dotnet test tests/AntigravityHUD.Shared.Tests/AntigravityHUD.Shared.Tests.csproj -c Release --no-build --no-restore
 
 # Package single-file Setup EXE (+ .sha256) with all three modules
-powershell -ExecutionPolicy Bypass -File .\Scripts\Build-Installer.ps1 -Version "1.2.0"
+powershell -ExecutionPolicy Bypass -File .\Scripts\Build-Installer.ps1 -Version "1.3.1"
 .\dist-installer\AntigravityHUD-Setup.exe
 ```
 
@@ -136,6 +141,10 @@ AntigravityHUD-Setup.exe --modify
 AntigravityHUD-Setup.exe --install --silent --features tray,desktop
 AntigravityHUD-Setup.exe --update --silent --relaunch-tray
 Uninstall.exe --uninstall --silent --delete-data
+
+# Manual Windows 11 Widget registration
+powershell -ExecutionPolicy Bypass -File .\Register-Win11Widget.ps1
+powershell -ExecutionPolicy Bypass -File .\Unregister-Win11Widget.ps1
 
 # App switches
 AntigravityHUD.exe --minimized          # Start silently in the system tray
@@ -235,6 +244,7 @@ sequenceDiagram
 | [ROADMAP.md](ROADMAP.md) | Completed, upcoming, and long-term milestones |
 | [CHANGELOG.md](CHANGELOG.md) | Release-by-release changelog |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Local dev setup, build, tests, and PR workflow |
+| [ACCESSIBILITY.md](ACCESSIBILITY.md) | Accessibility statement, keyboard shortcuts, and screen-reader notes |
 | [SECURITY.md](SECURITY.md) | Privacy model, SHA-256 checks, and vulnerability reporting |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community expectations |
 | [LICENSE](LICENSE) | MIT License |

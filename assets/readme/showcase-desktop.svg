@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-label="Antigravity HUD WinUI 3 Mica Alt Dashboard showcase">
+  <defs>
+    <style>
+      .s { font-family: 'Segoe UI', 'DejaVu Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+      .m { font-family: 'Cascadia Mono', 'DejaVu Sans Mono', ui-monospace, monospace; }
+    </style>
+    <linearGradient id="sd-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1019"/>
+      <stop offset="50%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#0e141f"/>
+    </linearGradient>
+    <radialGradient id="sd-glow1" cx="18%" cy="22%" r="45%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sd-glow2" cx="85%" cy="80%" r="45%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sd-area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="bar-g" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="bar-b" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="bar-a" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="bar-r" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#f87171"/>
+    </linearGradient>
+    <filter id="sd-shadow" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.58"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="740" fill="url(#sd-bg)"/>
+  <rect width="1200" height="740" fill="url(#sd-glow1)"/>
+  <rect width="1200" height="740" fill="url(#sd-glow2)"/>
+
+  <!-- Main Window Frame -->
+  <g transform="translate(52, 34)" filter="url(#sd-shadow)">
+    <rect x="0" y="0" width="1096" height="672" rx="14" fill="#141921" stroke="#303846" stroke-width="1.2"/>
+
+    <!-- Title Bar -->
+    <path d="M 0 14 Q 0 0 14 0 L 1082 0 Q 1096 0 1096 14 L 1096 42 L 0 42 Z" fill="#10151d"/>
+    <line x1="0" y1="42" x2="1096" y2="42" stroke="#252e3c" stroke-width="1"/>
+    <circle cx="22" cy="21" r="4.8" fill="#34d399"/>
+    <text x="35" y="25.5" fill="#f0f6fc" font-size="13" font-weight="700" class="s">Antigravity HUD</text>
+    <rect x="160" y="11" width="76" height="20" rx="5" fill="#1e2736" stroke="#303846" stroke-width="0.9"/>
+    <text x="198" y="24.5" text-anchor="middle" fill="#9fb0c3" font-size="10" font-weight="600" class="m">CLI v1.6.3</text>
+
+    <!-- Right Window Controls -->
+    <text x="954" y="25" text-anchor="end" fill="#9fb0c3" font-size="11.2" font-weight="500" class="s">↻ Refresh</text>
+    <circle cx="978" cy="21" r="5" fill="none" stroke="#9fb0c3" stroke-width="1.3"/>
+    <circle cx="978" cy="21" r="1.8" fill="#9fb0c3"/>
+    <line x1="1008" y1="21" x2="1020" y2="21" stroke="#7d8a99" stroke-width="1.4"/>
+    <rect x="1036" y="16" width="10" height="10" rx="1.5" fill="none" stroke="#7d8a99" stroke-width="1.3"/>
+    <path d="M 1064 16 L 1074 26 M 1074 16 L 1064 26" stroke="#7d8a99" stroke-width="1.4" stroke-linecap="round"/>
+
+    <!-- Left Navigation Sidebar -->
+    <path d="M 0 42 L 186 42 L 186 672 L 14 672 Q 0 672 0 658 Z" fill="#10151d"/>
+    <line x1="186" y1="42" x2="186" y2="672" stroke="#252e3c" stroke-width="1"/>
+
+    <!-- Nav Items -->
+    <rect x="14" y="60" width="158" height="36" rx="8" fill="#1b2d47"/>
+    <rect x="14" y="68" width="3.5" height="20" rx="1.75" fill="#60a5fa"/>
+    <text x="36" y="83" fill="#60a5fa" font-size="12.5" font-weight="600" class="s">Overview</text>
+
+    <text x="36" y="122" fill="#9fb0c3" font-size="12.5" font-weight="500" class="s">Quotas</text>
+    <text x="36" y="160" fill="#9fb0c3" font-size="12.5" font-weight="500" class="s">Models</text>
+    <text x="36" y="198" fill="#9fb0c3" font-size="12.5" font-weight="500" class="s">Effort</text>
+    <text x="36" y="236" fill="#9fb0c3" font-size="12.5" font-weight="500" class="s">Pricing</text>
+
+    <line x1="18" y1="616" x2="168" y2="616" stroke="#252e3c" stroke-width="1"/>
+    <text x="36" y="646" fill="#7d8a99" font-size="12" font-weight="500" class="s">Settings</text>
+
+    <!-- Main Page Header -->
+    <text x="218" y="88" fill="#f0f6fc" font-size="27" font-weight="700" class="s">Overview</text>
+    <text x="218" y="110" fill="#7d8a99" font-size="11.8" class="s">Updated: just now · WinUI 3 Mica Alt · Live sync</text>
+    <rect x="862" y="68" width="202" height="29" rx="14.5" fill="#1b2e4a" stroke="#60a5fa" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="963" y="86.5" text-anchor="middle" fill="#60a5fa" font-size="11" font-weight="600" class="s">New: Gemini Helium ↗</text>
+
+    <!-- 4 Radial Gauge Cards -->
+    <g transform="translate(218, 128)">
+      <!-- Gemini 5h -->
+      <rect x="0" y="0" width="200" height="148" rx="12" fill="#1c222b" stroke="#30363d" stroke-width="1"/>
+      <circle cx="100" cy="58" r="35" fill="none" stroke="#2c3645" stroke-width="7"/>
+  <circle cx="100" cy="58" r="35" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-dasharray="189.12 219.91" transform="rotate(-90 100 58)"/>
+  <text x="100" y="60.5" text-anchor="middle" fill="#f0f6fc" font-size="18" font-weight="700" class="s">86%</text>
+  <text x="100" y="74.6" text-anchor="middle" fill="#7d8a99" font-size="9.5" font-weight="500" class="s">5h</text>
+      <text x="100" y="116" text-anchor="middle" fill="#f0f6fc" font-size="12.5" font-weight="700" class="s">Gemini</text>
+      <text x="100" y="134" text-anchor="middle" fill="#7d8a99" font-size="10.2" class="s">Reset: 4h 31m</text>
+
+      <!-- Gemini Weekly -->
+      <rect x="216" y="0" width="200" height="148" rx="12" fill="#1c222b" stroke="#30363d" stroke-width="1"/>
+      <circle cx="316" cy="58" r="35" fill="none" stroke="#2c3645" stroke-width="7"/>
+  <circle cx="316" cy="58" r="35" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-dasharray="171.53 219.91" transform="rotate(-90 316 58)"/>
+  <text x="316" y="60.5" text-anchor="middle" fill="#f0f6fc" font-size="18" font-weight="700" class="s">78%</text>
+  <text x="316" y="74.6" text-anchor="middle" fill="#7d8a99" font-size="9.5" font-weight="500" class="s">Weekly</text>
+      <text x="316" y="116" text-anchor="middle" fill="#f0f6fc" font-size="12.5" font-weight="700" class="s">Gemini</text>
+      <text x="316" y="134" text-anchor="middle" fill="#7d8a99" font-size="10.2" class="s">Reset: 4d 6h</text>
+
+      <!-- Claude 5h -->
+      <rect x="432" y="0" width="200" height="148" rx="12" fill="#1c222b" stroke="#30363d" stroke-width="1"/>
+      <circle cx="532" cy="58" r="35" fill="none" stroke="#2c3645" stroke-width="7"/>
+  <circle cx="532" cy="58" r="35" fill="none" stroke="#60a5fa" stroke-width="7"/>
+  <text x="532" y="60.4" text-anchor="middle" fill="#f0f6fc" font-size="17" font-weight="700" class="s">100%</text>
+  <text x="532" y="73.6" text-anchor="middle" fill="#7d8a99" font-size="9.5" font-weight="500" class="s">5h</text>
+      <text x="532" y="116" text-anchor="middle" fill="#f0f6fc" font-size="12.5" font-weight="700" class="s">Claude</text>
+      <text x="532" y="134" text-anchor="middle" fill="#7d8a99" font-size="10.2" class="s">Full quota</text>
+
+      <!-- Claude Weekly -->
+      <rect x="648" y="0" width="200" height="148" rx="12" fill="#1c222b" stroke="#30363d" stroke-width="1"/>
+      <circle cx="748" cy="58" r="35" fill="none" stroke="#2c3645" stroke-width="7"/>
+  <circle cx="748" cy="58" r="35" fill="none" stroke="#a78bfa" stroke-width="7"/>
+  <text x="748" y="60.4" text-anchor="middle" fill="#f0f6fc" font-size="17" font-weight="700" class="s">100%</text>
+  <text x="748" y="73.6" text-anchor="middle" fill="#7d8a99" font-size="9.5" font-weight="500" class="s">Weekly</text>
+      <text x="748" y="116" text-anchor="middle" fill="#f0f6fc" font-size="12.5" font-weight="700" class="s">Claude</text>
+      <text x="748" y="134" text-anchor="middle" fill="#7d8a99" font-size="10.2" class="s">Full quota</text>
+    </g>
+
+    <!-- Middle Left: Quota Trend Chart -->
+    <g transform="translate(218, 294)">
+      <rect x="0" y="0" width="564" height="218" rx="12" fill="#1c222b" stroke="#30363d" stroke-width="1"/>
+      <text x="20" y="29" fill="#f0f6fc" font-size="14.5" font-weight="700" class="s">Quota Trend</text>
+      <text x="20" y="47" fill="#7d8a99" font-size="10.2" class="s">Remaining quota over time · 4 active series</text>
+
+      <!-- Segmented Toggle: 24 hours / 7 days -->
+      <rect x="410" y="16" width="134" height="26" rx="7" fill="#151a22" stroke="#30363d" stroke-width="0.9"/>
+      <rect x="413" y="19" width="66" height="20" rx="5" fill="#1b2d47"/>
+      <text x="446" y="32.5" text-anchor="middle" fill="#60a5fa" font-size="9.6" font-weight="600" class="s">24 hours</text>
+      <text x="512" y="32.5" text-anchor="middle" fill="#7d8a99" font-size="9.6" font-weight="500" class="s">7 days</text>
+
+      <!-- Legend + Hover Readout -->
+      <circle cx="24" cy="70" r="3.5" fill="#34d399"/>
+      <text x="33" y="73.5" fill="#9fb0c3" font-size="9.6" class="s">Gemini 5h</text>
+      <circle cx="104" cy="70" r="3.5" fill="#60a5fa"/>
+      <text x="113" y="73.5" fill="#9fb0c3" font-size="9.6" class="s">Gemini Wk</text>
+      <circle cx="186" cy="70" r="3.5" fill="#a78bfa"/>
+      <text x="195" y="73.5" fill="#9fb0c3" font-size="9.6" class="s">Claude 5h</text>
+      <text x="544" y="73.5" text-anchor="end" fill="#e6edf3" font-size="9.3" font-weight="600" class="m">08:45 · G.5h 86% · G.Wk 78% · C.5h 100%</text>
+
+      <!-- Y Axis + Grid -->
+      <text x="44" y="102" text-anchor="end" fill="#7d8a99" font-size="9.2" class="m">100%</text>
+      <line x1="54" y1="98" x2="544" y2="98" stroke="#293241" stroke-width="1"/>
+      <text x="44" y="144" text-anchor="end" fill="#7d8a99" font-size="9.2" class="m">50%</text>
+      <line x1="54" y1="140" x2="544" y2="140" stroke="#293241" stroke-width="1"/>
+      <text x="44" y="186" text-anchor="end" fill="#7d8a99" font-size="9.2" class="m">0%</text>
+      <line x1="54" y1="182" x2="544" y2="182" stroke="#293241" stroke-width="1"/>
+
+      <!-- Claude 5h line (100%) -->
+      <line x1="54" y1="98" x2="544" y2="98" stroke="#a78bfa" stroke-width="1.8"/>
+      <!-- Gemini Wk dashed line -->
+      <path d="M 54 111 L 160 113 L 280 115 L 400 117 L 544 116" fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-dasharray="5 4"/>
+      <!-- Gemini 5h area + curve -->
+      <path d="M 54 98 L 122 101 L 194 116 L 266 112 L 330 126 L 398 120 L 458 109 L 544 111 L 544 182 L 54 182 Z" fill="url(#sd-area)"/>
+      <path d="M 54 98 L 122 101 L 194 116 L 266 112 L 330 126 L 398 120 L 458 109 L 544 111" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- Hover Hairline + Active Dots -->
+      <line x1="458" y1="92" x2="458" y2="182" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/>
+      <circle cx="458" cy="109" r="5" fill="#34d399" stroke="#1c222b" stroke-width="2"/>
+      <circle cx="544" cy="111" r="4" fill="#34d399" stroke="#1c222b" stroke-width="1.5"/>
+
+      <!-- X Axis -->
+      <text x="54" y="201" fill="#7d8a99" font-size="9.2" class="m">00:00</text>
+      <text x="299" y="201" text-anchor="middle" fill="#7d8a99" font-size="9.2" class="m">06:00</text>
+      <text x="544" y="201" text-anchor="end" fill="#7d8a99" font-size="9.2" class="m">Now</text>
+    </g>
+
+    <!-- Middle Right Top: AI Credits -->
+    <g transform="translate(800, 294)">
+      <rect x="0" y="0" width="266" height="104" rx="12" fill="#1c222b" stroke="#30363d" stroke-width="1"/>
+      <text x="18" y="25" fill="#7d8a99" font-size="9.4" font-weight="700" letter-spacing="0.6" class="s">GOOGLE ONE AI CREDITS</text>
+      <text x="18" y="62" fill="#f0f6fc" font-size="29" font-weight="700" class="s">0</text>
+      <rect x="130" y="39" width="118" height="28" rx="7" fill="#252e3c" stroke="#3a4556" stroke-width="0.9"/>
+      <text x="189" y="56.5" text-anchor="middle" fill="#f0f6fc" font-size="10" font-weight="600" class="s">Manage credits ↗</text>
+      <text x="18" y="85" fill="#7d8a99" font-size="10.2" class="s">Automatic overage balance</text>
+    </g>
+
+    <!-- Middle Right Bottom: Recommended Daily Mode -->
+    <g transform="translate(800, 410)">
+      <rect x="0" y="0" width="266" height="102" rx="12" fill="#172438" stroke="#2c4a75" stroke-width="1"/>
+      <text x="18" y="23" fill="#60a5fa" font-size="9.2" font-weight="700" letter-spacing="0.6" class="s">RECOMMENDED DAILY MODE</text>
+      <text x="18" y="45" fill="#f0f6fc" font-size="14" font-weight="700" class="s">Orchestrator (Neon)</text>
+      <text x="18" y="62" fill="#9fb0c3" font-size="9.8" class="s">Neon High + fast Helium (~1.3× burn).</text>
+      <rect x="18" y="71" width="134" height="22" rx="6" fill="#223552" stroke="#3c6294" stroke-width="0.8"/>
+      <text x="85" y="85.5" text-anchor="middle" fill="#e6edf3" font-size="9.6" font-weight="600" class="s">Copy CLI command</text>
+    </g>
+
+    <!-- Bottom Full-Width Card: Token Cost Comparison -->
+    <g transform="translate(218, 526)">
+      <rect x="0" y="0" width="848" height="130" rx="12" fill="#1c222b" stroke="#30363d" stroke-width="1"/>
+      <text x="20" y="25" fill="#f0f6fc" font-size="13.5" font-weight="700" class="s">Token cost comparison ($ / 1M)</text>
+      <text x="20" y="41" fill="#7d8a99" font-size="9.8" class="s">Live OpenRouter API list prices · relative quota multiplier</text>
+
+      <!-- Sort Pills -->
+      <rect x="646" y="14" width="182" height="24" rx="7" fill="#151a22" stroke="#30363d" stroke-width="0.8"/>
+      <rect x="649" y="16.5" width="76" height="19" rx="5" fill="#1b2d47"/>
+      <text x="687" y="29" text-anchor="middle" fill="#60a5fa" font-size="9.3" font-weight="600" class="s">Blended 3:1</text>
+      <text x="752" y="29" text-anchor="middle" fill="#7d8a99" font-size="9.3" font-weight="500" class="s">Output</text>
+      <text x="802" y="29" text-anchor="middle" fill="#7d8a99" font-size="9.3" font-weight="500" class="s">Input</text>
+
+      <!-- Bar 1: Helium -->
+      <text x="20" y="61" fill="#f0f6fc" font-size="10.8" font-weight="600" class="s">Helium</text>
+      <rect x="148" y="52" width="546" height="10" rx="5" fill="#151a22"/>
+      <rect x="148" y="52" width="205" height="10" rx="5" fill="url(#bar-g)"/>
+      <rect x="708" y="50" width="44" height="14" rx="4" fill="#132c24"/>
+      <text x="730" y="60.5" text-anchor="middle" fill="#34d399" font-size="9.2" font-weight="700" class="m">1.0×</text>
+      <text x="826" y="61" text-anchor="end" fill="#f0f6fc" font-size="10.5" font-weight="600" class="m">$3.00</text>
+
+      <!-- Bar 2: Orchestrator -->
+      <text x="20" y="79" fill="#f0f6fc" font-size="10.8" font-weight="600" class="s">Orchestrator</text>
+      <rect x="148" y="70" width="546" height="10" rx="5" fill="#151a22"/>
+      <rect x="148" y="70" width="256" height="10" rx="5" fill="url(#bar-b)"/>
+      <rect x="708" y="68" width="44" height="14" rx="4" fill="#1b2d47"/>
+      <text x="730" y="78.5" text-anchor="middle" fill="#60a5fa" font-size="9.2" font-weight="700" class="m">1.3×</text>
+      <text x="826" y="79" text-anchor="end" fill="#f0f6fc" font-size="10.5" font-weight="600" class="m">$3.75</text>
+
+      <!-- Bar 3: Neon -->
+      <text x="20" y="97" fill="#f0f6fc" font-size="10.8" font-weight="600" class="s">Neon</text>
+      <rect x="148" y="88" width="546" height="10" rx="5" fill="#151a22"/>
+      <rect x="148" y="88" width="410" height="10" rx="5" fill="url(#bar-a)"/>
+      <rect x="708" y="86" width="44" height="14" rx="4" fill="#332612"/>
+      <text x="730" y="96.5" text-anchor="middle" fill="#fbbf24" font-size="9.2" font-weight="700" class="m">2.0×</text>
+      <text x="826" y="97" text-anchor="end" fill="#f0f6fc" font-size="10.5" font-weight="600" class="m">$6.00</text>
+
+      <!-- Bar 4: C. Opus 5.5 -->
+      <text x="20" y="115" fill="#f0f6fc" font-size="10.8" font-weight="600" class="s">C. Opus 5.5</text>
+      <rect x="148" y="106" width="546" height="10" rx="5" fill="#151a22"/>
+      <rect x="148" y="106" width="546" height="10" rx="5" fill="url(#bar-r)"/>
+      <rect x="708" y="104" width="44" height="14" rx="4" fill="#36181a"/>
+      <text x="730" y="114.5" text-anchor="middle" fill="#f87171" font-size="9.2" font-weight="700" class="m">2.7×</text>
+      <text x="826" y="115" text-anchor="end" fill="#f0f6fc" font-size="10.5" font-weight="600" class="m">$8.00</text>
+    </g>
+  </g>
+</svg>

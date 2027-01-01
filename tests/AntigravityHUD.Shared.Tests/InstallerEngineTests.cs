@@ -165,6 +165,73 @@ public sealed class InstallerEngineTests : IDisposable
         Assert.Contains("too many entries", res.Message, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void BuildWidgetPowerShellScript_Register_RestartsWidgetServiceAndForcesReRegister()
+    {
+        var script = InstallerEngine.BuildWidgetPowerShellScript("register");
+
+        Assert.Contains("$ProgressPreference='SilentlyContinue'", script, StringComparison.Ordinal);
+        Assert.Contains("AntigravityHUD.WidgetProvider", script, StringComparison.Ordinal);
+        Assert.Contains("Widgets", script, StringComparison.Ordinal);
+        Assert.Contains("WidgetService", script, StringComparison.Ordinal);
+        Assert.Contains("Remove-AppxPackage", script, StringComparison.Ordinal);
+        Assert.Contains("-ForceApplicationShutdown", script, StringComparison.Ordinal);
+        Assert.Contains("-ForceUpdateFromAnyVersion", script, StringComparison.Ordinal);
+        Assert.Contains("Get-AppxPackage -Name $env:AGY_WIDGET_PKG", script, StringComparison.Ordinal);
+        Assert.Contains("Widget package was not found after Add-AppxPackage -Register.", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"", script, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BuildWidgetPowerShellScript_Unregister_StopsWidgetServiceAndRemovesAllMatches()
+    {
+        var script = InstallerEngine.BuildWidgetPowerShellScript("unregister");
+
+        Assert.Contains("$ProgressPreference='SilentlyContinue'", script, StringComparison.Ordinal);
+        Assert.Contains("AntigravityHUD.WidgetProvider", script, StringComparison.Ordinal);
+        Assert.Contains("Widgets", script, StringComparison.Ordinal);
+        Assert.Contains("WidgetService", script, StringComparison.Ordinal);
+        Assert.Contains("foreach ($pkg in $existing)", script, StringComparison.Ordinal);
+        Assert.Contains("Remove-AppxPackage", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("Add-AppxPackage", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"", script, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FormatWidgetRegistrationWarning_PreservesDeveloperModeAndGenericDetails()
+    {
+        var devModeWarning = InstallerEngine.FormatWidgetRegistrationWarning(
+            "Add-AppxPackage : Deployment failed with HRESULT: 0x80073CFF,\r\nEnable Developer Mode.");
+        Assert.Contains("requires Developer Mode", devModeWarning, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("0x80073CFF", devModeWarning, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\n", devModeWarning, StringComparison.Ordinal);
+        Assert.DoesNotContain("\r", devModeWarning, StringComparison.Ordinal);
+
+        var genericWarning = InstallerEngine.FormatWidgetRegistrationWarning(
+            "Deployment failed\n  with HRESULT: 0x80073D02   locked files.");
+        Assert.Contains("failed", genericWarning, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("0x80073D02 locked files.", genericWarning, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void IsWidgetPackageRegisteredFromNames_MatchesOnlyExactPackagePrefixWithUnderscore()
+    {
+        var positive = new[]
+        {
+            "Microsoft.WidgetsPlatformRuntime_1.6.1.0_x64__8wekyb3d8bbwe",
+            "lionelvasko.antigravityhud.widget_1.3.0.0_x64__abc123"
+        };
+        Assert.True(InstallerEngine.IsWidgetPackageRegisteredFromNames(positive));
+
+        var unrelated = new[]
+        {
+            "Microsoft.WidgetsPlatformRuntime_1.6.1.0_x64__8wekyb3d8bbwe",
+            "LionelVasko.AntigravityHUD.WidgetOther_1.3.0.0_x64__abc123",
+            "LionelVasko.AntigravityHUD.Widget"
+        };
+        Assert.False(InstallerEngine.IsWidgetPackageRegisteredFromNames(unrelated));
+    }
+
     private static void CreateSyntheticPayload(string zipPath)
     {
         using var fs = File.Create(zipPath);

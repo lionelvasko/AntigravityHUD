@@ -44,8 +44,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Widget publish failed." }
 
     Copy-Item (Join-Path $Root "src\AntigravityHUD.Widget\AppxManifest.xml") -Destination (Join-Path $WidgetStage "AppxManifest.xml") -Force
+    & (Join-Path $Root "Scripts\Sync-WidgetManifestVersion.ps1") -ManifestPath (Join-Path $WidgetStage "AppxManifest.xml") -Version $Version
     Copy-Item (Join-Path $Root "src\AntigravityHUD.Widget\Assets") -Destination (Join-Path $WidgetStage "Assets") -Recurse -Force
-    New-Item -ItemType Directory -Force -Path (Join-Path $WidgetStage "Public") | Out-Null
+    $WidgetPublicStage = Join-Path $WidgetStage "Public"
+    New-Item -ItemType Directory -Force -Path $WidgetPublicStage | Out-Null
+    Set-Content -Path (Join-Path $WidgetPublicStage ".keep") -Value "" -NoNewline -Encoding ASCII
 
     Write-Host "==> Creating embedded payload.zip..."
     if (Test-Path $PayloadZip) { Remove-Item $PayloadZip -Force }

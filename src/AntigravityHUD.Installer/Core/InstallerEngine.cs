@@ -33,6 +33,8 @@ internal sealed record InstallResult(
 internal static class InstallerEngine
 {
     public const string EmbeddedPayloadResourceName = "AntigravityHUD.Installer.payload.zip";
+    internal const string AppModelPackagesRegistryPath =
+        @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages";
 
     private static readonly string[] ManagedProcessNames =
     [
@@ -40,6 +42,88 @@ internal static class InstallerEngine
         "AntigravityHUD.Desktop",
         "AntigravityHUD.WidgetProvider"
     ];
+
+    internal static bool IsWidgetPackageRegisteredFromNames(IEnumerable<string> packageKeyNames)
+    {
+        var prefix = InstallManifestService.WidgetPackageName + "_";
+        return packageKeyNames.Any(name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public static bool IsWidgetPackageRegistered()
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(AppModelPackagesRegistryPath, writable: false);
+            if (key is null) return false;
+            return IsWidgetPackageRegisteredFromNames(key.GetSubKeyNames());
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    internal static string BuildWidgetPowerShellScript(string action)
+    {
+        if (string.Equals(action, "register", StringComparison.OrdinalIgnoreCase))
+        {
+            return
+                "$ErrorActionPreference='Stop'; " +
+                "$ProgressPreference='SilentlyContinue'; " +
+                "Stop-Process -Name AntigravityHUD.WidgetProvider, Widgets, WidgetService -Force -ErrorAction SilentlyContinue; " +
+                "$existing = @(Get-AppxPackage -Name $env:AGY_WIDGET_PKG -ErrorAction SilentlyContinue); " +
+                "foreach ($pkg in $existing) { Remove-AppxPackage -Package $pkg.PackageFullName }; " +
+                "Add-AppxPackage -Register $env:AGY_WIDGET_MANIFEST -ForceApplicationShutdown -ForceUpdateFromAnyVersion; " +
+                "$registered = Get-AppxPackage -Name $env:AGY_WIDGET_PKG -ErrorAction SilentlyContinue; " +
+                "if (-not $registered) { throw 'Widget package was not found after Add-AppxPackage -Register.' }; " +
+                "Stop-Process -Name Widgets, WidgetService -Force -ErrorAction SilentlyContinue";
+        }
+
+        return
+            "$ErrorActionPreference='Stop'; " +
+            "$ProgressPreference='SilentlyContinue'; " +
+            "Stop-Process -Name AntigravityHUD.WidgetProvider, Widgets, WidgetService -Force -ErrorAction SilentlyContinue; " +
+            "$existing = @(Get-AppxPackage -Name $env:AGY_WIDGET_PKG -ErrorAction SilentlyContinue); " +
+            "foreach ($pkg in $existing) { Remove-AppxPackage -Package $pkg.PackageFullName }; " +
+            "if ($existing.Count -gt 0) { Stop-Process -Name Widgets, WidgetService -Force -ErrorAction SilentlyContinue }";
+    }
+
+    internal static string FormatWidgetRegistrationWarning(string errorDetail)
+    {
+        var collapsed = string.Join(
+            ' ',
+            errorDetail.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        var clean = collapsed.Length > 300 ? collapsed[..300] + "..." : collapsed;
+
+        bool isDeveloperModeError =
+            errorDetail.Contains("0x80073CFF", StringComparison.OrdinalIgnoreCase) ||
+            errorDetail.Contains("0x80073CFD", StringComparison.OrdinalIgnoreCase) ||
+            errorDetail.Contains("Developer Mode", StringComparison.OrdinalIgnoreCase) ||
+            errorDetail.Contains("sideload", StringComparison.OrdinalIgnoreCase);
+
+        if (isDeveloperModeError)
+        {
+            return
+                "Widget files were copied, but registering with Windows 11 requires Developer Mode " +
+                $"(Settings → System → For developers). Re-run Setup afterward to enable it. Details: {clean}";
+        }
+
+        return
+            "Widget files were copied, but registering with Windows 11 failed. " +
+            $"Ensure Developer Mode is enabled and re-run Setup. Details: {clean}";
+    }
+
+    private static void TryAppendInstallLog(string message)
+    {
+        try
+        {
+            var dir = SettingsAndStartupService.ResolveSharedDataDirectory();
+            Directory.CreateDirectory(dir);
+            var logPath = Path.Combine(dir, "installer.log");
+            File.AppendAllText(logPath, $"[{DateTimeOffset.UtcNow:O}] {message}{Environment.NewLine}");
+        }
+        catch { }
+    }
 
     public static Stream? OpenPayloadStream(string? overridePath = null)
     {
@@ -96,6 +180,8 @@ internal static class InstallerEngine
 
             Directory.CreateDirectory(installDir);
 
+            bool widgetUnregistered = false;
+
             // 1. Remove unchecked features cleanly
             if (diff.ToRemove != HudFeature.None)
             {
@@ -105,8 +191,12 @@ internal static class InstallerEngine
                     if (!opts.SandboxMode)
                     {
                         var err = await RunWidgetPowerShellAsync("unregister", installDir);
+                        widgetUnregistered = true;
                         if (!string.IsNullOrWhiteSpace(err))
+                        {
                             warnings.Add($"Widget unregister note: {err}");
+                            TryAppendInstallLog($"Widget unregister (remove) warning: {err}");
+                        }
                     }
                     DeleteDirectoryClean(Path.Combine(installDir, "widget"));
                 }
@@ -117,6 +207,20 @@ internal static class InstallerEngine
                 if (diff.ToRemove.HasFlag(HudFeature.Desktop))
                 {
                     DeleteDirectoryClean(Path.Combine(installDir, "desktop"));
+                }
+            }
+
+            // Unregister existing Widget AppX before deleting/replacing widget/ binaries on update/reinstall
+            if (!opts.SandboxMode &&
+                !widgetUnregistered &&
+                opts.Features.HasFlag(HudFeature.Widget) &&
+                (existingFeatures.HasFlag(HudFeature.Widget) || IsWidgetPackageRegistered()))
+            {
+                progress?.Report((32, "Unregistering previous Windows 11 Widget..."));
+                var preUnregErr = await RunWidgetPowerShellAsync("unregister", installDir);
+                if (!string.IsNullOrWhiteSpace(preUnregErr))
+                {
+                    TryAppendInstallLog($"Widget unregister (pre-update) warning: {preUnregErr}");
                 }
             }
 
@@ -141,9 +245,8 @@ internal static class InstallerEngine
                     var widgetErr = await RunWidgetPowerShellAsync("register", installDir);
                     if (!string.IsNullOrWhiteSpace(widgetErr))
                     {
-                        warnings.Add(
-                            "Widget files were copied, but registering with Windows 11 requires Developer Mode " +
-                            "(Settings → System → For developers). Re-run Setup afterward to enable it.");
+                        warnings.Add(FormatWidgetRegistrationWarning(widgetErr));
+                        TryAppendInstallLog($"Widget register failed: {widgetErr}");
                     }
                 }
             }
@@ -183,6 +286,8 @@ internal static class InstallerEngine
         }
         catch (Exception ex)
         {
+            if (!opts.SandboxMode)
+                TryAppendInstallLog($"Install failed: {ex}");
             return new InstallResult(false, $"Installation failed: {ex.Message}", warnings, null);
         }
     }
@@ -529,18 +634,7 @@ internal static class InstallerEngine
 
     private static async Task<string?> RunWidgetPowerShellAsync(string action, string installDir)
     {
-        const string registerScript =
-            "$ErrorActionPreference='Stop'; " +
-            "$existing = Get-AppxPackage -Name $env:AGY_WIDGET_PKG -ErrorAction SilentlyContinue; " +
-            "if ($existing) { Remove-AppxPackage -Package $existing.PackageFullName }; " +
-            "Add-AppxPackage -Register $env:AGY_WIDGET_MANIFEST; " +
-            "Stop-Process -Name Widgets -Force -ErrorAction SilentlyContinue";
-
-        const string unregisterScript =
-            "$ErrorActionPreference='Stop'; " +
-            "$existing = Get-AppxPackage -Name $env:AGY_WIDGET_PKG -ErrorAction SilentlyContinue; " +
-            "if ($existing) { Remove-AppxPackage -Package $existing.PackageFullName; " +
-            "Stop-Process -Name Widgets -Force -ErrorAction SilentlyContinue }";
+        var script = BuildWidgetPowerShellScript(action);
 
         try
         {
@@ -560,15 +654,28 @@ internal static class InstallerEngine
             psi.ArgumentList.Add("-ExecutionPolicy");
             psi.ArgumentList.Add("Bypass");
             psi.ArgumentList.Add("-Command");
-            psi.ArgumentList.Add(action == "register" ? registerScript : unregisterScript);
+            psi.ArgumentList.Add(script);
 
             using var proc = Process.Start(psi);
             if (proc is null) return "Failed to start PowerShell.";
+            var stdoutTask = proc.StandardOutput.ReadToEndAsync();
             var stderrTask = proc.StandardError.ReadToEndAsync();
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(25));
-            await proc.WaitForExitAsync(cts.Token);
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            try
+            {
+                await proc.WaitForExitAsync(cts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                try { proc.Kill(entireProcessTree: true); } catch { }
+                return "PowerShell timed out while updating Windows 11 Widget registration.";
+            }
+            var stdout = await stdoutTask;
             var stderr = await stderrTask;
-            return proc.ExitCode == 0 ? null : (string.IsNullOrWhiteSpace(stderr) ? $"Exit code: {proc.ExitCode}" : stderr.Trim());
+            if (proc.ExitCode == 0) return null;
+            if (!string.IsNullOrWhiteSpace(stderr)) return stderr.Trim();
+            if (!string.IsNullOrWhiteSpace(stdout)) return stdout.Trim();
+            return $"Exit code: {proc.ExitCode}";
         }
         catch (Exception ex)
         {

@@ -67,23 +67,23 @@ function New-PreviewCard {
     $cardBg = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 39, 39, 42))
 
     $g.DrawString("Antigravity HUD", $titleFont, $white, 18, 16)
-    $g.DrawString("Élő kvóták & API árak", $subFont, $muted, 18, 42)
+    $g.DrawString("Live quotas & API pricing", $subFont, $muted, 18, 42)
 
     $g.FillRectangle($cardBg, 18, 72, 126, 98)
-    $g.DrawString("Gemini 5ó", $cardFont, $blue, 28, 82)
+    $g.DrawString("Gemini 5h", $cardFont, $blue, 28, 82)
     $g.DrawString("91%", $bigFont, $green, 28, 108)
-    $g.DrawString("Heti: 85%", $subFont, $muted, 28, 144)
+    $g.DrawString("Weekly: 85%", $subFont, $muted, 28, 144)
 
     $g.FillRectangle($cardBg, 156, 72, 126, 98)
-    $g.DrawString("Claude 5ó", $cardFont, $blue, 166, 82)
+    $g.DrawString("Claude 5h", $cardFont, $blue, 166, 82)
     $g.DrawString("100%", $bigFont, $green, 166, 108)
-    $g.DrawString("Heti: 100%", $subFont, $muted, 166, 144)
+    $g.DrawString("Weekly: 100%", $subFont, $muted, 166, 144)
 
     $g.FillRectangle($cardBg, 18, 182, 264, 96)
-    $g.DrawString("Modell árak (1M token)", $cardFont, $blue, 28, 192)
-    $g.DrawString("Helium       $1.50 / $7.50    1.0x", $subFont, $white, 28, 218)
-    $g.DrawString("Neon         $3.00 / $15.00   2.0x", $subFont, $white, 28, 238)
-    $g.DrawString("Carbon       $4.00 / $20.00   2.7x", $subFont, $white, 28, 258)
+    $g.DrawString("Model prices (1M tokens)", $cardFont, $blue, 28, 192)
+    $g.DrawString('Helium       $1.50 / $7.50    1.0x', $subFont, $white, 28, 218)
+    $g.DrawString('Neon         $3.00 / $15.00   2.0x', $subFont, $white, 28, 238)
+    $g.DrawString('Carbon       $4.00 / $20.00   2.7x', $subFont, $white, 28, 258)
 
     $bmp.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
     $titleFont.Dispose(); $subFont.Dispose(); $cardFont.Dispose(); $bigFont.Dispose()

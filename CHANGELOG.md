@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2027-01-01
+
+### Added
+- **Accessibility statement (`PR #18`)**: added `ACCESSIBILITY.md` documenting keyboard shortcuts, theme/contrast support, color-independent status indicators, and screen-reader guidance.
+
+### Fixed
+- **Windows 11 Widget disappearing after updates (`PR #19`)**: added `Scripts/Sync-WidgetManifestVersion.ps1`, restarted `WidgetService` / `Widgets` during re-registration in `InstallerEngine` and `Register-Win11Widget.ps1`, and included the `Public` folder in portable Widget ZIP releases.
+
+## [1.3.0] - 2027-01-01
+
+### Added
+- **Taskbar & window application icon (`PR #17`)**: added shared `assets/app.ico` across Desktop, Tray, Widget, and Installer surfaces.
+- **UTF-8 / mojibake protection (`PR #17`)**: hardened encoding handling across localized resources and added unit tests.
+
+### Changed
+- **Windows 11 Widget radial gauges (`PR #17`)**: redesigned the `Win + W` Adaptive Card with 2×2 anti-aliased inline PNG radial gauges (provider-colored center dots), a single-line `AI Credits` strip, and a cleaner Large-mode top-3 pricing card.
+
+## [1.2.1] - 2027-01-01
+
+### Fixed
+- **Weekly cap enforcement (`PR #13`)**: when a quota pool's weekly allowance reaches `0%`, its 5-hour bucket now also reports `0%` / `Weekly cap reached` across Tray, Desktop, and Widget.
+- **Security & release pipeline fixes (`PR #13`, `PR #14`, `PR #15`, `PR #16`)**: hardened installer/updater checks, added `security-scan.yml` (Trivy + `dotnet list package --vulnerable`) and `auto-remediate-packages.yml`, migrated Release Drafter config to v8, and fixed manual release version resolution from `main`.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

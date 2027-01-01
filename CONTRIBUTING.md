@@ -19,7 +19,7 @@ dotnet build AntigravityHUD.sln -c Release --no-restore
 dotnet test tests/AntigravityHUD.Shared.Tests/AntigravityHUD.Shared.Tests.csproj -c Release --no-build --no-restore
 
 # Package and self-test the installer (AntigravityHUD-Setup.exe)
-powershell -ExecutionPolicy Bypass -File .\Scripts\Build-Installer.ps1 -Version "1.2.0"
+powershell -ExecutionPolicy Bypass -File .\Scripts\Build-Installer.ps1 -Version "1.3.1"
 Start-Process -FilePath .\dist-installer\AntigravityHUD-Setup.exe -ArgumentList "--self-test" -Wait -PassThru
 ```
 
@@ -38,5 +38,5 @@ Start-Process -FilePath .\dist-installer\AntigravityHUD-Setup.exe -ArgumentList 
 
 - `main` is **protected**: direct pushes are disabled.
 - Branch from `main` (e.g., `feat/my-feature` or `fix/my-bug`).
-- Every PR runs the required **`build-and-test`** GitHub Actions workflow (build + unit tests + NuGet pack + Installer build & E2E `--self-test`).
+- Every PR runs the required **`build-and-test`** (`ci.yml`: build + unit tests + NuGet pack + Installer build & E2E `--self-test`) and **`Security Scan`** (`security-scan.yml`: Trivy + NuGet vulnerability audit) GitHub Actions workflows.
 - Include unit tests for new behavior and tag PRs with Release Drafter labels (`feat`, `fix`, `docs`, `ci`).

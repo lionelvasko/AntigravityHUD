@@ -2,42 +2,45 @@ name-template: 'Antigravity HUD v$RESOLVED_VERSION'
 tag-template: 'v$RESOLVED_VERSION'
 categories:
   - title: '🚀 New Features'
-    labels:
-      - 'feat'
-      - 'feature'
-      - 'enhancement'
+    semver-increment: minor
+    when:
+      labels:
+        - 'feat'
+        - 'feature'
+        - 'enhancement'
   - title: '🐛 Bug Fixes'
-    labels:
-      - 'fix'
-      - 'bug'
-      - 'bugfix'
+    semver-increment: patch
+    when:
+      labels:
+        - 'fix'
+        - 'bug'
+        - 'bugfix'
   - title: '🧰 Maintenance & CI/CD'
-    labels:
-      - 'chore'
-      - 'ci'
-      - 'dependencies'
+    when:
+      labels:
+        - 'chore'
+        - 'ci'
+        - 'dependencies'
   - title: '📚 Documentation'
-    labels:
-      - 'docs'
-      - 'documentation'
-change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+    when:
+      labels:
+        - 'docs'
+        - 'documentation'
+  - type: 'version-resolver'
+    semver-increment: 'major'
+    when:
+      labels:
+        - 'major'
+        - 'breaking'
+  - type: 'version-resolver'
+    semver-increment: 'minor'
+    when:
+      labels:
+        - 'minor'
+  - type: 'version-resolver'
+    semver-increment: 'patch'
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
 change-title-escapes: '\<*_&'
-version-resolver:
-  major:
-    labels:
-      - 'major'
-      - 'breaking'
-  minor:
-    labels:
-      - 'minor'
-      - 'feat'
-      - 'feature'
-  patch:
-    labels:
-      - 'patch'
-      - 'fix'
-      - 'bug'
-  default: patch
 template: |
   ## What's Changed
 

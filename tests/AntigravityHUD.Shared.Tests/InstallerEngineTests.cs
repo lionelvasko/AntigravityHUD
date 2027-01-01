@@ -122,6 +122,49 @@ public sealed class InstallerEngineTests : IDisposable
         Assert.False(Win32Native.TryEnsureTrayIconPromoted(exePath));
     }
 
+    [Fact]
+    public async Task Install_RejectsZipSlipPayload()
+    {
+        var maliciousZip = Path.Combine(_tempRoot, "zipslip.zip");
+        using (var fs = File.Create(maliciousZip))
+        using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
+        {
+            AddEntry(zip, "tray/../../escape.txt", "evil");
+        }
+
+        var res = await InstallerEngine.ExecuteInstallOrModifyAsync(new InstallOptions(
+            InstallDirectory: _installDir,
+            Features: HudFeature.Tray,
+            PayloadZipPathOverride: maliciousZip,
+            SandboxMode: true));
+
+        Assert.False(res.Success);
+        Assert.False(File.Exists(Path.Combine(_tempRoot, "escape.txt")));
+    }
+
+    [Fact]
+    public async Task Install_RejectsArchiveWithTooManyEntries()
+    {
+        var manyZip = Path.Combine(_tempRoot, "many.zip");
+        using (var fs = File.Create(manyZip))
+        using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
+        {
+            for (int i = 0; i < 5001; i++)
+            {
+                AddEntry(zip, $"tray/f{i}.txt", "x");
+            }
+        }
+
+        var res = await InstallerEngine.ExecuteInstallOrModifyAsync(new InstallOptions(
+            InstallDirectory: _installDir,
+            Features: HudFeature.Tray,
+            PayloadZipPathOverride: manyZip,
+            SandboxMode: true));
+
+        Assert.False(res.Success);
+        Assert.Contains("too many entries", res.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
     private static void CreateSyntheticPayload(string zipPath)
     {
         using var fs = File.Create(zipPath);

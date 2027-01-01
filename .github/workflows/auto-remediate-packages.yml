@@ -1,0 +1,70 @@
+name: Auto-Remediate NuGet Packages
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Remediation scope'
+        required: false
+        default: 'vulnerable-only'
+        type: choice
+        options:
+          - vulnerable-only
+          - all-outdated
+
+concurrency:
+  group: auto-remediate-packages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  remediate-packages:
+    name: remediate-packages
+    runs-on: windows-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      pull-requests: write
+    defaults:
+      run:
+        shell: pwsh
+
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore solution
+        run: dotnet restore AntigravityHUD.sln -r win-x64
+
+      - name: Update vulnerable packages and validate build & tests
+        env:
+          UPDATE_MODE: ${{ github.event.inputs.mode || 'vulnerable-only' }}
+          SUMMARY_PATH: ${{ runner.temp }}\remediation-summary.md
+        run: |
+          pwsh -NoProfile -File .\Scripts\Update-VulnerablePackages.ps1 -Mode $env:UPDATE_MODE -SummaryFile $env:SUMMARY_PATH
+
+      - name: Create or update remediation Pull Request
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
+        with:
+          branch: chore/auto-remediate-packages
+          base: main
+          delete-branch: true
+          commit-message: 'fix(deps): auto-remediate vulnerable NuGet packages'
+          title: 'fix(deps): auto-remediate vulnerable NuGet packages'
+          body-path: ${{ runner.temp }}/remediation-summary.md
+          labels: |
+            dependencies
+            security

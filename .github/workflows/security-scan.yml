@@ -1,0 +1,164 @@
+name: Security Scan
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  trivy-scan:
+    name: trivy-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Run Trivy scan (SARIF report)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: sarif
+          output: trivy-results.sarif
+          exit-code: '0'
+
+      - name: Upload Trivy SARIF to GitHub Security
+        if: always()
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy
+
+      - name: Run Trivy gate (CRITICAL/HIGH with fix)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          exit-code: '1'
+
+  dotnet-package-audit:
+    name: dotnet-package-audit
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: pwsh
+
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore solution
+        run: dotnet restore AntigravityHUD.sln -r win-x64
+
+      - name: Audit NuGet packages for known vulnerabilities
+        run: |
+          $raw = dotnet list AntigravityHUD.sln package --vulnerable --include-transitive --no-restore --format json
+          if ($LASTEXITCODE -ne 0) {
+            throw "dotnet list package --vulnerable failed."
+          }
+
+          $json = ($raw | Out-String) | ConvertFrom-Json
+          $findings = New-Object System.Collections.Generic.List[string]
+
+          foreach ($proj in $json.projects) {
+            $projName = [System.IO.Path]::GetFileName($proj.path)
+            foreach ($fw in $proj.frameworks) {
+              foreach ($section in @($fw.topLevelPackages, $fw.transitivePackages)) {
+                if ($null -eq $section) { continue }
+                foreach ($pkg in $section) {
+                  if ($null -eq $pkg.vulnerabilities) { continue }
+                  foreach ($v in $pkg.vulnerabilities) {
+                    $findings.Add("| ``$projName`` | ``$($pkg.id)`` | ``$($pkg.resolvedVersion)`` | **$($v.severity)** | [Advisory]($($v.advisoryurl)) |")
+                  }
+                }
+              }
+            }
+          }
+
+          if ($findings.Count -gt 0) {
+            @(
+              "### NuGet Vulnerability Audit — $($findings.Count) finding(s)"
+              ""
+              "| Project | Package | Version | Severity | Advisory |"
+              "|---|---|---|---|---|"
+              $findings
+            ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            Write-Host "Found $($findings.Count) vulnerable NuGet package reference(s):"
+            $findings | ForEach-Object { Write-Host $_ }
+            exit 1
+          }
+
+          "### NuGet Vulnerability Audit — No known vulnerabilities found" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          Write-Host "No vulnerable NuGet packages detected."
+
+      - name: Report outdated NuGet packages (informational)
+        continue-on-error: true
+        run: |
+          $raw = dotnet list AntigravityHUD.sln package --outdated --no-restore --format json
+          if ($LASTEXITCODE -ne 0) { exit 0 }
+
+          $json = ($raw | Out-String) | ConvertFrom-Json
+          $rows = New-Object System.Collections.Generic.List[string]
+
+          foreach ($proj in $json.projects) {
+            $projName = [System.IO.Path]::GetFileName($proj.path)
+            foreach ($fw in $proj.frameworks) {
+              if ($null -eq $fw.topLevelPackages) { continue }
+              foreach ($pkg in $fw.topLevelPackages) {
+                if ([string]::IsNullOrWhiteSpace($pkg.latestVersion) -or $pkg.latestVersion -eq "Not found at the sources") { continue }
+                if ($pkg.resolvedVersion -ne $pkg.latestVersion) {
+                  $rows.Add("| ``$projName`` | ``$($pkg.id)`` | ``$($pkg.resolvedVersion)`` | ``$($pkg.latestVersion)`` |")
+                }
+              }
+            }
+          }
+
+          if ($rows.Count -gt 0) {
+            @(
+              ""
+              "### Outdated Direct NuGet Packages (Informational)"
+              ""
+              "| Project | Package | Current | Latest |"
+              "|---|---|---|---|"
+              $rows
+            ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          }
+          else {
+            @("", "### Outdated Direct NuGet Packages — All up to date") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          }

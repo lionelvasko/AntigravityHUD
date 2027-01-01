@@ -431,7 +431,7 @@ public partial class FlyoutWindow : Window
             var name = HudFormatters.IsGeminiGroup(group) ? "Gemini" : "Claude";
             var pcts = group.Buckets
                 .OrderBy(x => x.Window == "5h" ? 0 : 1)
-                .Select(b => $"{LocalizationService.T(l, b.Window == "5h" ? "tray.win_5h" : "tray.win_weekly")} {b.RemainingPercent}%");
+                .Select(b => $"{LocalizationService.T(l, b.Window == "5h" ? "tray.win_5h" : "tray.win_weekly")} {HudFormatters.GetEffectiveRemainingPercent(group, b)}%");
             var joined = string.Join(" · ", pcts);
             if (!string.IsNullOrEmpty(joined))
                 parts.Add($"{name}  {joined}");
@@ -561,11 +561,15 @@ public partial class FlyoutWindow : Window
                 });
                 sp.Children.Add(new TextBlock
                 {
-                    Text = g.HasActiveReset
-                        ? LocalizationService.Tf(l, "quota.reset_prefix", g.CountdownShort)
-                        : LocalizationService.T(l, "quota.full_label"),
+                    Text = g.IsBlockedByWeeklyCap
+                        ? LocalizationService.T(l, "quota.weekly_cap_reached")
+                        : g.HasActiveReset
+                            ? LocalizationService.Tf(l, "quota.reset_prefix", g.CountdownShort)
+                            : LocalizationService.T(l, "quota.full_label"),
                     FontSize = 10,
-                    Foreground = (Brush)Resources["FgMutedBrush"],
+                    Foreground = g.IsBlockedByWeeklyCap
+                        ? (Brush)Resources["DangerBrush"]
+                        : (Brush)Resources["FgMutedBrush"],
                     HorizontalAlignment = HorizontalAlignment.Center,
                     Margin = new Thickness(0, 1, 0, 0)
                 });
@@ -1310,9 +1314,11 @@ public partial class FlyoutWindow : Window
 
     private static void OpenUrl(string url)
     {
+        if (!HudFormatters.TryValidateExternalHttpsUrl(url, out var uri))
+            return;
         try
         {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(uri!.AbsoluteUri) { UseShellExecute = true });
         }
         catch { }
     }

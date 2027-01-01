@@ -29,6 +29,7 @@ public partial class App : Application
     private FlyoutWindow? _flyout;
     private DispatcherTimer? _tickTimer;
     private bool _refreshInProgress;
+    private bool _isDownloadingUpdate;
     private int _minutesSinceLastCliRefresh;
 
     protected override async void OnStartup(StartupEventArgs e)
@@ -195,40 +196,60 @@ public partial class App : Application
     private async Task CheckForUpdatesAsync(bool manual)
     {
         if (_appCts is null) return;
-        var update = await _updater.CheckForUpdateAsync(_settings, ct: _appCts.Token);
-        if (update is null)
+        try
+        {
+            var update = await _updater.CheckForUpdateAsync(_settings, ct: _appCts.Token);
+            if (update is null)
+            {
+                if (manual)
+                    Dispatcher.Invoke(() => _flyout?.ShowToastPublic(LocalizationService.Tf(_settings.Language, "tray.up_to_date", AppUpdateService.GetCurrentAppVersion())));
+                return;
+            }
+
+            _pendingUpdate = update;
+            if (_settings.AutoInstallUpdates && !manual)
+            {
+                await ApplyPendingUpdateAsync();
+                return;
+            }
+
+            Dispatcher.Invoke(() => _flyout?.SetAvailableUpdate(update));
+        }
+        catch
         {
             if (manual)
-                Dispatcher.Invoke(() => _flyout?.ShowToastPublic(LocalizationService.Tf(_settings.Language, "tray.up_to_date", AppUpdateService.GetCurrentAppVersion())));
-            return;
+                Dispatcher.Invoke(() => _flyout?.ShowToastPublic(LocalizationService.T(_settings.Language, "update.download_failed")));
         }
-
-        _pendingUpdate = update;
-        if (_settings.AutoInstallUpdates && !manual)
-        {
-            await ApplyPendingUpdateAsync();
-            return;
-        }
-
-        Dispatcher.Invoke(() => _flyout?.SetAvailableUpdate(update));
     }
 
     private async Task ApplyPendingUpdateAsync()
     {
-        if (_pendingUpdate is null || _appCts is null) return;
-        var update = _pendingUpdate;
-        Dispatcher.Invoke(() => _flyout?.ShowToastPublic(LocalizationService.Tf(_settings.Language, "update.downloading_ver", update.LatestVersion)));
+        if (_pendingUpdate is null || _appCts is null || _isDownloadingUpdate) return;
+        _isDownloadingUpdate = true;
+        try
+        {
+            var update = _pendingUpdate;
+            Dispatcher.Invoke(() => _flyout?.ShowToastPublic(LocalizationService.Tf(_settings.Language, "update.downloading_ver", update.LatestVersion)));
 
-        var setupPath = await _updater.DownloadUpdateInstallerAsync(update, ct: _appCts.Token);
-        if (string.IsNullOrWhiteSpace(setupPath))
+            var setupPath = await _updater.DownloadUpdateInstallerAsync(update, ct: _appCts.Token);
+            if (string.IsNullOrWhiteSpace(setupPath))
+            {
+                Dispatcher.Invoke(() => _flyout?.ShowToastPublic(LocalizationService.T(_settings.Language, "update.download_failed")));
+                return;
+            }
+
+            if (AppUpdateService.LaunchSilentUpdate(setupPath, relaunchTray: true, relaunchDesktop: false))
+            {
+                Dispatcher.Invoke(() => Shutdown(0));
+            }
+        }
+        catch
         {
             Dispatcher.Invoke(() => _flyout?.ShowToastPublic(LocalizationService.T(_settings.Language, "update.download_failed")));
-            return;
         }
-
-        if (AppUpdateService.LaunchSilentUpdate(setupPath, relaunchTray: true, relaunchDesktop: false))
+        finally
         {
-            Dispatcher.Invoke(() => Shutdown(0));
+            _isDownloadingUpdate = false;
         }
     }
 

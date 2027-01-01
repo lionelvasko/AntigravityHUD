@@ -19,6 +19,8 @@ jobs:
     name: build-and-test
     runs-on: windows-latest
     timeout-minutes: 25
+    permissions:
+      contents: read
     defaults:
       run:
         shell: pwsh
@@ -29,12 +31,24 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup .NET 11 SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: '11.0.x'
+
+      - name: Resolve base version from csproj
+        id: ver
+        run: |
+          [xml]$proj = Get-Content "src/AntigravityHUD.Shared/AntigravityHUD.Shared.csproj"
+          $base = $proj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if ([string]::IsNullOrWhiteSpace($base)) { $base = "1.2.0" }
+          $parts = $base.Trim().Split('.')
+          $majorMinor = if ($parts.Length -ge 2) { "$($parts[0]).$($parts[1])" } else { "1.2" }
+          $ciVer = "$majorMinor.${{ github.run_number }}"
+          Write-Host "CI Version: $ciVer (base=$base)"
+          "ci_version=$ciVer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Restore solution
         run: dotnet restore AntigravityHUD.sln -r win-x64
@@ -54,13 +68,12 @@ jobs:
         run: |
           dotnet pack src/AntigravityHUD.Shared/AntigravityHUD.Shared.csproj `
             -c Release --no-build --no-restore `
-            -p:PackageVersion=1.1.${{ github.run_number }}-ci `
+            -p:PackageVersion=${{ steps.ver.outputs.ci_version }}-ci `
             -o dist-packages
 
       - name: Build Setup EXE (embedded payload)
         run: |
-          $ciVersion = "1.1.${{ github.run_number }}"
-          powershell -ExecutionPolicy Bypass -File .\Scripts\Build-Installer.ps1 -Version $ciVersion -Configuration Release -OutDir dist-installer -SkipRestore
+          powershell -ExecutionPolicy Bypass -File .\Scripts\Build-Installer.ps1 -Version "${{ steps.ver.outputs.ci_version }}" -Configuration Release -OutDir dist-installer -SkipRestore
 
       - name: Run Installer headless E2E self-test
         run: |
@@ -76,7 +89,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: test-results
           path: TestResults/
@@ -84,7 +97,7 @@ jobs:
           retention-days: 7
 
       - name: Upload CI build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: antigravityhud-ci-${{ github.run_number }}
           path: |

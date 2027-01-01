@@ -195,18 +195,18 @@ public sealed class SettingsAndStartupService
 
     private static void AtomicWriteJson<T>(string targetPath, T value)
     {
+        var tmp = $"{targetPath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
         try
         {
             var dir = Path.GetDirectoryName(targetPath);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            var tmp = $"{targetPath}.{Environment.ProcessId}.tmp";
             var json = JsonSerializer.Serialize(value, JsonOpts);
             File.WriteAllText(tmp, json);
             File.Move(tmp, targetPath, overwrite: true);
         }
         catch
         {
-            // Ignore transient IO failures
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
         }
     }
 }

@@ -24,25 +24,36 @@ public static class ChartDataBuilder
 
             foreach (var b in group.Buckets.OrderBy(x => x.Window == "5h" ? 0 : 1))
             {
+                bool blockedByWeekly = HudFormatters.IsBucketBlockedByWeeklyCap(group, b);
+                int effectivePct = HudFormatters.GetEffectiveRemainingPercent(group, b);
+                double effectiveFrac = HudFormatters.GetEffectiveRemainingFraction(group, b);
+
                 var windowLabel = b.Window == "5h"
                     ? LocalizationService.T(l, "quota.5h_short")
                     : LocalizationService.T(l, "quota.weekly_short");
-                var resetText = b.HasActiveReset
-                    ? LocalizationService.Tf(l, "quota.reset_prefix", b.ResetTimeUtc!.Value.ToLocalTime().ToString("MM.dd. HH:mm"))
-                    : LocalizationService.T(l, "quota.full_label");
+                var resetText = blockedByWeekly
+                    ? LocalizationService.T(l, "quota.weekly_cap_reached")
+                    : b.HasActiveReset
+                        ? LocalizationService.Tf(l, "quota.reset_prefix", b.ResetTimeUtc!.Value.ToLocalTime().ToString("MM.dd. HH:mm"))
+                        : LocalizationService.T(l, "quota.full_label");
 
                 gauges.Add(new QuotaGaugeItem(
                     GroupKey: groupKey,
                     GroupTitle: groupTitle,
                     Window: b.Window,
                     WindowLabel: windowLabel,
-                    Percent: b.RemainingPercent,
-                    Fraction: Math.Clamp(b.RemainingFraction, 0.0, 1.0),
-                    CountdownShort: HudFormatters.FormatCountdownShort(b, now, l),
-                    CountdownLong: HudFormatters.FormatCountdownLong(b, now, l),
+                    Percent: effectivePct,
+                    Fraction: effectiveFrac,
+                    CountdownShort: blockedByWeekly
+                        ? LocalizationService.T(l, "quota.weekly_cap_reached")
+                        : HudFormatters.FormatCountdownShort(b, now, l),
+                    CountdownLong: blockedByWeekly
+                        ? LocalizationService.T(l, "quota.blocked_by_weekly_detail")
+                        : HudFormatters.FormatCountdownLong(b, now, l),
                     ResetLocalText: resetText,
-                    HasActiveReset: b.HasActiveReset,
-                    Tier: HudFormatters.GetQuotaTier(b.RemainingPercent)));
+                    HasActiveReset: !blockedByWeekly && b.HasActiveReset,
+                    Tier: blockedByWeekly ? QuotaTier.Critical : HudFormatters.GetQuotaTier(effectivePct),
+                    IsBlockedByWeeklyCap: blockedByWeekly));
             }
         }
 
@@ -123,11 +134,16 @@ public static class ChartDataBuilder
         var gemGroup = usage.Groups.FirstOrDefault(HudFormatters.IsGeminiGroup);
         var claudeGroup = usage.Groups.FirstOrDefault(g => !HudFormatters.IsGeminiGroup(g));
 
+        var g5 = gemGroup?.Buckets.FirstOrDefault(b => b.Window == "5h");
+        var gw = gemGroup?.Buckets.FirstOrDefault(b => b.Window == "weekly");
+        var c5 = claudeGroup?.Buckets.FirstOrDefault(b => b.Window == "5h");
+        var cw = claudeGroup?.Buckets.FirstOrDefault(b => b.Window == "weekly");
+
         return (
-            gemGroup?.Buckets.FirstOrDefault(b => b.Window == "5h")?.RemainingPercent,
-            gemGroup?.Buckets.FirstOrDefault(b => b.Window == "weekly")?.RemainingPercent,
-            claudeGroup?.Buckets.FirstOrDefault(b => b.Window == "5h")?.RemainingPercent,
-            claudeGroup?.Buckets.FirstOrDefault(b => b.Window == "weekly")?.RemainingPercent
+            gemGroup is not null && g5 is not null ? HudFormatters.GetEffectiveRemainingPercent(gemGroup, g5) : null,
+            gemGroup is not null && gw is not null ? HudFormatters.GetEffectiveRemainingPercent(gemGroup, gw) : null,
+            claudeGroup is not null && c5 is not null ? HudFormatters.GetEffectiveRemainingPercent(claudeGroup, c5) : null,
+            claudeGroup is not null && cw is not null ? HudFormatters.GetEffectiveRemainingPercent(claudeGroup, cw) : null
         );
     }
 

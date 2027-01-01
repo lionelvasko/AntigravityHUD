@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version without leading v (e.g. 1.1.0)'
+        description: 'Release version without leading v (e.g. 1.2.0)'
         required: true
         type: string
       prerelease:
@@ -17,14 +17,16 @@ on:
         type: boolean
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 jobs:
   build-and-release:
     name: build-and-release
     runs-on: windows-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+      packages: write
     defaults:
       run:
         shell: pwsh
@@ -35,25 +37,32 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
       - name: Setup .NET 11 SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: '11.0.x'
 
       - name: Resolve release version
         id: meta
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          INPUT_PRERELEASE: ${{ github.event.inputs.prerelease }}
+          GITHUB_REF_NAME_VAL: ${{ github.ref_name }}
         run: |
-          $raw = "${{ github.event.inputs.version }}"
+          $raw = $env:INPUT_VERSION
           if ([string]::IsNullOrWhiteSpace($raw)) {
-            $raw = "${{ github.ref_name }}"
+            $raw = $env:GITHUB_REF_NAME_VAL
           }
           $ver = $raw.Trim().TrimStart('v', 'V')
+          if ($ver -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.]+)?$') {
+            throw "Invalid SemVer release version: $ver"
+          }
           $tag = "v$ver"
-          $isPre = ("${{ github.event.inputs.prerelease }}" -eq "true") -or ($ver -match '-')
+          $isPre = ($env:INPUT_PRERELEASE -eq "true") -or ($ver -match '-')
           "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "prerelease=$($isPre.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
@@ -112,7 +121,7 @@ jobs:
             --skip-duplicate
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: Antigravity HUD ${{ steps.meta.outputs.tag }}

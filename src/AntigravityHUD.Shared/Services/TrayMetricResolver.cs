@@ -37,9 +37,9 @@ public static class TrayMetricResolver
 
             var parts = new List<string>();
             if (b5h is not null)
-                parts.Add($"{LocalizationService.T(lang, "tray.win_5h")}: {b5h.RemainingPercent}%");
+                parts.Add($"{LocalizationService.T(lang, "tray.win_5h")}: {AntigravityHUD.Shared.Formatting.HudFormatters.GetEffectiveRemainingPercent(g, b5h)}%");
             if (bW is not null)
-                parts.Add($"{LocalizationService.T(lang, "tray.win_weekly")}: {bW.RemainingPercent}%");
+                parts.Add($"{LocalizationService.T(lang, "tray.win_weekly")}: {AntigravityHUD.Shared.Formatting.HudFormatters.GetEffectiveRemainingPercent(g, bW)}%");
 
             if (parts.Count > 0)
                 tipLines.Add($"{shortName} {string.Join(" | ", parts)}");
@@ -91,8 +91,9 @@ public static class TrayMetricResolver
 
             foreach (var b in candidates)
             {
-                if (!lowest.HasValue || b.RemainingPercent < lowest.Value)
-                    lowest = b.RemainingPercent;
+                int pct = AntigravityHUD.Shared.Formatting.HudFormatters.GetEffectiveRemainingPercent(g, b);
+                if (!lowest.HasValue || pct < lowest.Value)
+                    lowest = pct;
             }
         }
         return lowest;

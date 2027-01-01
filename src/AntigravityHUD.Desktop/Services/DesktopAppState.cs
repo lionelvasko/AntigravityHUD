@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using System.IO;
 using Windows.ApplicationModel.DataTransfer;
+using AntigravityHUD.Shared.Formatting;
 using AntigravityHUD.Shared.Models;
 using AntigravityHUD.Shared.Services;
 
@@ -172,9 +174,34 @@ public sealed class DesktopAppState : IDisposable
 
     public static void OpenUrl(string url)
     {
+        if (!HudFormatters.TryValidateExternalHttpsUrl(url, out var uri))
+            return;
+
         try
         {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(uri!.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch { }
+    }
+
+    public static void OpenDirectory(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return;
+
+        try
+        {
+            var fullPath = Path.GetFullPath(path);
+            if (!Directory.Exists(fullPath))
+                return;
+
+            var psi = new ProcessStartInfo
+            {
+                FileName = "explorer.exe",
+                UseShellExecute = false
+            };
+            psi.ArgumentList.Add(fullPath);
+            Process.Start(psi);
         }
         catch { }
     }

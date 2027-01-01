@@ -262,6 +262,9 @@ internal static class InstallerEngine
             activePrefixes.Add("widget/");
         }
 
+        const int MaxEntryCount = 5000;
+        const long MaxTotalBytes = 512L * 1024 * 1024;
+
         using var archive = new ZipArchive(payloadStream, ZipArchiveMode.Read, leaveOpen: false);
         var entries = archive.Entries
             .Where(e =>
@@ -271,8 +274,13 @@ internal static class InstallerEngine
             })
             .ToList();
 
+        if (entries.Count > MaxEntryCount)
+            throw new InvalidOperationException($"Archive contains too many entries ({entries.Count} > {MaxEntryCount}).");
+
         int total = Math.Max(1, entries.Count);
         int done = 0;
+        long totalBytes = 0;
+        var buffer = new byte[81920];
         var rootFull = Path.GetFullPath(installDir);
         if (!rootFull.EndsWith(Path.DirectorySeparatorChar))
             rootFull += Path.DirectorySeparatorChar;
@@ -297,7 +305,24 @@ internal static class InstallerEngine
             if (!string.IsNullOrEmpty(parent))
                 Directory.CreateDirectory(parent);
 
-            entry.ExtractToFile(destPath, overwrite: true);
+            try
+            {
+                using var entryStream = entry.Open();
+                using var destStream = File.Create(destPath);
+                int read;
+                while ((read = entryStream.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    totalBytes += read;
+                    if (totalBytes > MaxTotalBytes)
+                        throw new InvalidOperationException("Archive exceeds maximum allowed extracted size.");
+                    destStream.Write(buffer, 0, read);
+                }
+            }
+            catch
+            {
+                ShellShortcutHelper.TryDeleteFile(destPath);
+                throw;
+            }
 
             if (done % 10 == 0 || done == total)
             {
@@ -467,6 +492,10 @@ internal static class InstallerEngine
                         p.CloseMainWindow();
                     }
                     catch { }
+                    finally
+                    {
+                        p.Dispose();
+                    }
                 }
             }
             catch { }
@@ -500,9 +529,18 @@ internal static class InstallerEngine
 
     private static async Task<string?> RunWidgetPowerShellAsync(string action, string installDir)
     {
-        string script = action == "register"
-            ? $"$ErrorActionPreference='Stop'; $existing = Get-AppxPackage -Name '{InstallManifestService.WidgetPackageName}' -ErrorAction SilentlyContinue; if ($existing) {{ Remove-AppxPackage -Package $existing.PackageFullName }}; Add-AppxPackage -Register '{Path.Combine(installDir, "widget", "AppxManifest.xml").Replace("'", "''")}'; Stop-Process -Name Widgets -Force -ErrorAction SilentlyContinue"
-            : $"$ErrorActionPreference='Stop'; $existing = Get-AppxPackage -Name '{InstallManifestService.WidgetPackageName}' -ErrorAction SilentlyContinue; if ($existing) {{ Remove-AppxPackage -Package $existing.PackageFullName; Stop-Process -Name Widgets -Force -ErrorAction SilentlyContinue }}";
+        const string registerScript =
+            "$ErrorActionPreference='Stop'; " +
+            "$existing = Get-AppxPackage -Name $env:AGY_WIDGET_PKG -ErrorAction SilentlyContinue; " +
+            "if ($existing) { Remove-AppxPackage -Package $existing.PackageFullName }; " +
+            "Add-AppxPackage -Register $env:AGY_WIDGET_MANIFEST; " +
+            "Stop-Process -Name Widgets -Force -ErrorAction SilentlyContinue";
+
+        const string unregisterScript =
+            "$ErrorActionPreference='Stop'; " +
+            "$existing = Get-AppxPackage -Name $env:AGY_WIDGET_PKG -ErrorAction SilentlyContinue; " +
+            "if ($existing) { Remove-AppxPackage -Package $existing.PackageFullName; " +
+            "Stop-Process -Name Widgets -Force -ErrorAction SilentlyContinue }";
 
         try
         {
@@ -514,11 +552,15 @@ internal static class InstallerEngine
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
             };
+            psi.Environment["AGY_WIDGET_PKG"] = InstallManifestService.WidgetPackageName;
+            psi.Environment["AGY_WIDGET_MANIFEST"] = Path.Combine(installDir, "widget", "AppxManifest.xml");
+
             psi.ArgumentList.Add("-NoProfile");
+            psi.ArgumentList.Add("-NonInteractive");
             psi.ArgumentList.Add("-ExecutionPolicy");
             psi.ArgumentList.Add("Bypass");
             psi.ArgumentList.Add("-Command");
-            psi.ArgumentList.Add(script);
+            psi.ArgumentList.Add(action == "register" ? registerScript : unregisterScript);
 
             using var proc = Process.Start(psi);
             if (proc is null) return "Failed to start PowerShell.";
@@ -538,18 +580,40 @@ internal static class InstallerEngine
     {
         try
         {
-            var leaf = Path.GetFileName(installDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-            var cmd = leaf.Equals("AntigravityHUD", StringComparison.OrdinalIgnoreCase)
-                ? $"ping 127.0.0.1 -n 3 >nul & rmdir /s /q \"{installDir}\""
-                : $"ping 127.0.0.1 -n 3 >nul & del /f /q \"{Path.Combine(installDir, InstallManifestService.SetupExeName)}\" \"{Path.Combine(installDir, InstallManifestService.UninstallExeName)}\"";
+            var fullDir = Path.GetFullPath(installDir);
+            var leaf = Path.GetFileName(fullDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            bool removeWholeDir = leaf.Equals("AntigravityHUD", StringComparison.OrdinalIgnoreCase);
 
-            Process.Start(new ProcessStartInfo
+            const string cleanupDirScript =
+                "Start-Sleep -Seconds 3; " +
+                "if (Test-Path -LiteralPath $env:AGY_CLEANUP_DIR) { " +
+                "Remove-Item -LiteralPath $env:AGY_CLEANUP_DIR -Recurse -Force -ErrorAction SilentlyContinue }";
+
+            const string cleanupFilesScript =
+                "Start-Sleep -Seconds 3; " +
+                "$s = Join-Path $env:AGY_CLEANUP_DIR $env:AGY_SETUP_NAME; " +
+                "$u = Join-Path $env:AGY_CLEANUP_DIR $env:AGY_UNINST_NAME; " +
+                "if (Test-Path -LiteralPath $s) { Remove-Item -LiteralPath $s -Force -ErrorAction SilentlyContinue }; " +
+                "if (Test-Path -LiteralPath $u) { Remove-Item -LiteralPath $u -Force -ErrorAction SilentlyContinue }";
+
+            var psi = new ProcessStartInfo
             {
-                FileName = "cmd.exe",
-                Arguments = $"/c {cmd}",
-                CreateNoWindow = true,
-                UseShellExecute = false
-            });
+                FileName = "powershell.exe",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            psi.Environment["AGY_CLEANUP_DIR"] = fullDir;
+            psi.Environment["AGY_SETUP_NAME"] = InstallManifestService.SetupExeName;
+            psi.Environment["AGY_UNINST_NAME"] = InstallManifestService.UninstallExeName;
+
+            psi.ArgumentList.Add("-NoProfile");
+            psi.ArgumentList.Add("-NonInteractive");
+            psi.ArgumentList.Add("-WindowStyle");
+            psi.ArgumentList.Add("Hidden");
+            psi.ArgumentList.Add("-Command");
+            psi.ArgumentList.Add(removeWholeDir ? cleanupDirScript : cleanupFilesScript);
+
+            Process.Start(psi);
         }
         catch { }
     }

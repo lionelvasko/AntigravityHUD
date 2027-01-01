@@ -155,7 +155,7 @@ public sealed partial class SettingsPage : Page
     private void OpenDataDirBtn_Click(object sender, RoutedEventArgs e)
     {
         if (_appState is null) return;
-        DesktopAppState.OpenUrl(_appState.Storage.DataDirectory);
+        DesktopAppState.OpenDirectory(_appState.Storage.DataDirectory);
     }
 
     private void FocusTrayBtn_Click(object sender, RoutedEventArgs e) =>

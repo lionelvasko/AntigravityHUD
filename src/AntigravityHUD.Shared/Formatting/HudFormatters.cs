@@ -69,13 +69,74 @@ public static class HudFormatters
         if (string.IsNullOrWhiteSpace(latest) || string.IsNullOrWhiteSpace(current))
             return false;
 
-        if (Version.TryParse(latest.TrimStart('v', 'V'), out var lv) &&
-            Version.TryParse(current.TrimStart('v', 'V'), out var cv))
+        if (!TryParseSemVer(latest, out var latestCore, out var latestPre) ||
+            !TryParseSemVer(current, out var currentCore, out var currentPre))
         {
-            return lv > cv;
+            return false;
         }
-        return false;
+
+        if (latestCore != currentCore)
+            return latestCore > currentCore;
+
+        bool latestIsPre = !string.IsNullOrEmpty(latestPre);
+        bool currentIsPre = !string.IsNullOrEmpty(currentPre);
+        if (!latestIsPre && currentIsPre) return true;
+        if (latestIsPre && !currentIsPre) return false;
+        if (!latestIsPre) return false;
+
+        return StringComparer.OrdinalIgnoreCase.Compare(latestPre, currentPre) > 0;
     }
+
+    private static bool TryParseSemVer(string raw, out Version core, out string preRelease)
+    {
+        core = new Version(0, 0, 0);
+        preRelease = "";
+
+        var trimmed = raw.Trim().TrimStart('v', 'V');
+        if (string.IsNullOrWhiteSpace(trimmed)) return false;
+
+        var plusIdx = trimmed.IndexOf('+');
+        if (plusIdx >= 0) trimmed = trimmed[..plusIdx];
+
+        var dashIdx = trimmed.IndexOf('-');
+        string corePart = dashIdx >= 0 ? trimmed[..dashIdx] : trimmed;
+        preRelease = dashIdx >= 0 ? trimmed[(dashIdx + 1)..].Trim() : "";
+
+        if (!Version.TryParse(corePart, out var parsed) || parsed is null)
+            return false;
+
+        core = new Version(
+            parsed.Major,
+            Math.Max(0, parsed.Minor),
+            Math.Max(0, parsed.Build));
+        return true;
+    }
+
+    public static bool TryValidateExternalHttpsUrl(string? rawUrl, out Uri? uri)
+    {
+        uri = null;
+        if (string.IsNullOrWhiteSpace(rawUrl)) return false;
+        if (!Uri.TryCreate(rawUrl.Trim(), UriKind.Absolute, out var parsed)) return false;
+        if (!string.Equals(parsed.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)) return false;
+        if (string.IsNullOrWhiteSpace(parsed.Host)) return false;
+        uri = parsed;
+        return true;
+    }
+
+    public static bool IsGroupBlockedByWeeklyCap(QuotaGroup group) =>
+        group.Buckets.Any(b =>
+            string.Equals(b.Window, "weekly", StringComparison.OrdinalIgnoreCase) &&
+            b.RemainingPercent <= 0);
+
+    public static bool IsBucketBlockedByWeeklyCap(QuotaGroup group, QuotaBucket bucket) =>
+        string.Equals(bucket.Window, "5h", StringComparison.OrdinalIgnoreCase) &&
+        IsGroupBlockedByWeeklyCap(group);
+
+    public static int GetEffectiveRemainingPercent(QuotaGroup group, QuotaBucket bucket) =>
+        IsBucketBlockedByWeeklyCap(group, bucket) ? 0 : bucket.RemainingPercent;
+
+    public static double GetEffectiveRemainingFraction(QuotaGroup group, QuotaBucket bucket) =>
+        IsBucketBlockedByWeeklyCap(group, bucket) ? 0.0 : Math.Clamp(bucket.RemainingFraction, 0.0, 1.0);
 
     public static bool IsGeminiGroup(QuotaGroup group) =>
         group.Name.Contains("Gemini", StringComparison.OrdinalIgnoreCase);
@@ -110,8 +171,9 @@ public static class HudFormatters
         {
             foreach (var b in g.Buckets)
             {
-                if (!lowest.HasValue || b.RemainingPercent < lowest.Value)
-                    lowest = b.RemainingPercent;
+                int pct = GetEffectiveRemainingPercent(g, b);
+                if (!lowest.HasValue || pct < lowest.Value)
+                    lowest = pct;
             }
         }
         return lowest;

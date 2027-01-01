@@ -81,6 +81,9 @@ jobs:
               throw "Manual releases must be triggered from the 'main' branch (current ref: $env:GITHUB_REF_VAL)."
             }
             git fetch --tags --force
+            if ($LASTEXITCODE -ne 0) {
+              throw "Failed to fetch git tags."
+            }
           }
 
           if (-not [string]::IsNullOrWhiteSpace($env:INPUT_VERSION)) {
@@ -119,8 +122,8 @@ jobs:
           $tag = "v$ver"
 
           if ($env:EVENT_NAME -eq 'workflow_dispatch') {
-            git rev-parse -q --verify "refs/tags/$tag" > $null 2>&1
-            if ($LASTEXITCODE -eq 0) {
+            $existingTag = git tag --list $tag
+            if (-not [string]::IsNullOrWhiteSpace($existingTag)) {
               throw "Tag $tag already exists. Provide a newer version or choose a different bump."
             }
           }
@@ -132,6 +135,7 @@ jobs:
           "prerelease=$($isPre.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "draft=$($isDraft.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           Write-Host "Releasing $tag (version=$ver, prerelease=$isPre, draft=$isDraft)"
+          exit 0
 
       - name: Restore, build, and test
         run: |

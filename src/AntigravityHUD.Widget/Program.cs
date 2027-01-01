@@ -65,21 +65,22 @@ public static class Program
                 bool isCard = tDoc.RootElement.TryGetProperty("type", out var typeEl) &&
                               typeEl.GetString() == "AdaptiveCard";
                 bool hasRows = dDoc.RootElement.TryGetProperty("priceRows", out var rowsEl) &&
-                               rowsEl.GetArrayLength() > 0;
+                               rowsEl.GetArrayLength() is > 0 and <= 3;
                 bool hasGemini = dDoc.RootElement.TryGetProperty("gemini5hPct", out var g5El) &&
-                                 g5El.GetString() != "–";
+                                 g5El.GetString() != "\u2013";
                 bool noDuplicateHeader = !ContainsTextValue(tDoc.RootElement, "Antigravity HUD");
+                bool noMojibake = !ContainsMojibake(templateJson) && !ContainsMojibake(dataJson);
 
-                bool pngsOk = IsValidPngDataUri(dDoc.RootElement, "gemini5hBar") &&
-                              IsValidPngDataUri(dDoc.RootElement, "geminiWeeklyBar") &&
-                              IsValidPngDataUri(dDoc.RootElement, "claude5hBar") &&
-                              IsValidPngDataUri(dDoc.RootElement, "claudeWeeklyBar") &&
+                bool pngsOk = IsValidPngDataUri(dDoc.RootElement, "gemini5hRing") &&
+                              IsValidPngDataUri(dDoc.RootElement, "geminiWeeklyRing") &&
+                              IsValidPngDataUri(dDoc.RootElement, "claude5hRing") &&
+                              IsValidPngDataUri(dDoc.RootElement, "claudeWeeklyRing") &&
                               IsValidPngDataUri(dDoc.RootElement, "statusDot");
 
-                bool langOk = isCard && hasRows && hasGemini && noDuplicateHeader && pngsOk;
+                bool langOk = isCard && hasRows && hasGemini && noDuplicateHeader && noMojibake && pngsOk;
                 allLangsOk &= langOk;
 
-                langChecks.Add(new { lang, ok = langOk, isCard, hasRows, hasGemini, noDuplicateHeader, pngsOk, templateLength = templateJson.Length, dataLength = dataJson.Length });
+                langChecks.Add(new { lang, ok = langOk, isCard, hasRows, hasGemini, noDuplicateHeader, noMojibake, pngsOk, templateLength = templateJson.Length, dataLength = dataJson.Length });
                 if (lang == "en") lastDataPreview = dDoc.RootElement.Clone();
             }
 
@@ -121,6 +122,11 @@ public static class Program
             return 1;
         }
     }
+
+    private static readonly string[] MojibakeMarkers = ["\u00C3", "\u00C2\u00B7", "\u00E2\u20AC", "\u00E2\u2020", "\uFFFD"];
+
+    private static bool ContainsMojibake(string text) =>
+        MojibakeMarkers.Any(m => text.Contains(m, StringComparison.Ordinal));
 
     private static bool ContainsTextValue(JsonElement el, string forbidden)
     {

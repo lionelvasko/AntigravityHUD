@@ -19,6 +19,7 @@
     <Product>Antigravity HUD</Product>
     <Description>Modern WinUI 3 Mica desktop dashboard for Google Antigravity quotas, trends, models, effort guide, and pricing.</Description>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,6 +28,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AntigravityHUD.Shared\AntigravityHUD.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\assets\app.ico" Link="Assets\app.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

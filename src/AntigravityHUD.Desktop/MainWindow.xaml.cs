@@ -1,3 +1,4 @@
+using System.IO;
 using AntigravityHUD.Desktop.Pages;
 using AntigravityHUD.Desktop.Services;
 using AntigravityHUD.Shared.Formatting;
@@ -112,6 +113,12 @@ public sealed partial class MainWindow : Window
         var hwnd = WindowNative.GetWindowHandle(this);
         var windowId = Win32Interop.GetWindowIdFromWindow(hwnd);
         var appWindow = AppWindow.GetFromWindowId(windowId);
+
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
+        if (File.Exists(iconPath))
+        {
+            appWindow.SetIcon(iconPath);
+        }
 
         int width = 1180;
         int height = 760;

@@ -15,6 +15,7 @@ public partial class InstallerWindow : Window
 {
     private readonly InstallerLaunchMode _initialMode;
     private readonly string? _payloadOverride;
+    private readonly bool _widgetRegisteredExternally;
     private InstallManifest? _existingManifest;
     private InstallManifest? _resultManifest;
     private InstallerLaunchMode _currentMode;
@@ -38,6 +39,7 @@ public partial class InstallerWindow : Window
         TxtInstallDir.Text = resolvedDir;
 
         _existingManifest = InstallManifestService.LoadManifest(resolvedDir);
+        _widgetRegisteredExternally = InstallerEngine.IsWidgetPackageRegistered();
         ApplyTheme();
         SetupModeUI();
     }
@@ -100,7 +102,7 @@ public partial class InstallerWindow : Window
             SubtitleText.Text = "Modify or update installed components";
             ChkTray.IsChecked = _existingManifest.TrayInstalled;
             ChkDesktop.IsChecked = _existingManifest.DesktopInstalled;
-            ChkWidget.IsChecked = _existingManifest.WidgetInstalled;
+            ChkWidget.IsChecked = _existingManifest.WidgetInstalled || _widgetRegisteredExternally;
             ChkStartMenu.IsChecked = _existingManifest.CreateStartMenuShortcuts;
             ChkDesktopShortcut.IsChecked = _existingManifest.CreateDesktopShortcut;
             ChkStartup.IsChecked = _existingManifest.StartWithWindows;
@@ -113,6 +115,7 @@ public partial class InstallerWindow : Window
         else
         {
             SubtitleText.Text = "Select components to install (1, 2, or all three)";
+            ChkWidget.IsChecked = _widgetRegisteredExternally;
             TxtInstallDir.IsEnabled = true;
             BrowseBtn.IsEnabled = true;
             LeftActionBtn.Visibility = Visibility.Collapsed;
@@ -132,7 +135,7 @@ public partial class InstallerWindow : Window
 
         UpdateBadge(TrayStatusBadge, TrayStatusText, isModify, existing.HasFlag(HudFeature.Tray), selected.HasFlag(HudFeature.Tray));
         UpdateBadge(DesktopStatusBadge, DesktopStatusText, isModify, existing.HasFlag(HudFeature.Desktop), selected.HasFlag(HudFeature.Desktop));
-        UpdateBadge(WidgetStatusBadge, WidgetStatusText, isModify, existing.HasFlag(HudFeature.Widget), selected.HasFlag(HudFeature.Widget));
+        UpdateBadge(WidgetStatusBadge, WidgetStatusText, isModify, existing.HasFlag(HudFeature.Widget) || _widgetRegisteredExternally, selected.HasFlag(HudFeature.Widget));
     }
 
     private void UpdateBadge(Border badge, TextBlock txt, bool isModify, bool isInstalled, bool isSelected)

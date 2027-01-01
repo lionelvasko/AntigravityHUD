@@ -171,7 +171,11 @@ jobs:
           dotnet publish src/AntigravityHUD.Desktop/AntigravityHUD.Desktop.csproj -c Release -r win-x64 -p:Version=${{ steps.meta.outputs.version }} --no-restore -o $deskOut
           dotnet publish src/AntigravityHUD.Widget/AntigravityHUD.WidgetProvider.csproj -c Release -r win-x64 -p:Version=${{ steps.meta.outputs.version }} --no-restore -o $widgOut
           Copy-Item src/AntigravityHUD.Widget/AppxManifest.xml -Destination $widgOut -Force
+          .\Scripts\Sync-WidgetManifestVersion.ps1 -ManifestPath (Join-Path $widgOut "AppxManifest.xml") -Version "${{ steps.meta.outputs.version }}"
           Copy-Item src/AntigravityHUD.Widget/Assets -Destination (Join-Path $widgOut "Assets") -Recurse -Force
+          $widgPublic = Join-Path $widgOut "Public"
+          New-Item -ItemType Directory -Force -Path $widgPublic | Out-Null
+          Set-Content -Path (Join-Path $widgPublic ".keep") -Value "" -NoNewline -Encoding ASCII
 
           [System.IO.Compression.ZipFile]::CreateFromDirectory($trayOut, (Join-Path $PWD "dist-release\AntigravityHUD-Tray-win-x64.zip"), [System.IO.Compression.CompressionLevel]::Optimal, $false)
           [System.IO.Compression.ZipFile]::CreateFromDirectory($deskOut, (Join-Path $PWD "dist-release\AntigravityHUD-Desktop-win-x64.zip"), [System.IO.Compression.CompressionLevel]::Optimal, $false)

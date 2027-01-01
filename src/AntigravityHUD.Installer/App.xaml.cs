@@ -91,6 +91,13 @@ public partial class App : Application
                 ? InstallManifestService.ParseFeaturesArg(rawFeatures)
                 : existing?.GetFeatures() ?? HudFeature.All;
 
+            if (string.IsNullOrWhiteSpace(rawFeatures) &&
+                !HasFlag(args, "--sandbox") &&
+                InstallerEngine.IsWidgetPackageRegistered())
+            {
+                features |= HudFeature.Widget;
+            }
+
             if (features == HudFeature.None)
                 features = HudFeature.Tray | HudFeature.Desktop;
 
@@ -172,6 +179,8 @@ public partial class App : Application
             bool trayKept = File.Exists(Path.Combine(tempRoot, "tray", "AntigravityHUD.exe"));
             bool desktopRemoved = !Directory.Exists(Path.Combine(tempRoot, "desktop"));
             bool widgetAdded = File.Exists(Path.Combine(tempRoot, "widget", "AntigravityHUD.WidgetProvider.exe"));
+            bool widgetManifestPresent = File.Exists(Path.Combine(tempRoot, "widget", "AppxManifest.xml"));
+            bool widgetPublicDirPresent = Directory.Exists(Path.Combine(tempRoot, "widget", "Public"));
 
             // 3. Silent update preserving manifest features (Tray | Widget)
             var loaded = InstallManifestService.LoadManifest(tempRoot);
@@ -197,13 +206,14 @@ public partial class App : Application
             bool ok = installRes.Success && trayInstalled1 && desktopInstalled1 && !widgetInstalled1 &&
                       setupCopied && uninstCopied && shortcutCreated &&
                       modifyRes.Success && trayKept && desktopRemoved && widgetAdded &&
+                      widgetManifestPresent && widgetPublicDirPresent &&
                       updateRes.Success && afterUpdate?.Version == "1.2.0" &&
                       uninstRes.Success && filesRemoved;
 
             return WriteSelfTestReport(ok, null, new
             {
                 install = new { installRes.Success, trayInstalled1, desktopInstalled1, widgetInstalled1, setupCopied, uninstCopied, shortcutCreated, shortcutErr },
-                modify = new { modifyRes.Success, trayKept, desktopRemoved, widgetAdded },
+                modify = new { modifyRes.Success, trayKept, desktopRemoved, widgetAdded, widgetManifestPresent, widgetPublicDirPresent },
                 update = new { updateRes.Success, version = afterUpdate?.Version, features = afterUpdate?.GetFeatures().ToString() },
                 uninstall = new { uninstRes.Success, filesRemoved }
             });

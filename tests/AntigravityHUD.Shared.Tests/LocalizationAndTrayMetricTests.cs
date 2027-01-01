@@ -236,7 +236,7 @@ public sealed class LocalizationAndTrayMetricTests
             {
                 AssertClean(plan.Name, $"{lang}:plan:{plan.Name}");
                 AssertClean(plan.QuotaCycleHu, $"{lang}:plan:cycle");
-                foreach (var h in plan.Highlights)
+                foreach (var h in plan.HighlightsHu)
                     AssertClean(h, $"{lang}:plan:highlight");
             }
         }
